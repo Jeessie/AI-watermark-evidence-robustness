@@ -1,5 +1,24 @@
 # TODO
 
+## Final — 成员 1 / Task 1
+
+- [x] Preserve the original assignments and prepare 2,000 humans / 300 prompts.
+- [x] Freeze a 1,000/1,000 calibration/test manifest; previously inspected humans stay in calibration.
+- [x] Freeze 20 keys and implement provenance-validated per-key caches.
+- [x] Implement document-clustered bootstrap, held-out alpha matching, and dedup ablation with tests.
+- [x] Reproduce baseline KGW fingerprints on CPU; add unwatermarked MPS generation support.
+- [x] Complete and audit all 300 unwatermarked model controls.
+- [x] Finish and audit the 2,000-human / 20-key evaluation, held-out comparison, and figure.
+- [x] Add the completed model controls and review the combined CSVs/figure.
+- [x] Produce Experimental Setup and H1/H4 report draft from the verified outputs.
+- [x] Add an explicit original-versus-expanded CI comparison, teammate handoff, and offline integrity verifier.
+- [ ] Joint Phase 2: extend calibration to SynthID/attacks/all agreed detectors after Member 3's adapter is available.
+- [ ] Integrate the draft into the shared LaTeX report using the team's agreed hypothesis wording.
+
+Commands, provenance, module ownership, and statistical caveats:
+[docs/task1_calibration.md](docs/task1_calibration.md).
+Pull-and-use instructions: [docs/task1_handoff.md](docs/task1_handoff.md).
+
 ## 现在（midterm 前）：先把 KGW pipeline 跑通
 - [x] A1：`prepare_data.py` 已跑完，`data/prompts.jsonl` 和 `data/human.jsonl` 已提交到仓库
 - [x] A2：`data/wm.jsonl` 已生成（200 条 × 600 token）。10/15 改成 CPU green list 后重新生成，任何机器检测结果一致（见 README「已经验证过的」）
@@ -23,7 +42,7 @@
 - [ ] 第二种水印：Gumbel-max / EXP（e-process 论文 Su, Wang & Zhao 2026, arXiv 2602.14286 主要针对的就是它）。看一下 MarkLLM 的 EXP 实现，确认能拿到每个 token 的统计量
 - [x] 对比去重前后（`run_eval.py` 的 `dedup` 列）：人写文本 FPR 都是 0.008（没区别）；强改写文本检出率 0.49（去重）vs 0.62（不去重）
       → 去重是理论必需、实测有代价，默认开 + 报敏感性分析（`docs/C_report.md` §6.3）
-- [ ] 多 key 扫描扩到 20 把并画每把 key 的 FPR 分布（`bet` 对 γ 偏置最敏感，值得单独看）
+- [x] 多 key 扫描扩到 20 把并画每把 key 的 FPR 分布（Final Task 1: `results/task1/`，含 `betmix` / `bet`）
 - [ ] 扩大规模，加 Unigram / SynthID，加入其他领域的数据（ELI5、WritingPrompts）
 - [ ] 根据 `logs/throughput.jsonl` 估算 GPU 小时和费用（回应 TA）
 - [ ] 在 related work 中引用 Kirchenbauer 2024（arXiv 2306.04634），说明我们和它的区别

@@ -19,6 +19,8 @@ data/attacked_api.jsonl
 data/attack_pilot*/
 results/fake/
 logs/attack_*
+data/task1/flags/
+.pytest_cache/
 
 # 第三方文档的本地副本（不便入库）
 feishu.md

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "selection": "Six midterm keys followed by 14 unique integers drawn with random.Random(123).randrange(15000000,16000000); frozen before expanded evaluation.",
+  "keys": [
+    {
+      "key_id": 0,
+      "hash_key": 15485863
+    },
+    {
+      "key_id": 1,
+      "hash_key": 15485867
+    },
+    {
+      "key_id": 2,
+      "hash_key": 15485891
+    },
+    {
+      "key_id": 3,
+      "hash_key": 15485929
+    },
+    {
+      "key_id": 4,
+      "hash_key": 15485941
+    },
+    {
+      "key_id": 5,
+      "hash_key": 15485959
+    },
+    {
+      "key_id": 6,
+      "hash_key": 15054907
+    },
+    {
+      "key_id": 7,
+      "hash_key": 15280679
+    },
+    {
+      "key_id": 8,
+      "hash_key": 15091421
+    },
+    {
+      "key_id": 9,
+      "hash_key": 15806309
+    },
+    {
+      "key_id": 10,
+      "hash_key": 15427023
+    },
+    {
+      "key_id": 11,
+      "hash_key": 15279501
+    },
+    {
+      "key_id": 12,
+      "hash_key": 15112931
+    },
+    {
+      "key_id": 13,
+      "hash_key": 15879234
+    },
+    {
+      "key_id": 14,
+      "hash_key": 15944975
+    },
+    {
+      "key_id": 15,
+      "hash_key": 15917321
+    },
+    {
+      "key_id": 16,
+      "hash_key": 15040007
+    },
+    {
+      "key_id": 17,
+      "hash_key": 15397540
+    },
+    {
+      "key_id": 18,
+      "hash_key": 15562248
+    },
+    {
+      "key_id": 19,
+      "hash_key": 15589633
+    }
+  ]
+}

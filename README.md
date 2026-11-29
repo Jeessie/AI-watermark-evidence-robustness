@@ -2,6 +2,13 @@
 
 midterm 范围：只做 KGW，小规模跑通"生成 → 攻击 → 检测 → 分析"整条 pipeline。进度见 [TODO.md](TODO.md)。
 
+Final Task 1: stable 2,000-human / 300-prompt expansion, held-out calibration,
+20-key document-clustered intervals, and local Apple GPU generation are documented in
+[docs/task1_calibration.md](docs/task1_calibration.md). Final outputs use `data/task1/`
+and `results/task1/`, preserving the midterm data and results.
+Teammates: start with [the Task 1 handoff](docs/task1_handoff.md) and run
+`python3 verify_task1_handoff.py` after pulling to check the distributed inputs/results.
+
 ## 分工
 
 | 组 | 人数 | 负责 | 输入 | 输出 |

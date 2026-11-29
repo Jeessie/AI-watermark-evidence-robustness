@@ -546,8 +546,8 @@ bash setup_local.sh
 .venv/Scripts/python.exe c_eprocess/make_plots.py --dir results/real
 
 # 多 key 扫描（每把约 45 秒）
-.venv/Scripts/python.exe c_eprocess/extract_flags.py data/human.jsonl --hash_key 15485929
-.venv/Scripts/python.exe c_eprocess/run_eval.py --null data/flags_human_k15485929.jsonl \
+.venv/Scripts/python.exe c_eprocess/extract_flags.py data/human.jsonl --hash_key 15485929 --key_id 3
+.venv/Scripts/python.exe c_eprocess/run_eval.py --null data/flags_k15485929_human.jsonl \
     --out results/keys/k15485929 --only fpr --methods bet
 
 # 合成数据自检

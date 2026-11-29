@@ -1,0 +1,256 @@
+/Users/edward/CSCI544/Project/AI-watermark-evidence-robustness
+16 done, 284 to generate -> data/task1/nowm.jsonl
+  16/284  38 tok/s  elapsed 4.2 min
+  32/284  46 tok/s  elapsed 7.0 min
+  48/284  49 tok/s  elapsed 9.8 min
+  64/284  52 tok/s  elapsed 12.4 min
+  80/284  54 tok/s  elapsed 14.7 min
+  96/284  57 tok/s  elapsed 17.0 min
+  112/284  58 tok/s  elapsed 19.2 min
+  128/284  60 tok/s  elapsed 21.4 min
+  144/284  61 tok/s  elapsed 23.6 min
+  160/284  60 tok/s  elapsed 26.7 min
+  176/284  61 tok/s  elapsed 29.0 min
+  192/284  61 tok/s  elapsed 31.3 min
+  208/284  62 tok/s  elapsed 33.5 min
+  224/284  63 tok/s  elapsed 35.8 min
+  240/284  63 tok/s  elapsed 38.0 min
+  256/284  64 tok/s  elapsed 40.3 min
+  272/284  64 tok/s  elapsed 42.5 min
+  284/284  58 tok/s  elapsed 48.9 min
+
+sanity check (z-score on the first 3 texts of each file):
+  nowm   c4_6390      z=  0.00  green=0.25
+  nowm   c4_559       z=  1.51  green=0.28
+  nowm   c4_6029      z=  0.09  green=0.25
+  human  c4_3206      z=  0.57  green=0.26
+  human  c4_6564      z= -2.36  green=0.21
+  human  c4_1834      z= -2.64  green=0.20
+data/wm.jsonl: 200 texts, 0 to do -> data/task1/flags/k15485863/wm.jsonl
+  green ratio 0.627 (gamma=0.25); tokens kept after dedup 0.933
+  first text: n=600 green=394 z=23.00 (compare with generate.py's sanity check for the same id=c4_6390)
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15485863/human.jsonl
+  green ratio 0.236 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=156 z=0.57 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 1/20, dedup=True
+scoring human key 1/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15485867/human.jsonl
+  green ratio 0.243 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=151 z=0.09 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 2/20, dedup=True
+scoring human key 2/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15485891/human.jsonl
+  green ratio 0.249 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=157 z=0.66 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 3/20, dedup=True
+scoring human key 3/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15485929/human.jsonl
+  green ratio 0.257 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=146 z=-0.38 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 4/20, dedup=True
+scoring human key 4/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15485941/human.jsonl
+  green ratio 0.255 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=137 z=-1.23 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 5/20, dedup=True
+scoring human key 5/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15485959/human.jsonl
+  green ratio 0.251 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=148 z=-0.19 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 6/20, dedup=True
+scoring human key 6/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15054907/human.jsonl
+  green ratio 0.251 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=153 z=0.28 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 7/20, dedup=True
+scoring human key 7/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15280679/human.jsonl
+  green ratio 0.253 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=148 z=-0.19 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 8/20, dedup=True
+scoring human key 8/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15091421/human.jsonl
+  green ratio 0.247 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=153 z=0.28 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 9/20, dedup=True
+scoring human key 9/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15806309/human.jsonl
+  green ratio 0.249 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=136 z=-1.32 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 10/20, dedup=True
+scoring human key 10/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15427023/human.jsonl
+  green ratio 0.244 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=142 z=-0.75 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 11/20, dedup=True
+scoring human key 11/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15279501/human.jsonl
+  green ratio 0.240 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=139 z=-1.04 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 12/20, dedup=True
+scoring human key 12/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15112931/human.jsonl
+  green ratio 0.251 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=138 z=-1.13 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 13/20, dedup=True
+scoring human key 13/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15879234/human.jsonl
+  green ratio 0.249 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=141 z=-0.85 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 14/20, dedup=True
+scoring human key 14/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15944975/human.jsonl
+  green ratio 0.252 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=141 z=-0.85 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 15/20, dedup=True
+scoring human key 15/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15917321/human.jsonl
+  green ratio 0.244 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=160 z=0.94 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 16/20, dedup=True
+scoring human key 16/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15040007/human.jsonl
+  green ratio 0.253 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=151 z=0.09 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 17/20, dedup=True
+scoring human key 17/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15397540/human.jsonl
+  green ratio 0.263 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=150 z=0.00 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 18/20, dedup=True
+scoring human key 18/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15562248/human.jsonl
+  green ratio 0.252 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=152 z=0.19 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 19/20, dedup=True
+scoring human key 19/20, dedup=False
+data/task1/human.jsonl: 2000 texts, 0 to do -> data/task1/flags/k15589633/human.jsonl
+  green ratio 0.244 (gamma=0.25); tokens kept after dedup 0.871
+  first text: n=600 green=150 z=0.00 (compare with generate.py's sanity check for the same id=c4_3206)
+scoring human key 20/20, dedup=True
+scoring human key 20/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15485863/nowm.jsonl
+  300/300
+  green ratio 0.241 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=150 z=0.00 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 1/20, dedup=True
+scoring nowm key 1/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15485867/nowm.jsonl
+  300/300
+  green ratio 0.246 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=151 z=0.09 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 2/20, dedup=True
+scoring nowm key 2/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15485891/nowm.jsonl
+  300/300
+  green ratio 0.250 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=148 z=-0.19 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 3/20, dedup=True
+scoring nowm key 3/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15485929/nowm.jsonl
+  300/300
+  green ratio 0.255 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=161 z=1.04 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 4/20, dedup=True
+scoring nowm key 4/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15485941/nowm.jsonl
+  300/300
+  green ratio 0.257 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=150 z=0.00 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 5/20, dedup=True
+scoring nowm key 5/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15485959/nowm.jsonl
+  300/300
+  green ratio 0.252 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=141 z=-0.85 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 6/20, dedup=True
+scoring nowm key 6/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15054907/nowm.jsonl
+  300/300
+  green ratio 0.249 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=163 z=1.23 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 7/20, dedup=True
+scoring nowm key 7/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15280679/nowm.jsonl
+  300/300
+  green ratio 0.252 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=156 z=0.57 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 8/20, dedup=True
+scoring nowm key 8/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15091421/nowm.jsonl
+  300/300
+  green ratio 0.251 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=159 z=0.85 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 9/20, dedup=True
+scoring nowm key 9/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15806309/nowm.jsonl
+  300/300
+  green ratio 0.248 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=158 z=0.75 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 10/20, dedup=True
+scoring nowm key 10/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15427023/nowm.jsonl
+  300/300
+  green ratio 0.248 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=152 z=0.19 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 11/20, dedup=True
+scoring nowm key 11/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15279501/nowm.jsonl
+  300/300
+  green ratio 0.242 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=140 z=-0.94 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 12/20, dedup=True
+scoring nowm key 12/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15112931/nowm.jsonl
+  300/300
+  green ratio 0.249 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=163 z=1.23 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 13/20, dedup=True
+scoring nowm key 13/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15879234/nowm.jsonl
+  300/300
+  green ratio 0.251 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=142 z=-0.75 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 14/20, dedup=True
+scoring nowm key 14/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15944975/nowm.jsonl
+  300/300
+  green ratio 0.250 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=174 z=2.26 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 15/20, dedup=True
+scoring nowm key 15/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15917321/nowm.jsonl
+  300/300
+  green ratio 0.245 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=142 z=-0.75 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 16/20, dedup=True
+scoring nowm key 16/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15040007/nowm.jsonl
+  300/300
+  green ratio 0.252 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=165 z=1.41 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 17/20, dedup=True
+scoring nowm key 17/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15397540/nowm.jsonl
+  300/300
+  green ratio 0.259 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=169 z=1.79 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 18/20, dedup=True
+scoring nowm key 18/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15562248/nowm.jsonl
+  300/300
+  green ratio 0.254 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=151 z=0.09 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 19/20, dedup=True
+scoring nowm key 19/20, dedup=False
+data/task1/nowm.jsonl: 300 texts, 300 to do -> data/task1/flags/k15589633/nowm.jsonl
+  300/300
+  green ratio 0.245 (gamma=0.25); tokens kept after dedup 0.937
+  first text: n=600 green=143 z=-0.66 (compare with generate.py's sanity check for the same id=c4_6390)
+scoring nowm key 20/20, dedup=True
+scoring nowm key 20/20, dedup=False
+wrote results/task1/fpr_20key_bootstrap.csv: 1008 rows
+wrote results/task1/alpha_match_oos.csv: 80 rows
+wrote results/task1/dedup_ablation.csv: 160 rows
+wrote results/task1/fpr_20key.png
+wrote results/task1/report_draft.md

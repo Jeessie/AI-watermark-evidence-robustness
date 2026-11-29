@@ -1,0 +1,19 @@
+{
+  "model": "models/Qwen2.5-1.5B",
+  "model_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "model_weights_sha256": {
+    "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+  },
+  "prompts_sha256": "9a9f572a1ef22624939dd0a6aa141f17b1a58a093a3c43e8a2fc935a66a11314",
+  "source": "nowm",
+  "new_tokens": 600,
+  "temperature": 0.7,
+  "repetition_penalty": 1.1,
+  "seed": 123,
+  "batch_size": 16,
+  "device": "mps",
+  "dtype": "float16",
+  "wm_config_sha256": "465a8dd7027e62eaa4cf36b56b0a3f60f02c1c5cef7293181d60b4167fd7eb4e",
+  "torch": "2.5.1",
+  "transformers": "4.46.3"
+}

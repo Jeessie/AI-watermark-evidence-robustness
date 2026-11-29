@@ -1,0 +1,15 @@
+Task 1 handoff verification (2026-11-29, America/Los_Angeles)
+
+.................................                                 [100%]
+33 passed, 7 subtests passed in 0.91s
+
+Full clean-KGW evaluation rerun: 2000 human / 300 model controls / 20 keys; 5000 bootstrap replicates.
+All three original primary CSVs and all frozen datasets match the pre-cleanup audit hashes exactly.
+46,200 saved score records pass strengthened cache validation, including 200 correct-key positives.
+Fresh CPU extraction of two actual model controls matches archived records exactly.
+Resuming extraction preserves the output bytes; changing source labels fails before appending.
+New baseline_ci_comparison.csv reproduces Betmix 4/500 -> 8/2000; Wilson width reduction 66.1573%.
+Evaluation code/input/generation-manifest hashes checked against run_manifest.json.
+Clean-copy handoff check passed using standard-library Python with no model, environment, MarkLLM, or score caches.
+Tampered CSV rejected with the precise filename; all 53 distributed paths are eligible for Git inclusion.
+Shell syntax and Git whitespace checks passed. No commit or push performed.
