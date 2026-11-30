@@ -1,0 +1,2 @@
+# Development-only dependencies (not needed to read the archived results).
+pytest>=8,<10

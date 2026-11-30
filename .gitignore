@@ -19,6 +19,7 @@ data/attacked_api.jsonl
 data/attack_pilot*/
 results/fake/
 logs/attack_*
+logs/slurm-*.out
 data/task1/flags/
 .pytest_cache/
 
@@ -26,4 +27,4 @@ data/task1/flags/
 feishu.md
 
 # Local paraphrasing credentials
-/B/.env
+/attacks/.env

@@ -6,7 +6,7 @@ Each record: id, source, prompt_ids, token_ids (exactly --new_tokens tokens), te
 Resumable: ids already in the output file are skipped, so a killed or timed-out job loses at most one batch.
 Throughput is appended to logs/throughput.jsonl (needed for the GPU-hour / cost estimate).
 
-Usage (on a GPU node, e.g. via run_generate.slurm on CARC, from the project folder):
+Usage (on a GPU node, e.g. via scripts/run_generate.slurm on CARC, from the project folder):
   python generate.py --markllm_dir MarkLLM --limit 10      # pilot: 10 texts, check speed
   python generate.py --markllm_dir MarkLLM                 # all prompts
   python generate.py --markllm_dir MarkLLM --no_watermark --limit 50   # optional: unwatermarked model text

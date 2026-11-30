@@ -2,7 +2,7 @@ import unittest
 import json
 from pathlib import Path
 
-from c_eprocess.extract_flags import fingerprint, record_key, seq_of, validate_cache
+from detection.extract_flags import fingerprint, record_key, seq_of, validate_cache
 
 
 class CacheTests(unittest.TestCase):

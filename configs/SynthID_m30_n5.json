@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "scaffolded-pending-member-2",
+  "experiment_id": "synthid_m30_n5",
+  "watermark_family": "synthid",
+  "description": "SynthID-Text main configuration: 30 tournament layers, 5-gram context. Project-level config; generation and score extraction map it onto the upstream API.",
+  "null_mean": 0.5,
+  "upstream": {
+    "implementation": "google-deepmind/synthid-text",
+    "reference": "https://github.com/google-deepmind/synthid-text",
+    "transformers_config": "SynthIDTextWatermarkingConfig",
+    "note": "Member 2 must verify the upstream argument names (tournament depth, key format) against the pinned package version before generation; see docs/plan/tracker.md."
+  },
+  "watermark": {
+    "ngram_len": 5,
+    "tournament_layers": 30,
+    "sampling_table_seed": 123,
+    "sampling_table_size": 65536
+  },
+  "keys": {
+    "key_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "material": "TODO(member 2): freeze one SynthID key per key_id into configs/SynthID_keys_20.json and record its SHA-256 in the generation manifest.",
+    "note": "KGW integer hash keys are not SynthID keys; do not reuse configs/keys_20.json."
+  },
+  "generation": {
+    "model": "Qwen/Qwen2.5-1.5B",
+    "model_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "tokenizer": "Qwen/Qwen2.5-1.5B",
+    "prompts": "data/task1/prompts.jsonl",
+    "document_count": 200,
+    "new_tokens": 600,
+    "temperature": 0.7,
+    "repetition_penalty": 1.1,
+    "seed": 123,
+    "batch_size": 16,
+    "device": "cuda"
+  },
+  "output": {
+    "path": "data/wm_synthid_n5.jsonl",
+    "manifest": "data/wm_synthid_n5_manifest.json",
+    "scores": "data/flags_synthid_n5.jsonl"
+  },
+  "detector": {
+    "adapter": "detection/extract_synthid_scores.py",
+    "score": "gbar_t = (1/m) * sum_l g_{t,l}, with g binary and m = tournament_layers",
+    "weighted_variant": "gtilde_t = sum_l w_l g_{t,l}, sum_l w_l = 1",
+    "dedup_mask": "first occurrence of each n-gram context window",
+    "betting": "bounded-mean mixture over a positive grid of lambda values in (0, 2)"
+  }
+}

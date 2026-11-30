@@ -1,0 +1,149 @@
+# Final Report execution tracker
+
+Live status board for [final_report_plan.md](final_report_plan.md). Update this file in the
+same pull request that lands a deliverable; do not tick an item without a committed
+artifact or a linked result file.
+
+| Field | Value |
+| --- | --- |
+| Snapshot | Post-merge of `main` + `attacks` (KGW calibration, controlled paraphrasing, adaptive proxy) |
+| Report target | 8 pages main text (10 pt, single spacing), ≤ 15 pages including appendix and references |
+| Frozen shared schema | [../contracts/data_schema.md](../contracts/data_schema.md) |
+| Shared detector code | `detection/` |
+| Attack code | `attacks/` |
+
+**Status legend:** `Done` has a committed artifact and a verified number; `Partial` has
+some committed evidence but not the plan's full acceptance; `Scaffolded` has a runnable
+interface but no experimental output; `Not started` has nothing yet; `Blocked` waits on a
+named handoff.
+
+## Milestones already banked
+
+| Milestone | State | Evidence |
+| --- | --- | --- |
+| KGW generation, nested paraphrase attack, e-process detection pipeline (midterm M1) | Done | `data/wm.jsonl`, `data/human.jsonl`, `data/attacked_*.jsonl`, `results/kgw_midterm/` |
+| Cross-GPU/CPU identical KGW green lists | Done | `scripts/verify_kgw.py`; `flags_md5` `wm=5d98d773dd`, `human=6375f943cb` on four environments |
+| 2,000 human / 300 prompt / 300 unwatermarked controls, held-out split | Done | `data/task1/`, `results/task1/` |
+| 20-key scan, document-clustered bootstrap, held-out alpha matching, dedup ablation (KGW) | Done | `results/task1/fpr_20key_bootstrap.csv`, `alpha_match_oos.csv`, `dedup_ablation.csv`, `baseline_ci_comparison.csv` |
+| Cloud paraphrasing pipeline (pinned snapshot, cache, best-of-N, numeric equivalence, bidirectional NLI) | Done | `attacks/attack.py`, `attacks/cloud_paraphrase.py`, `attacks/paraphrase_quality.py`, `data/attack_final/openai/` |
+| Controlled KGW paraphrase run, 200 documents at three nested strengths | Done for KGW; human full run pending | [attack_results.md](../reports/attack_results.md) |
+| Adaptive proxy attack on 200 KGW documents, raw-token grid | Done for KGW | [adaptive_attack_results.md](../reports/adaptive_attack_results.md) |
+
+Headline numbers that may be quoted now (all conditional on the frozen design):
+
+- Clean KGW calibration, α = 1 %, dedup on: Betmix mean FPR 0.63 % over 20 fixed keys,
+  document-bootstrap 95 % CI 0.56 %–0.71 % on 2,000 humans; 0.58 % [0.40 %, 0.78 %]
+  on 300 unwatermarked model controls. Key 0: 8/2,000 versus the midterm 4/500.
+  Worst per-key point estimates are 1.4 % (human) and 1.33 % (model), so this is **not** a
+  uniform guarantee over keys and does not calibrate an ANY-of-20 rule.
+- Controlled paraphrasing, 100 % target on KGW: mean sentence coverage 95.5 %
+  (4,265/4,492), 11,801/13,476 candidates accepted, mean `token_kept` 0.677. The midterm
+  local 1.5B pipeline reached 68.6 % coverage on the same nominal target.
+- Adaptive proxy, KGW, two rounds: 95.5 % sentence coverage, mean `token_kept` 0.586,
+  new-unigram share 0.206, mean document cosine 0.960. At nominal α = 1 % the first grid
+  budget reaching 90 % detection is 150 raw tokens for fixed-z and 300 for Betmix; by 600
+  raw tokens 198/200 documents are detected by Betmix.
+
+## Member status
+
+### Member 1: calibration and scale (M2a)
+
+| Plan item | Status | Artifact / evidence | Remaining action |
+| --- | --- | --- | --- |
+| 2,000 human controls + 300 prompts, frozen 1,000/1,000 split | Done | `data/task1/manifest.json`, `docs/guides/task1_handoff.md` | — |
+| 300 unwatermarked model controls with generation manifest | Done | `data/task1/nowm.jsonl`, `nowm_manifest.json` | — |
+| `configs/keys_20.json` frozen keys 0–19 | Done | `configs/keys_20.json` | — |
+| 20-key FPR scan + document-clustered bootstrap CI | Done (KGW clean) | `results/task1/fpr_20key_bootstrap.csv`, `fpr_20key.png` | Extend to SynthID once Member 3's adapter lands |
+| Held-out 1,000/1,000 threshold matching | Done (KGW clean) | `results/task1/alpha_match_oos.csv` | Re-run for every detector the team reports |
+| Dedup on/off ablation | Done (KGW clean) | `results/task1/dedup_ablation.csv` | SynthID n-gram dedup counterpart |
+| Joint Phase 2 calibration (SynthID + attacks + all detectors) | Not started | — | Blocked on SynthID scores; coordinate with Members 3 and 6 |
+| Integrate Experimental Setup + H1/H4 prose into the LaTeX report | Not started | `results/task1/report_draft.md` | Align H1–H4 wording with the team table first |
+
+### Member 2: SynthID-Text generation and determinism (M2b, watermark side)
+
+| Plan item | Status | Artifact / evidence | Remaining action |
+| --- | --- | --- | --- |
+| Main config `m = 30, ngram_len = 5` | Scaffolded | `configs/SynthID_m30_n5.json` | Verify upstream argument names; freeze keys |
+| Ablation config `m = 30, ngram_len = 2` | Scaffolded | `configs/SynthID_m30_n2.json` | Same |
+| `generate_synthid.py` | Scaffolded (`--dry-run` only) | `python generate_synthid.py --config configs/SynthID_m30_n5.json --dry-run` | Implement `build_watermarking_config` + `generate_records` + manifest |
+| 200 watermarked texts per configuration | Not started | Expected `data/wm_synthid_n{5,2}.jsonl` | After the generator |
+| `verify_synthid.py` cross-hardware `g_values_md5` | Scaffolded (fingerprint implemented; extraction blocked) | `python scripts/verify_synthid.py <scores.jsonl>` | Cross-check CPU / P100 / V100 / A40 once scores exist |
+| `run_generate_synthid.slurm` | Scaffolded | `scripts/run_generate_synthid.slurm` | — |
+
+### Member 3: unified e-process detector (M2b, detector side)
+
+| Plan item | Status | Artifact / evidence | Remaining action |
+| --- | --- | --- | --- |
+| SynthID score extractor | Scaffolded | `detection/extract_synthid_scores.py` (schema, mean/weighted layer scores, n-gram dedup mask, `--dry-run`) | Wire `compute_g_values_and_mask` to the pinned upstream package |
+| Generic bounded-mean betting e-process for `null_mean = 0.5` | Not started | `detection/eprocess.py` is KGW-specific (`GAMMA = 0.25`); `run_calibration.py` rejects other families | Add the SynthID mixture, keep KGW behaviour bit-identical |
+| Decaying layer weights (equal vs. weighted) | Not started | `weighted_layer_scores` exists; no betting version | Implement and compare |
+| `FrequentistDetector` (exact binomial) and peeking baseline for SynthID | Not started | KGW `fixed_z` / `peeking_z` exist in `run_eval.py` | Add SynthID equivalents |
+| `selftest_sim.py` on `Binomial(30, 0.5)/30` null | Not started | — | Add synthetic self-test for the SynthID mixture |
+| Hypothesis 3 full comparison (Betmix vs generic average e-process) | Partial | Midterm KGW evidence: at matched empirical FPR (Betmix 0.008 → z > 1.981, n = 600) both detectors reach TPR 1.000; Betmix stops at a median of 17 tokens vs 31 for `avg` | 20-key, SynthID-inclusive tables with stopping quantiles and non-detection rates |
+
+### Member 4: controlled paraphrasing and semantic audit (M2b, conventional attack)
+
+| Plan item | Status | Artifact / evidence | Remaining action |
+| --- | --- | --- | --- |
+| Cloud backend with pinned snapshot, cache, retries | Done | `attacks/cloud_paraphrase.py`, `data/paraphrase_cache.jsonl` | — |
+| Best-of-N candidates + prompt variants | Done (N = 3) | `attacks/attack.py`, `attacks/paraphrase_quality.py` | — |
+| Numeric equivalence instead of string equality | Done | `paraphrase_quality.py` (`1,000`/`1000`, `ten`/`10`, `first`/`1st`) | — |
+| Bidirectional NLI gate + rejection attribution | Done | `candidate_outcomes` in `results/attacks/controlled_kgw/quality_summary.json` | — |
+| ≥ 90 % coverage at the 100 % target | Done for KGW (95.5 %) | [attack_results.md](../reports/attack_results.md) | Human controls and SynthID runs |
+| Full cloud run on the 200 human controls | Not started | No committed human output; `data/attack_final/openai/` has only the KGW 600-record run | Run `bash attacks/run_attack.sh final` with fixed paths |
+| Local 1.5B-retry1 vs. cloud-API rejection comparison | Not started | Midterm JSONL lacks per-candidate outcomes | Re-run the local backend to obtain attributable counts |
+| Manual audit of 60–100 records | Partial: 5-document midterm spot check; 13 review decisions (12 reject, 1 approve) | `configs/attack_manual_review.json`, `manual_review` fields in `data/attacked_wm.jsonl`, [attack_results.md](../reports/attack_results.md) | Run the 60–100 sample by source and strength; record sample counts and outcomes |
+| SynthID attacked sets | Blocked | — | Depends on Member 2's clean inputs |
+| Update `attack_results.md` / handoff after each run | Partial | Docs merged from the `attacks` branch and corrected | Add human/SynthID results when complete |
+
+### Member 5: adaptive / detector-aware adversary (M2b, strong attack)
+
+| Plan item | Status | Artifact / evidence | Remaining action |
+| --- | --- | --- | --- |
+| `adaptive_proxy` two-round black-box search, KGW, 200 documents | Done | `attacks/adaptive_attack.py`, `data/attacked_adaptive_kgw.jsonl`, [adaptive_attack_results.md](../reports/adaptive_attack_results.md) | — |
+| Attack-strength metrics (`token_kept`, `unigram_new`, similarity) | Done | `detection/attack_strength.py`, `results/attacks/adaptive_proxy_kgw/attack_strength.csv` | Keep the same columns for new attack families |
+| Raw-token detection grid | Partial | `results/attacks/*/raw_token_power.csv` (nominal thresholds, fixed grid) | Recompute with calibrated thresholds; merge with Member 6's raw-token curves |
+| A1 detector-aware iterative search (white-box upper bound) | Not started | — | Implement `attack_type = adaptive_oracle` |
+| A2 cross-model two-round paragraph rewrite | Not started | — | Implement `attack_type = cross_llm_2round` |
+| SynthID stress tests | Blocked | — | Depends on Members 2/3 |
+| Distinguish "L* rises" from "fails within 600 tokens" | Partial | Adaptive report states the boundary qualitatively | Quantify with calibrated curves and non-detection rates |
+
+### Member 6: raw-token alignment, Signal Retention, deployment table, writing
+
+| Plan item | Status | Artifact / evidence | Remaining action |
+| --- | --- | --- | --- |
+| Raw-token stopping/power curves in `run_eval.py` | Not started | `results/kgw_midterm/{power_curve,stopping}.csv` are keyed by deduplicated positions; Task 1 uses a raw-prefix endpoint only | Emit `raw_tokens` alongside `dedup_positions`; keep old columns for reproducibility |
+| Signal Retention `R = (q_attack − μ0) / (q_clean − μ0)` | Not started | — | Implement alongside the paired raw-token evaluation; one row per document/attack/key |
+| Deployment table `L*_raw` | Partial tooling | `detection/deployment_table.py` aggregates raw-token power CSVs and writes `results/deployment_table.csv` | Supply calibrated curves for every watermark/attack/detector |
+| 2025–2026 related work update | Not started | Reading list in [final_report_plan.md](final_report_plan.md) §6 | Convert to citations; note SOLO, SynGuard, TSAPA, RLCracker |
+| 8-page LaTeX report + appendix | Not started | — | Build the shared project; move hyperparameter/key/manual-audit detail to the appendix |
+
+## Cross-cutting checks before submission
+
+- [ ] Every hypothesis (H1–H4) has one experiment, one metric, and an explicit
+      supported / not-supported verdict.
+- [ ] All detector results are reported at the same raw-token reading budget, with
+      deduplication stated separately; no mixed-position comparisons.
+- [ ] SynthID rows use `null_mean = 0.5` and the n-gram first-occurrence mask; KGW rows use
+      `null_mean = 0.25` and first-occurrence bigrams.
+- [ ] Every attacked row used for detection has `valid = true`; invalid counts are reported.
+- [ ] `scripts/verify_kgw.py` fingerprints and `scripts/verify_task1_handoff.py` both pass on the
+      final checkout.
+- [ ] The 68.6 % → ≥ 90 % paraphrasing fix is reported with rejection attribution and the
+      manual audit sample size.
+- [ ] Numbers in the abstract match the CSVs; no claim exceeds the frozen-key,
+      conditional-on-design scope.
+
+## Immediate next actions (blocking order)
+
+1. Member 2 freezes SynthID key material, implements generation, produces
+   `data/wm_synthid_n{5,2}.jsonl` + manifests, and records cross-hardware fingerprints.
+2. Member 3 wires SynthID score extraction and the generic `null_mean = 0.5` betting
+   mixture; adds the synthetic null self-test.
+3. Member 4 runs the 200-document human comparison and the local rejection baseline;
+   completes the 60–100 record audit.
+4. Member 5 lands `adaptive_oracle` and `cross_llm_2round` for KGW, then SynthID.
+5. Member 6 adds raw-token columns and Signal Retention to `run_eval.py`, then produces
+   the calibrated deployment table and starts the LaTeX skeleton.
+6. Member 1 re-runs the 20-key calibration for every new family/detector and integrates
+   Experimental Setup + H1/H4.

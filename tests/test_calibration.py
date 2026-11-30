@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from c_eprocess.calibration import cluster_bootstrap, heldout_match, match_z_threshold
+from detection.calibration import cluster_bootstrap, heldout_match, match_z_threshold
 
 
 class CalibrationTests(unittest.TestCase):

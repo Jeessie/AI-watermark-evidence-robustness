@@ -8,8 +8,8 @@ import unittest
 import numpy as np
 
 from data_contract import fingerprint, kgw_signature, read_jsonl, sha256_file, write_json, write_jsonl
-from c_eprocess.run_calibration import cached_statistics, document_statistics, evaluate, validate_split
-from c_eprocess import eprocess
+from detection.run_calibration import cached_statistics, document_statistics, evaluate, validate_split
+from detection import eprocess
 
 
 class RunnerTests(unittest.TestCase):

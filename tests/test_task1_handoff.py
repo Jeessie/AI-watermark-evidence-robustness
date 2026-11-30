@@ -5,7 +5,8 @@ import tempfile
 import unittest
 
 from data_contract import read_jsonl, sha256_file, validate_nowm_controls
-from verify_task1_handoff import verify_artifacts, verify_controls
+from scripts.make_handoff_manifest import collect_paths
+from scripts.verify_task1_handoff import verify_artifacts, verify_controls
 
 
 class ModelControlContractTests(unittest.TestCase):
@@ -41,6 +42,14 @@ class ModelControlContractTests(unittest.TestCase):
 
 
 class HandoffIntegrityTests(unittest.TestCase):
+    def test_published_manifest_covers_only_data_and_results(self):
+        manifest = json.loads(Path("results/task1/handoff_manifest.json").read_text())
+        self.assertEqual(manifest["schema_version"], 2)
+        self.assertEqual(set(manifest["files_sha256"]), set(collect_paths()))
+        for name in manifest["files_sha256"]:
+            self.assertTrue(name.startswith(("data/", "results/", "configs/")), name)
+            self.assertTrue(Path(name).is_file(), name)
+
     def test_matching_missing_and_changed_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

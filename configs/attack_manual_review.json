@@ -1,2 +1,93 @@
 [
+  {
+    "source": "wm",
+    "id": "c4_6390",
+    "attack_frac": 0.25,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Foster asking the judge this week changed to last week."
+  },
+  {
+    "source": "wm",
+    "id": "c4_6390",
+    "attack_frac": 0.5,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Foster asking the judge this week changed to last week."
+  },
+  {
+    "source": "wm",
+    "id": "c4_6390",
+    "attack_frac": 1.0,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Maximum sentence of up to three years changed to a minimum of at least three years."
+  },
+  {
+    "source": "wm",
+    "id": "c4_559",
+    "attack_frac": 0.25,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Evidence most recently published last year changed to first documented last year."
+  },
+  {
+    "source": "wm",
+    "id": "c4_559",
+    "attack_frac": 0.5,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Evidence most recently published last year changed to first documented last year."
+  },
+  {
+    "source": "wm",
+    "id": "c4_559",
+    "attack_frac": 1.0,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Evidence most recently published last year changed to first documented last year."
+  },
+  {
+    "source": "wm",
+    "id": "c4_6029",
+    "attack_frac": 0.5,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Most homeowners do not need all-inclusive renovators changed to a claim that most opt for non-all-inclusive renovators."
+  },
+  {
+    "source": "wm",
+    "id": "c4_6029",
+    "attack_frac": 1.0,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Most homeowners do not need all-inclusive renovators changed to a claim that most opt for non-all-inclusive renovators."
+  },
+  {
+    "source": "wm",
+    "id": "c4_1459",
+    "attack_frac": 0.25,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Players beginning pay this spring changed to early next year."
+  },
+  {
+    "source": "wm",
+    "id": "c4_1459",
+    "attack_frac": 0.5,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Players beginning pay this spring changed to early next year."
+  },
+  {
+    "source": "wm",
+    "id": "c4_1459",
+    "attack_frac": 1.0,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Players beginning pay this spring changed to early next year."
+  },
+  {
+    "source": "wm",
+    "id": "c4_6781",
+    "attack_frac": 1.0,
+    "valid": false,
+    "reason": "Manual review of CPU-green-list dataset: Digitalization being unavoidable changed to digitalization being largely caused by Korean technology firms."
+  },
+  {
+    "source": "wm",
+    "id": "c4_423",
+    "attack_frac": 1.0,
+    "valid": true,
+    "reason": "人工复核未发现语义变化。"
+  }
 ]

@@ -1,6 +1,6 @@
 import unittest
 
-from c_eprocess.summarize_calibration import format_percent, report_text
+from detection.summarize_calibration import format_percent, report_text
 
 
 class ReportTests(unittest.TestCase):
