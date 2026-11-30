@@ -131,6 +131,8 @@ def main():
     ap.add_argument('--workers', type=int, default=8)
     ap.add_argument('--temperature', type=float, default=0.7)
     ap.add_argument('--top-p', type=float, default=1.0)
+    ap.add_argument('--reasoning-effort', choices=('none', 'minimal', 'low', 'medium', 'high'),
+                    help='Send this reasoning_effort value; use none for non-thinking rewriting')
     ap.add_argument('--nli-model', default='cross-encoder/nli-deberta-v3-base')
     ap.add_argument('--watermark-family', choices=['kgw', 'synthid'], default='kgw')
     ap.add_argument('--output-tag', help='Distinguish experiments such as synthid_n5 and synthid_n2')
@@ -158,6 +160,8 @@ def main():
         if args.workers < 1:
             ap.error('--workers must be positive')
     else:
+        if args.reasoning_effort:
+            ap.error('--reasoning-effort is only valid for cloud backends')
         args.model = args.model or 'Qwen/Qwen2.5-1.5B-Instruct'
     if args.output_tag and not re.fullmatch(r'[A-Za-z0-9_-]+', args.output_tag):
         ap.error('--output-tag must contain only letters, digits, underscores or hyphens')

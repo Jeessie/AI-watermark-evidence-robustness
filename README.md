@@ -23,7 +23,7 @@ Live status: [docs/plan/tracker.md](docs/plan/tracker.md). Frozen six-member pla
 | Cloud paraphrasing: pinned snapshot, response cache, Best-of-3, numeric equivalence, bidirectional NLI | Done (KGW) | `attacks/`, [results](docs/reports/attack_results.md) |
 | Adaptive proxy attack, 200 KGW documents, raw-token grid | Done (KGW) | `attacks/adaptive_attack.py`, [results](docs/reports/adaptive_attack_results.md) |
 | SynthID-Text generation, frozen keys and cross-hardware extraction | Done: n5/n2 each 200 x 600; CPU/P100/V100/A40 match | `data/wm_synthid_n*.jsonl`, `logs/synthid_verification.log` |
-| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; clean KGW/SynthID and KGW attacks evaluated; SynthID attacks pending | [H3 handoff](docs/guides/h3_handoff.md) |
+| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; clean KGW/SynthID, KGW attacks, and SynthID n5 controlled attack evaluated; SynthID adaptive/n2 pending | [H3 handoff](docs/guides/h3_handoff.md) |
 | Detector-aware (`adaptive_oracle`) and cross-model attacks | Not started | — |
 | Raw-token curves for every detector, Signal Retention, deployment table | Partial: H3 raw-token curves and deployment inputs exist; Signal Retention and final table pending | `detection/run_h3.py`, `results/h3/` |
 | LaTeX report | Not started | — |
@@ -50,8 +50,13 @@ Headline evidence so far (scope and caveats in the tracker):
   time is 17 tokens on KGW, 33 on SynthID n5 and 32 on SynthID n2; `avg` is 32, 15 and 11.5.
   All three clean panels are detected 200/200 by 600 raw tokens. H3 is family-dependent:
   Betmix is earlier on KGW, while `avg` is earlier on clean SynthID. Prespecified decay
-  weights improve SynthID Betmix but do not reverse that ordering. SynthID attacked sets
-  are not yet available.
+  weights improve SynthID Betmix but do not reverse that ordering.
+- SynthID n5 controlled attack (200 documents, three nested fractions, all valid): mean
+  sentence coverage 94.2%, mean `token_kept` 57.7%. At nominal α = 1%, `avg` detects
+  199/200 within 600 raw tokens (median 116) and Betmix detects 190/200 (median 188.5);
+  `L*_raw` is 400 for `avg` and 500 for Betmix. The family-dependent H3 ordering persists
+  after attack. The attack used a different cloud model from the KGW runs, so cross-family
+  attack-strength comparisons are not controlled. SynthID adaptive/n2 attacks remain open.
 
 ## Repository map
 
@@ -118,7 +123,8 @@ results/
   kgw_midterm/              midterm figures/tables, with keys/ and null_nowm/ subdirectories
   attacks/controlled_kgw/   controlled cloud run quality + paired raw-token curves
   attacks/adaptive_proxy_kgw/  adaptive proxy metrics + raw-token curves
-  h3/                       reviewed H3 tables, figures, deployment inputs and audit
+  h3/                       reviewed H3 tables, figures, deployment inputs, audit and
+                            attacks/synthid_n5_controlled/
 artifacts/                  git-ignored scratch tree for score caches, stops and pilots
 ```
 
@@ -259,8 +265,10 @@ deployment inputs are published under `results/h3/`; the runner's scratch space 
 missing-file list stay under git-ignored `artifacts/h3/`.
 See [the handoff](docs/guides/h3_handoff.md) for Windows commands, schema additions,
 validation and interpretation. The SynthID generation handoff's datasets/manifests and
-cross-hardware logs are merged at `b1ba032`; local CPU fingerprints match them. Clean SynthID H3 is now available. Controlled/adaptive SynthID attacks still require Members 4/5. The sampling
-table's marginal mean does not by itself establish anytime validity on fixed-key text.
+cross-hardware logs are merged at `b1ba032`; local CPU fingerprints match them. Clean
+SynthID H3 and the n5 controlled-attack H3 are now available. SynthID adaptive-proxy and
+n2 attacks still require Members 4/5. The sampling table's marginal mean does not by itself
+establish anytime validity on fixed-key text.
 
 ## CARC (USC Discovery)
 

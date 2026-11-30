@@ -1,8 +1,8 @@
 # SynthID attacked-set execution plan
 
-Status: planning note for the missing SynthID controlled/adaptive attacks. It records the
-current request count, realistic runtime, prerequisites, commands and H3 integration work.
-It does not claim that any attack has been run.
+Status: the SynthID **n5 controlled** run is complete. This note records its actual cost
+and quality, then plans the remaining n2 controlled and n5 adaptive runs. The provider URL
+is withheld; the published attack rows use a redacted `api_base`.
 
 ## The short answer
 
@@ -10,26 +10,51 @@ The attack itself is **not a multi-day compute job**. With a working API key, th
 model snapshot and the semantic-quality models installed, both SynthID configurations can
 be attacked in roughly:
 
-| Scope | New API calls | Wall-clock estimate |
-| --- | ---: | ---: |
-| Controlled nested, n5 only | 10,917 | ~15–40 min |
-| Controlled nested, n5 + n2 | 22,320 | ~30–80 min |
-| Controlled + adaptive proxy, n5 + n2 | ~43,000 unique calls | ~2–4 h |
+| Scope | New API calls | Wall-clock estimate | Status |
+| --- | ---: | ---: | --- |
+| Controlled nested, n5 only | 10,917 | ~15–40 min | **Done**: 10,965 calls, 600/600 valid, ~$0.75 |
+| Controlled nested, n5 + n2 | 22,320 | ~30–80 min | n2 pending |
+| Controlled + adaptive proxy, n5 + n2 | ~43,000 unique calls | ~2–4 h | adaptive pending |
 
 Add roughly 20–40 minutes for H3 score extraction and evaluation, plus 30–60 minutes of
 engineering to make `run_h3_pipeline.py` accept family-specific attacked paths.
 
-The real blockers are not CPU time:
+For the remaining runs, the constraints are:
 
-1. `OPENAI_API_KEY` is unset and `attacks/.env` does not exist in this checkout.
-2. The pinned snapshot `gpt-5.4-mini-2026-03-17` must be available to the account. If it is
-   not, do **not** silently substitute another model: rerun the KGW controlled baseline on
-   the replacement model before comparing families.
-3. `sentence-transformers` is missing from `.venv`, and the Hugging Face cache is empty.
-   The MiniLM similarity model, the NLI DeBERTa model and the Qwen tokenizer must be
-   downloaded once.
+1. The cloud endpoint and key must be supplied through environment variables.
+2. The model/snapshot must stay fixed for the remaining SynthID runs. If it changes, rerun
+   the n5 controlled baseline before comparing attack fractions.
+3. `sentence-transformers` is installed in the local `.venv` at the pinned
+   `3.3.1` / `transformers 4.46.3` combination; the MiniLM, NLI and tokenizer downloads are
+   cached under `.cache/huggingface`.
 4. The current machine is CPU-only. Use `--device cpu`; NLI/embedding time is included in
-   the ranges above, but it is slower than the original GPU run.
+   the ranges above.
+
+## Completed n5 controlled run
+
+The third-party cloud endpoint was used with `deepseek-v4.1-flash` and
+`reasoning_effort = "none"`. The full run took two attempts because the first process was
+interrupted; cache reuse made the resume lossless.
+
+| Item | Value |
+| --- | ---: |
+| Documents | 200 |
+| Rows | 600 (200 x 25/50/100%) |
+| Valid rows | 600 |
+| Requests | 10,965 |
+| Prompt tokens | 1,034,240 |
+| Completion tokens | 363,536 |
+| Reasoning tokens | 0 |
+| Estimated list cost | **$0.7465** at $0.30/M input + $1.20/M output |
+| 100% coverage | 94.2% |
+| 100% `token_kept` | 57.7% |
+| 100% document similarity | 0.944 |
+
+Published attack: `data/attack_final/flash/attacked_synthid_n5_flash_wm.jsonl`.
+Published H3 tables and quality: `results/h3/attacks/synthid_n5_controlled/`.
+
+The attack model differs from the KGW attack model. Within-SynthID detector comparisons
+are valid; cross-family attack-strength comparisons are not controlled.
 
 ## Exact request count
 
@@ -112,15 +137,17 @@ export OPENAI_API_KEY=...
 export PARAPHRASE_API_KEY=...
 
 # 2. Attack dependencies and models
-uv pip install --python .venv/bin/python sentence-transformers
-# The first run downloads:
+# Already installed in this checkout at the pinned combination:
+#   sentence-transformers 3.3.1, transformers 4.46.3, tokenizers 0.20.3
+# The first run downloaded:
 #   sentence-transformers/all-MiniLM-L6-v2
 #   cross-encoder/nli-deberta-v3-base
 #   Qwen/Qwen2.5-1.5B tokenizer
 ```
 
-The environment currently has `torch 2.5.1+cpu`, `transformers 4.46.3` and `scipy 1.18.1`,
-but not `sentence-transformers`.
+The environment has `torch 2.5.1+cpu`, `transformers 4.46.3`, `tokenizers 0.20.3`,
+`sentence-transformers 3.3.1` and `scipy 1.18.1`. Do not install an unpinned
+`sentence-transformers`: it can upgrade `transformers` and break the SynthID code.
 
 ## Commands
 
@@ -207,29 +234,29 @@ Checks to report:
 
 ## H3 integration
 
-The scoring extractor already reads `attack_type` from each attacked row, so no change is
-needed in `detection/extract_synthid_scores.py`. The pipeline source map is the blocker:
-`scripts/run_h3_pipeline.py::build_jobs` currently maps `controlled` and `adaptive` to the
-KGW JSONLs and adds a blocker for every non-null SynthID cohort.
+The scoring extractor reads `attack_type` from each attacked row, so no change is needed in
+`detection/extract_synthid_scores.py`. `scripts/run_h3_pipeline.py::build_jobs` now maps the
+SynthID `controlled` and `adaptive` cohorts to family-specific paths:
 
-Minimal change:
-
-```python
-# Sketch, not applied yet.
-if family == "kgw":
-    controlled = "data/attack_final/openai/attacked_kgw_openai_wm.jsonl"
-    adaptive = "data/attacked_adaptive_kgw.jsonl"
-else:
-    controlled = f"data/attack_final/openai/attacked_{family}_openai_wm.jsonl"
-    adaptive = f"data/attacked_adaptive_{family}.jsonl"
+```text
+controlled -> data/attack_final/flash/attacked_<family>_flash_wm.jsonl
+adaptive   -> data/attacked_adaptive_<family>.jsonl
 ```
 
-Then run:
+The n5 controlled run is complete:
 
 ```bash
-.venv/bin/python scripts/run_h3_pipeline.py \
-  --families synthid_n5 synthid_n2 \
-  --cohorts controlled adaptive \
+.venv/bin/python scripts/run_h3_pipeline.py   --families synthid_n5 --cohorts controlled   --keys 0 --workers 8 --out artifacts/h3_synthid_n5
+```
+
+Published outputs: `results/h3/attacks/synthid_n5_controlled/`.
+
+For the remaining n2 controlled and n5 adaptive runs:
+
+```bash
+.venv/bin/python scripts/run_h3_pipeline.py   --families synthid_n2 --cohorts controlled   --keys 0 --workers 8 --out artifacts/h3
+
+.venv/bin/python scripts/run_h3_pipeline.py   --families synthid_n5 --cohorts adaptive \
   --keys 0 --workers 8 --out artifacts/h3
 ```
 
@@ -239,20 +266,19 @@ Publish only reviewed tables; keep score caches under git-ignored `artifacts/h3/
 
 ## Recommended scope
 
-If the goal is a stronger final presentation rather than a complete final report:
+The minimum cross-family evidence is now complete:
 
-1. **Minimum:** n5 controlled nested 25/50/100. This gives one SynthID attacked curve and
-   directly answers "does the family ranking survive rewriting?"
-2. **Better:** add n5 adaptive proxy. This matches the KGW strong-attack story.
-3. **Complete ablation:** add n2 controlled. n2 is the short-context ablation; it can wait.
-
-Do not run `adaptive_oracle` or `cross_llm_2round` for this increment. They are separate
-implementations and would delay the cross-family evidence that is already blocked.
+1. **Done:** n5 controlled nested 25/50/100.
+2. **Next:** n5 adaptive proxy. Round 1 should hit the controlled cache; only round 2 is
+   new, about 10,000 calls and roughly $0.7 at the measured price.
+3. **Then:** n2 controlled. About 11,400 calls and roughly $0.8.
+4. **Defer:** `adaptive_oracle` and `cross_llm_2round`. They are separate implementations
+   and would delay the remaining SynthID evidence.
 
 ## Decision rule
 
-- If the pinned snapshot is available and the semantic models install cleanly: launch n5
-  controlled first, inspect quality, then n2 and adaptive.
-- If the snapshot is unavailable: either rerun KGW on the available snapshot (full
-  comparability, more time) or keep SynthID clean-only and state the limitation explicitly.
-- If the API budget is constrained: spend it on n5 controlled + n5 adaptive, not on n2.
+- n5 controlled is complete; do not rerun it unless the model or cache changes.
+- Run n5 adaptive next: it is the strongest remaining test and reuses the controlled cache.
+- Run n2 controlled after that only if the short-context ablation is needed for the report.
+- Keep the same model and `reasoning_effort = "none"` for all remaining runs; changing
+  either invalidates direct comparisons with the completed n5 controlled result.

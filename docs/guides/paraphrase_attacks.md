@@ -18,7 +18,7 @@ The live OpenAI pilot used the first two KGW and first two human documents, with
 | KGW | 2 | 96.3% | 45 / 47 | 128 / 141 |
 | Human | 2 | 100.0% | 40 / 40 | 116 / 120 |
 
-Mean coverage is the average of each document’s `n_paraphrased / n_eligible`, so it can differ from the pooled sentence ratio. A cache-only CPU rerun now covers all 200 KGW documents and reaches 95.5% mean coverage at the 100% target. It also reports the number and share of original tokens in the skipped trailing fragment. Full-scale human and SynthID runs, the local baseline rejection comparison, and the manual audit are pending. Clean SynthID inputs are a handoff from Member 2. See the [attack results report](../reports/attack_results.md).
+Mean coverage is the average of each document’s `n_paraphrased / n_eligible`, so it can differ from the pooled sentence ratio. A cache-only CPU rerun now covers all 200 KGW documents and reaches 95.5% mean coverage at the 100% target. It also reports the number and share of original tokens in the skipped trailing fragment. The SynthID n5 controlled run is complete (200 documents, 94.2% mean coverage at the 100% target); full-scale human, SynthID n2 and adaptive runs, the local baseline rejection comparison, and the manual audit are pending. Clean SynthID inputs are a handoff from Member 2. See the [attack results report](../reports/attack_results.md).
 
 ## Reproduce the pilot
 

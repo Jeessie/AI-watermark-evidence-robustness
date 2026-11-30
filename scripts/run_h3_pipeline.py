@@ -108,25 +108,30 @@ def extract_job(job):
 
 
 def build_jobs(out, keys, families, cohorts, limit=None):
-    sources = {"human_calibration": ("null", "data/task1/human_calibration.jsonl"),
-               "human_test": ("null", "data/task1/human_test.jsonl"),
-               "nowm": ("null", "data/task1/nowm.jsonl"),
-               "wm": ("wm", "data/wm.jsonl"),
-               "controlled": ("attacked", "data/attack_final/openai/attacked_kgw_openai_wm.jsonl"),
-               "adaptive": ("attacked", "data/attacked_adaptive_kgw.jsonl")}
+    common = {"human_calibration": ("null", "data/task1/human_calibration.jsonl"),
+              "human_test": ("null", "data/task1/human_test.jsonl"),
+              "nowm": ("null", "data/task1/nowm.jsonl")}
     jobs, paths, blockers = [], [], []
     for family in families:
         config = ROOT / ("configs/KGW_g025.json" if family == "kgw" else
                          f"configs/SynthID_m30_{family.removeprefix('synthid_')}.json")
+        if family == "kgw":
+            sources = dict(common,
+                           wm=("wm", "data/wm.jsonl"),
+                           controlled=("attacked", "data/attack_final/openai/attacked_kgw_openai_wm.jsonl"),
+                           adaptive=("attacked", "data/attacked_adaptive_kgw.jsonl"))
+        else:
+            sources = dict(common,
+                           wm=("wm", f"data/wm_{family}.jsonl"),
+                           controlled=("attacked",
+                                       f"data/attack_final/flash/attacked_{family}_flash_wm.jsonl"),
+                           adaptive=("attacked", f"data/attacked_adaptive_{family}.jsonl"))
         for cohort in cohorts:
+            if cohort not in sources:
+                blockers.append({"family": family, "cohort": cohort, "missing": "unknown cohort",
+                                 "owner": "pipeline"})
+                continue
             role, relative = sources[cohort]
-            if family != "kgw" and role != "null":
-                if cohort != "wm":
-                    blockers.append({"family": family, "cohort": cohort,
-                                     "missing": f"SynthID {cohort} attacked JSONL",
-                                     "owner": "attack workstreams (Members 4/5)"})
-                    continue
-                relative = f"data/wm_{family}.jsonl"
             path = ROOT / relative
             if not path.exists():
                 owner = ("SynthID generation workstream" if family != "kgw" else
@@ -142,7 +147,6 @@ def build_jobs(out, keys, families, cohorts, limit=None):
                 jobs.append((family, cohort, path, str(config), key, str(target), limit))
                 paths.append((role, str(target)))
     return jobs, paths, blockers
-
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

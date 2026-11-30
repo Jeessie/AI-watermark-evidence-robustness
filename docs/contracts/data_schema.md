@@ -163,7 +163,7 @@ in the quality summary.
 | `alpha_match.csv` | z threshold matched to the empirical e-process FPR, plus both TPRs |
 | task 1 CSVs | `fpr_20key_bootstrap.csv`, `alpha_match_oos.csv`, `dedup_ablation.csv`, `baseline_ci_comparison.csv` (see `docs/guides/kgw_calibration.md`) |
 | raw-token attack curves | `condition, detector, alpha, raw_token_budget, detected, total, rate, ci_lo, ci_hi` |
-| H3 outputs | `results/h3/tables/{stopping,power_curve,fpr_key_bootstrap}.csv`, `results/h3/figures/h3_power.png`, `results/h3/deployment/inputs/*.csv`; scratch score caches and `stops.csv` live under git-ignored `artifacts/h3/` |
+| H3 outputs | `results/h3/tables/{stopping,power_curve,fpr_key_bootstrap}.csv`, `results/h3/figures/h3_power.png`, `results/h3/deployment/inputs/*.csv`, `results/h3/attacks/synthid_n5_controlled/`; scratch score caches and `stops.csv` live under git-ignored `artifacts/h3/` |
 | future `raw_tokens` columns | every curve row must state both `raw_tokens` and the deduplicated position count |
 
 Conventions:

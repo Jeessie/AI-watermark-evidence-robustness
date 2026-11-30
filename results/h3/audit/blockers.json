@@ -1,11 +1,11 @@
 [
   {
     "owner": "attack workstreams (Members 4/5)",
-    "missing": "Real SynthID n5/n2 nested_25/50/100 attacked JSONLs with valid/quality/provenance"
+    "missing": "Real SynthID n2 nested_25/50/100 attacked JSONL with valid/quality/provenance; the n5 controlled set is delivered"
   },
   {
     "owner": "attack workstreams (Members 4/5)",
-    "missing": "Real SynthID adaptive_proxy JSONL; adaptive_oracle/cross_llm_2round when implemented"
+    "missing": "Real SynthID n5/n2 adaptive_proxy JSONL; adaptive_oracle/cross_llm_2round when implemented"
   },
   {
     "owner": "calibration and report workstreams (Members 1/6)",

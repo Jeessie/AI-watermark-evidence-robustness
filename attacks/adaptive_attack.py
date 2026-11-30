@@ -87,12 +87,16 @@ def main():
     parser.add_argument('--seed', type=int, default=123)
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
     parser.add_argument('--model', default='gpt-5.4-mini-2026-03-17')
+    parser.add_argument('--backend', choices=('openai', 'cloud'), default='openai')
+    parser.add_argument('--api-base', default='https://api.openai.com/v1')
+    parser.add_argument('--api-key-env', default='OPENAI_API_KEY')
+    parser.add_argument('--reasoning-effort', choices=('none', 'minimal', 'low', 'medium', 'high'),
+                        help='Send this reasoning_effort value; use none for non-thinking rewriting')
     parser.add_argument('--min-sim', type=float, default=0.75)
     parser.add_argument('--similarity-model', default='sentence-transformers/all-MiniLM-L6-v2')
     parser.add_argument('--nli-model', default='cross-encoder/nli-deberta-v3-base')
     parser.add_argument('--tokenizer', default='Qwen/Qwen2.5-1.5B')
-    parser.set_defaults(backend='openai', api_base='https://api.openai.com/v1',
-                        api_key_env='OPENAI_API_KEY', temperature=0.7, top_p=1.0, max_new_tokens=256)
+    parser.set_defaults(temperature=0.7, top_p=1.0, max_new_tokens=256)
     args = parser.parse_args()
     if min(args.limit, args.rounds, args.workers, args.batch_size) < 1:
         parser.error('limit, rounds, workers, and batch size must be positive')

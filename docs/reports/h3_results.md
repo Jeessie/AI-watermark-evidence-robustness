@@ -143,19 +143,50 @@ null, whereas bounded-mean betting uses only a bounded score and its null mean. 
 explanation is an interpretation, not an ablation establishing causality. Comparisons
 must retain the accompanying empirical FPR and their different null assumptions.
 
+## Real SynthID n5 controlled-attack H3
+
+The first SynthID attacked set is now complete: 200 n5 documents at the 25/50/100% nested
+targets, 600 rows, all valid. The attack used a third-party OpenAI-compatible cloud
+endpoint with `deepseek-v4.1-flash` and `reasoning_effort = "none"`; the endpoint URL is
+withheld from the published rows. This is **not** the model used for the KGW attacks, so
+cross-family attack-strength comparisons are confounded and should not be made.
+
+At the 100% target, mean sentence coverage is 94.2%, mean `token_kept` is 57.7%, and mean
+document similarity is 0.944. Candidate acceptance is 80.7%; the largest rejection reasons
+are low similarity (7.8%), numeric drift (5.4%), word-ratio failure (3.2%), and NLI failure
+(1.7%).
+
+| Attack | Method | Detected by 600 | Median raw stop | p90 raw stop | `L*_raw` |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Clean | Betmix | 200/200 | 33 | 41 | 50 |
+| Clean | avg | 200/200 | 15 | 22 | 25 |
+| Nested 25% | Betmix | 200/200 | 39 | 83 | 100 |
+| Nested 25% | avg | 200/200 | 17 | 55.1 | 75 |
+| Nested 50% | Betmix | 200/200 | 62 | 138.3 | 150 |
+| Nested 50% | avg | 200/200 | 28 | 112.7 | 150 |
+| Nested 100% | Betmix | 190/200 | 188.5 | 412.4 | 500 |
+| Nested 100% | avg | 199/200 | 116 | 350.8 | 400 |
+
+All rows use nominal alpha = 1%, key 0, deduplication on. `L*_raw` is the first tested
+budget reaching 90% detection on the 25/50/75/100/150/200/300/400/500/600 grid. The
+family-dependent H3 pattern survives the attack: `avg` remains earlier than Betmix at
+every attacked fraction. The prespecified decay variant improves Betmix over equal
+weights but still needs the full 600-token budget to reach 90% after the 100% attack.
+These are nominal comparisons; no held-out SynthID alpha matching is available.
+
 ## Remaining upstream dependency
 
-SynthID controlled/adaptive attack H3 awaits Members 4/5's attacked JSONLs, quality
-verdicts and provenance. The clean-data blocker is resolved. No cross-family robustness
-conclusion is drawn from clean-text results alone, and no simulated attack substitutes
-for the missing real attacked inputs. Held-out alpha-matched integration remains a
-Member 1/6 handoff beyond this runner's nominal-threshold comparison.
+SynthID adaptive-proxy and n2 attacked H3 await the remaining attacked JSONLs. The n5
+controlled blocker is resolved. No cross-family robustness conclusion is drawn from these
+results alone, and no simulated attack substitutes for the missing real attacked inputs.
+Held-out alpha-matched integration remains a Member 1/6 handoff beyond this runner's
+nominal-threshold comparison.
 
 ## Audit trail
 
 Reviewed outputs are under `results/h3/`: `tables/stopping.csv`, `tables/power_curve.csv`,
-`tables/fpr_key_bootstrap.csv`, `figures/h3_power.png`, `deployment/inputs/` and the
-`audit/` provenance set. The large per-document `stops.csv` and score caches are regenerable
+`tables/fpr_key_bootstrap.csv`, `figures/h3_power.png`, `deployment/inputs/`,
+`attacks/synthid_n5_controlled/`, and the `audit/` provenance set. The large per-document `stops.csv` and score caches are regenerable
 scratch files and stay under git-ignored `artifacts/h3/`. Per-key intervals are Wilson;
 aggregate intervals resample documents while retaining the fixed-key panel. Neither a mean-key interval nor a
 successful simulation is a guarantee for every key or an ANY-of-20 decision.

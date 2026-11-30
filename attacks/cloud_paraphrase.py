@@ -42,6 +42,27 @@ def openai_key_from_file(path):
     return key
 
 
+def build_payload(args, source, candidate):
+    """Build the exact chat-completions payload used for one candidate."""
+    payload = {
+        'model': args.model, 'temperature': args.temperature,
+        'top_p': args.top_p, 'max_tokens': args.max_new_tokens,
+        'messages': [
+            {'role': 'system', 'content': SYSTEM},
+            {'role': 'user', 'content': STYLES[candidate % len(STYLES)]
+             + '\n<source>\n' + source.strip() + '\n</source>'},
+        ],
+    }
+    if args.backend == 'openai':
+        payload['max_completion_tokens'] = payload.pop('max_tokens')
+        payload['store'] = False
+        if args.model.startswith('gpt-5.4') and not getattr(args, 'reasoning_effort', None):
+            payload['reasoning_effort'] = 'none'
+    if getattr(args, 'reasoning_effort', None):
+        payload['reasoning_effort'] = args.reasoning_effort
+    return payload
+
+
 class CloudParaphraser:
     def __init__(self, args):
         self.args = args
@@ -84,20 +105,7 @@ class CloudParaphraser:
         for index in indices:
             keys[index] = []
             for candidate in range(self.args.candidates):
-                payload = {
-                    'model': self.args.model, 'temperature': self.args.temperature,
-                    'top_p': self.args.top_p, 'max_tokens': self.args.max_new_tokens,
-                    'messages': [
-                        {'role': 'system', 'content': SYSTEM},
-                        {'role': 'user', 'content': STYLES[candidate % len(STYLES)]
-                         + '\n<source>\n' + spans[index].strip() + '\n</source>'},
-                    ],
-                }
-                if self.args.backend == 'openai':
-                    payload['max_completion_tokens'] = payload.pop('max_tokens')
-                    payload['store'] = False
-                    if self.args.model.startswith('gpt-5.4'):
-                        payload['reasoning_effort'] = 'none'
+                payload = build_payload(self.args, spans[index], candidate)
                 identity = [self.args.api_base.rstrip('/'), candidate, payload]
                 key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
                 keys[index].append(key)

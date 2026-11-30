@@ -15,6 +15,17 @@ class RunnerTests(unittest.TestCase):
                 self.assertFalse(any(role == "wm" for role, path in paths))
                 self.assertEqual(blockers[0]["missing"], "data/wm_synthid_n5.jsonl")
 
+    def test_synthid_controlled_uses_the_flash_handoff_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            jobs, paths, blockers = build_jobs(tmp, [0], ["synthid_n5"], ["controlled"])
+            expected = ROOT / "data/attack_final/flash/attacked_synthid_n5_flash_wm.jsonl"
+            if expected.exists():
+                self.assertTrue(any(Path(job[2]) == expected for job in jobs))
+                self.assertFalse(blockers)
+            else:
+                self.assertFalse(jobs)
+                self.assertEqual(blockers[0]["missing"], expected.relative_to(ROOT).as_posix())
+
     @unittest.skipUnless((ROOT / "MarkLLM" / "watermark").is_dir(),
                          "MarkLLM checkout is required for KGW extraction")
     def test_actual_kgw_extraction_and_checked_cache_reuse(self):

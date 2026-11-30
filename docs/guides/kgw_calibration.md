@@ -228,9 +228,10 @@ uniform guarantees for every fixed key. Human-only key 0 reproduces the original
 
 `report_draft.md` supplies Experimental Setup, nominal-alpha calibration baselines,
 deduplication comparisons, and held-out threshold matching. Final hypothesis wording
-and integration into the shared LaTeX report remain a team handoff. Clean SynthID panels
-and the unified H3 detector are merged; SynthID attacked sets remain with Members 4/5,
-and held-out alpha matching for the new families remains a Member 1/6 handoff.
+and integration into the shared LaTeX report remain a team handoff. Clean SynthID panels,
+the unified H3 detector and the n5 controlled attacked set are merged; SynthID adaptive/n2
+sets remain with Members 4/5, and held-out alpha matching for the new families remains a
+Member 1/6 handoff.
 The same-key Wilson comparison reproduces 4/500 and 8/2,000 Betmix rejections, with
 approximately 66% narrower intervals. The handoff documents modular seed collisions
 and why bigram deduplication alone cannot prove conditional-null validity.
