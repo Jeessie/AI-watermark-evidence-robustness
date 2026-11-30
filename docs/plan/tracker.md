@@ -6,7 +6,7 @@ artifact or a linked result file.
 
 | Field | Value |
 | --- | --- |
-| Snapshot | Post-merge of `main` + `attacks` (KGW calibration, controlled paraphrasing, adaptive proxy) |
+| Snapshot | Local Member 3 work based on upstream `main` `5c3ccbf`: merged attacks, frozen SynthID keys/generator/CPU extraction, unified H3 code; local artifacts are not published team results |
 | Report target | 8 pages main text (10 pt, single spacing), ≤ 15 pages including appendix and references |
 | Frozen shared schema | [../contracts/data_schema.md](../contracts/data_schema.md) |
 | Shared detector code | `detection/` |
@@ -63,23 +63,23 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 
 | Plan item | Status | Artifact / evidence | Remaining action |
 | --- | --- | --- | --- |
-| Main config `m = 30, ngram_len = 5` | Scaffolded | `configs/SynthID_m30_n5.json` | Verify upstream argument names; freeze keys |
-| Ablation config `m = 30, ngram_len = 2` | Scaffolded | `configs/SynthID_m30_n2.json` | Same |
-| `generate_synthid.py` | Scaffolded (`--dry-run` only) | `python generate_synthid.py --config configs/SynthID_m30_n5.json --dry-run` | Implement `build_watermarking_config` + `generate_records` + manifest |
+| Main config `m = 30, ngram_len = 5` | Done (config/keys) | `configs/SynthID_m30_n5.json`, `SynthID_keys_20.json`; CPU API smoke | Generate real data |
+| Ablation config `m = 30, ngram_len = 2` | Done (config/keys) | `configs/SynthID_m30_n2.json`; frozen layer keys | Generate real data |
+| `generate_synthid.py` | Implemented, real run pending | `build_watermarking_config`, `generate_records`, manifest and sanity check at upstream `5c3ccbf` | Member 2 runs the frozen GPU generation |
 | 200 watermarked texts per configuration | Not started | Expected `data/wm_synthid_n{5,2}.jsonl` | After the generator |
-| `verify_synthid.py` cross-hardware `g_values_md5` | Scaffolded (fingerprint implemented; extraction blocked) | `python scripts/verify_synthid.py <scores.jsonl>` | Cross-check CPU / P100 / V100 / A40 once scores exist |
+| `verify_synthid.py` cross-hardware `g_values_md5` | Partial (CPU extraction works) | `synthid_cpu.py`, real CPU extraction tests | Supply matching CPU/GPU logs on identical continuations |
 | `run_generate_synthid.slurm` | Scaffolded | `scripts/run_generate_synthid.slurm` | — |
 
 ### Member 3: unified e-process detector (M2b, detector side)
 
 | Plan item | Status | Artifact / evidence | Remaining action |
 | --- | --- | --- | --- |
-| SynthID score extractor | Scaffolded | `detection/extract_synthid_scores.py` (schema, mean/weighted layer scores, n-gram dedup mask, `--dry-run`) | Wire `compute_g_values_and_mask` to the pinned upstream package |
-| Generic bounded-mean betting e-process for `null_mean = 0.5` | Not started | `detection/eprocess.py` is KGW-specific (`GAMMA = 0.25`); `run_calibration.py` rejects other families | Add the SynthID mixture, keep KGW behaviour bit-identical |
-| Decaying layer weights (equal vs. weighted) | Not started | `weighted_layer_scores` exists; no betting version | Implement and compare |
-| `FrequentistDetector` (exact binomial) and peeking baseline for SynthID | Not started | KGW `fixed_z` / `peeking_z` exist in `run_eval.py` | Add SynthID equivalents |
-| `selftest_sim.py` on `Binomial(30, 0.5)/30` null | Not started | — | Add synthetic self-test for the SynthID mixture |
-| Hypothesis 3 full comparison (Betmix vs generic average e-process) | Partial | Midterm KGW evidence: at matched empirical FPR (Betmix 0.008 → z > 1.981, n = 600) both detectors reach TPR 1.000; Betmix stops at a median of 17 tokens vs 31 for `avg` | 20-key, SynthID-inclusive tables with stopping quantiles and non-detection rates |
+| SynthID score extractor | Done (code/CPU smoke) | `detection/extract_synthid_scores.py`; raw offset, counts and decay scores tested | Consume real watermarked/attacked texts when handed off |
+| Generic bounded-mean betting e-process for `null_mean = 0.5` | Done (code) | `detection/eprocess.py`; KGW defaults bit-identical in regression | Member 1/6 integrate score adapter into their calibration pipeline |
+| Decaying layer weights (equal vs. weighted) | Done (code/null tests) | Prespecified `0.9**layer_index` in `configs/h3_detector.json` | Real SynthID power comparison blocked on positives |
+| `FrequentistDetector` statistic and peeking baseline for SynthID | Done (code) | Exact unweighted Binomial upper tails in `eprocess.py`, H3 runner | Measure real-text FPR; do not claim fixed-key exactness |
+| `selftest_sim.py` on `Binomial(30, 0.5)/30` null | Done (ideal simulation) | 2,000 x 600, seed 544; Betmix and decay each 7/2,000 at alpha .01 | Simulation is not real-text calibration |
+| Hypothesis 3 full comparison (Betmix vs generic average e-process) | Partial | `detection/run_h3.py`, `scripts/run_member3.py`; [handoff](../guides/member3_handoff.md); outputs local in `artifacts/member3/` | Real SynthID power and attack H3 await Members 2/4/5; nominal results are not alpha-matched |
 
 ### Member 4: controlled paraphrasing and semantic audit (M2b, conventional attack)
 
@@ -136,10 +136,11 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 
 ## Immediate next actions (blocking order)
 
-1. Member 2 freezes SynthID key material, implements generation, produces
+1. Member 2 uses the implemented generator and frozen key material to produce
    `data/wm_synthid_n{5,2}.jsonl` + manifests, and records cross-hardware fingerprints.
-2. Member 3 wires SynthID score extraction and the generic `null_mean = 0.5` betting
-   mixture; adds the synthetic null self-test.
+2. Member 3 consumes the real SynthID positives/attacks when available. Unified extraction,
+   bounded-mean betting, prespecified decay, generic comparisons and synthetic null tests
+   are implemented; nominal controls/H3 outputs are local under `artifacts/member3/`.
 3. Member 4 runs the 200-document human comparison and the local rejection baseline;
    completes the 60–100 record audit.
 4. Member 5 lands `adaptive_oracle` and `cross_llm_2round` for KGW, then SynthID.

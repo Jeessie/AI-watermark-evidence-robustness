@@ -28,3 +28,7 @@ feishu.md
 
 # Local paraphrasing credentials
 /attacks/.env
+
+# Local runs, score caches, test temporary files and figures.
+/artifacts/
+/.venvs/

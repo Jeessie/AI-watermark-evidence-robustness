@@ -22,7 +22,8 @@ Live status: [docs/plan/tracker.md](docs/plan/tracker.md). Frozen six-member pla
 | 2,000 human + 300 unwatermarked controls, 20 keys, clustered bootstrap, held-out α matching, dedup ablation | Done (KGW, clean) | `results/task1/`, [guide](docs/guides/kgw_calibration.md) |
 | Cloud paraphrasing: pinned snapshot, response cache, Best-of-3, numeric equivalence, bidirectional NLI | Done (KGW) | `attacks/`, [results](docs/reports/attack_results.md) |
 | Adaptive proxy attack, 200 KGW documents, raw-token grid | Done (KGW) | `attacks/adaptive_attack.py`, [results](docs/reports/adaptive_attack_results.md) |
-| SynthID-Text generation and score adapter | **Scaffolded, not run** | `configs/SynthID_m30_n*.json`, `generate_synthid.py`, `detection/extract_synthid_scores.py` |
+| SynthID-Text generation, frozen keys and CPU score adapter | Implemented; real generated datasets pending | `configs/SynthID_m30_n*.json`, `generate_synthid.py`, `synthid_cpu.py` |
+| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; real SynthID power blocked on generation | [Member 3 handoff](docs/guides/member3_handoff.md) |
 | Detector-aware (`adaptive_oracle`) and cross-model attacks | Not started | — |
 | Raw-token curves for every detector, Signal Retention, deployment table | Partial | `detection/deployment_table.py` |
 | LaTeX report | Not started | — |
@@ -64,7 +65,7 @@ data/                    Inputs and generated text (JSONL)
 
 detection/               Detection and statistics (numpy only except extract_flags)
   extract_flags.py         KGW per-token green flags -> shared score schema
-  extract_synthid_scores.py  SynthID scaffold: layer means, n-gram dedup mask, schema
+  extract_synthid_scores.py  SynthID layer means/counts/decay scores, context mask and schema
   eprocess.py              betting / mixture / online-Grenander e-processes, z baselines
   run_eval.py              FPR, power, stopping times, attack tables, figures input
   run_calibration.py       20-key scan, clustered bootstrap, held-out α matching
@@ -73,6 +74,7 @@ detection/               Detection and statistics (numpy only except extract_fla
   deployment_table.py      raw-token L* aggregation (partial)
   make_plots.py            the four contract figures
   selftest_sim.py          synthetic-null self-test for detector code
+  run_h3.py                shared-score H3, raw budgets, censoring and fixed-key FPR
 
 attacks/                 Attack implementations
   attack.py                controlled nested paraphrase (local or cloud backend)
@@ -91,6 +93,7 @@ scripts/                 Operational entry points
   verify_kgw.py            cross-machine KGW fingerprint (no model)
   verify_task1_handoff.py  standard-library integrity check for the Task 1 bundle
   make_handoff_manifest.py regenerate/check the data+results integrity inventory
+  run_member3.py            local cached score extraction and H3; records missing inputs
   verify_synthid.py        SynthID score fingerprint (extraction pending)
 
 tests/                   unittest/pytest suite (provenance, caches, statistics, schema)
@@ -226,7 +229,7 @@ The tool aggregates raw-token power curves into `L*_raw`; it refuses to interpol
 marks curves that never reach the target as `>max`. Calibrated curves from `run_eval.py` are
 still pending.
 
-## SynthID-Text (scaffolding)
+## SynthID-Text and unified H3 detection
 
 ```bash
 python generate_synthid.py --config configs/SynthID_m30_n5.json --limit 2 --dry-run
@@ -234,11 +237,18 @@ python detection/extract_synthid_scores.py --config configs/SynthID_m30_n5.json 
 python scripts/verify_synthid.py --help
 ```
 
-What exists: frozen project configs (`m = 30`, `ngram_len = 5` main and `2` ablation), config
-validation, prompt-panel checks, layer-mean/weighted score helpers, the n-gram dedup mask,
-schema enforcement, and a fingerprint tool. What does not exist yet: upstream generation,
-upstream g-values, and the `null_mean = 0.5` betting mixture in `eprocess.py`. The entry
-points exit non-zero with an explicit message instead of writing unreproducible data.
+The generator, 20 frozen key sets, CPU-drawn sampling table and real g-value extraction
+are implemented. Member 3 adds `null_mean = 0.5` bounded-score Bet/Betmix, fixed geometric
+layer weights, exact-binomial and peeking baselines, and raw-token H3 comparisons that
+retain `avg`, `wmix`, `wadapt` and `nonadapt`. Existing KGW defaults remain compatible.
+
+Run `python scripts/run_member3.py --keys all --workers 8` for cached score extraction and
+H3 on available inputs. Outputs and missing-file lists stay in `artifacts/member3/`.
+See [the handoff](docs/guides/member3_handoff.md) for Windows commands, schema additions,
+validation and interpretation. Real SynthID power still requires Member 2's two 200-text
+datasets, generation manifests and cross-hardware verification logs. Real-text controls
+can already be scored. The sampling table's marginal mean does not by itself establish
+anytime validity on fixed-key natural text.
 
 ## CARC (USC Discovery)
 

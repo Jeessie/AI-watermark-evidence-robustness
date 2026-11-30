@@ -18,10 +18,13 @@ For each number we report a Wilson 95% interval, because at alpha = 1% with 500-
 documents the point estimate is very noisy - that interval is exactly what C4 needs.
 """
 import argparse
+import json
 import math
 import os
 import sys
 import time
+from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -48,6 +51,62 @@ def wilson(k, n, z=1.96):
 def simulate(rate, n_docs, n_tokens, seed=SEED):
     rng = np.random.default_rng(seed)
     return (rng.random((n_docs, n_tokens)) < rate).astype(np.float64)
+
+
+def simulate_synthid(n_docs, n_tokens, layers=30, seed=544, decay=0.9):
+    """Independent Bernoulli(.5) layers, not real-text SynthID calibration."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from detection.extract_synthid_scores import decay_layer_weights
+
+    rng = np.random.default_rng(seed)
+    weights = np.asarray(decay_layer_weights(layers, decay))
+    rows = []
+    for index in range(n_docs):
+        binary = rng.integers(0, 2, (n_tokens, layers), dtype=np.int8)
+        counts = binary.sum(axis=1)
+        rows.append({"doc_id": f"sim_{index}", "watermark_family": "synthid", "key_id": 0,
+                     "null_mean": 0.5, "scores": (counts / layers).tolist(), "layer_counts": counts.tolist(),
+                     "scores_decay": (binary @ weights).tolist(), "layer_weights": weights.tolist(),
+                     "tournament_layers": layers, "dedup_mask": [True] * n_tokens, "raw_len": n_tokens})
+    return rows
+
+
+def check_synthid_null(args, methods):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from detection.run_h3 import _job, first_stops, write_csv
+
+    rows = simulate_synthid(args.docs, args.tokens, seed=args.seed)
+    settings = {"methods": methods, "horizon": args.tokens}
+    jobs = [(row, settings) for row in rows]
+    if args.workers > 1:
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            results = list(pool.map(_job, jobs, chunksize=10))
+    else:
+        results = list(map(_job, jobs))
+    summaries = []
+    print(f"=== SynthID ideal iid Binomial(30,.5)/30 null: {args.docs} x {args.tokens}, seed={args.seed}")
+    for method in results[0][0]:
+        curves = np.asarray([r[0][method] for r in results])
+        for alpha in (0.1, 0.05, 0.01):
+            stops = first_stops(curves, method, alpha)
+            k = int((stops >= 1).sum())
+            lo, hi = wilson(k, args.docs)
+            summaries.append({"detector": method, "alpha": alpha, "k": k, "N": args.docs,
+                              "fpr": k / args.docs, "ci_lo": lo, "ci_hi": hi})
+            if alpha == 0.01:
+                print(f"  {method:22s} {k:4d}/{args.docs}: {k/args.docs:.4f} [{lo:.4f},{hi:.4f}]")
+    passed = all(r["fpr"] <= r["alpha"] for r in summaries if r["detector"] in ("betmix", "betmix_decay"))
+    print(f"Finite seeded Betmix empirical FPR <= alpha check: {passed}; this is not a proof of validity.")
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        write_csv(out / "synthid_null.csv", summaries)
+        (out / "simulation_manifest.json").write_text(json.dumps({
+            "null": "iid Bernoulli(0.5), 30 layers", "docs": args.docs, "raw_tokens": args.tokens,
+            "seed": args.seed, "decay": 0.9, "empirical_betmix_check": passed,
+            "python": sys.version, "numpy": np.__version__, "real_text": False,
+        }, indent=2), encoding="utf-8")
+    return passed
 
 
 def run(flags, methods=EPS):
@@ -105,8 +164,19 @@ def main():
     ap.add_argument("--docs", type=int, default=2000)
     ap.add_argument("--tokens", type=int, default=600)
     ap.add_argument("--skip_og", action="store_true", help="skip the slow OG/avg methods")
+    ap.add_argument("--family", choices=("kgw", "synthid", "both"), default="kgw")
+    ap.add_argument("--seed", type=int, default=544, help="SynthID ideal-null seed")
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--out", help="write SynthID null CSV and manifest here")
     args = ap.parse_args()
     methods = [m for m in EPS if not (args.skip_og and m in ("og", "avg"))]
+
+    if args.family in ("synthid", "both"):
+        synth_methods = [m for m in methods if m != "og"] + ["wmix"]
+        if not check_synthid_null(args, synth_methods):
+            raise SystemExit(1)
+        if args.family == "synthid":
+            return
 
     check_og_calibrator()
 

@@ -1,14 +1,14 @@
 """
-C2 (skeleton): SynthID-Text -> the shared e-process score JSONL.
+C2: SynthID-Text -> shared scores, exact binary counts and prespecified layer weights.
 
 Owned by Member 3, with Member 2 supplying generation. The output schema is frozen in
 docs/contracts/data_schema.md, so KGW and SynthID-Text feed the same evaluation code.
 
 Implemented here
   * `mean_layer_scores` / `weighted_layer_scores`: turn the m per-layer binary g-values of
-    one position into the bounded score used by the betting e-process. Under H0 every
-    g_{t,l} is a draw from the sampling table, whose fraction of ones (0.499008 for the
-    frozen CPU table) is at most 0.5, so betting against null_mean = 0.5 stays conservative.
+    one position into the bounded score used by the betting e-process. Ideal-null mean
+    is .5. The fixed CPU table's marginal fraction of ones does not itself prove a
+    conditional-mean bound on real text; measure held-out FPR for each configuration.
   * `compute_g_values_and_mask`: upstream transformers g-values through synthid_cpu.py
     (CPU sampling table, identical on every machine) plus the upstream repetition mask,
     cross-checked against the pure-Python `dedup_mask_from_contexts`.
@@ -26,15 +26,14 @@ Usage
       --inputs data/attack_final/openai/attacked_synthid_n5_openai_wm.jsonl \
       --out data/flags_attacked_synthid_n5.jsonl       # attack_type is read from each row
 
-Downstream
-  `detection/eprocess.py` currently hard-codes the KGW null mean gamma = 0.25. Member 3
-  must add the bounded-mean mixture for null_mean = 0.5 before these records can be scored
-  (`eprocess_bet_mix` is not reusable as-is). See docs/plan/tracker.md.
+Downstream: detection/run_h3.py consumes these records using null_mean=.5.
+  Exact-binomial/p-value baselines use layer_counts, never the weighted score.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -77,6 +76,15 @@ def weighted_layer_scores(g_values, weights):
     if abs(sum(weights) - 1.0) > 1e-9:
         raise ValueError(f"weights: must sum to 1, got {sum(weights)}")
     return [sum(w * g for w, g in zip(weights, vector)) for vector in g_values]
+
+
+def decay_layer_weights(layers, decay=0.9):
+    """Prespecified geometric weights; no fitting on calibration or test documents."""
+    if layers < 1 or not math.isfinite(decay) or not 0 < decay <= 1:
+        raise ValueError("layers must be positive and decay must lie in (0, 1]")
+    weights = [decay ** index for index in range(layers)]
+    total = sum(weights)
+    return [weight / total for weight in weights]
 
 
 def dedup_mask_from_contexts(token_ids, ngram_len):
@@ -166,9 +174,11 @@ def compute_g_values_and_mask(token_ids, config, key_id, device="cpu"):
     from synthid_cpu import build_processor, g_values_and_mask, load_key_set
 
     watermark = config["watermark"]
-    cache_key = (config["experiment_id"], int(key_id), str(device))
+    from data_contract import fingerprint
+
+    keys, keys_sha = load_key_set(ROOT / config["keys"]["material"], key_id, watermark["tournament_layers"])
+    cache_key = (fingerprint(watermark), keys_sha, int(key_id), str(device))
     if cache_key not in _PROCESSORS:
-        keys, _ = load_key_set(ROOT / config["keys"]["material"], key_id, watermark["tournament_layers"])
         _PROCESSORS[cache_key] = build_processor(watermark, keys, device)
     g_values, mask = g_values_and_mask(_PROCESSORS[cache_key], token_ids)
     if mask != dedup_mask_from_contexts(token_ids, watermark["ngram_len"]):
@@ -176,11 +186,15 @@ def compute_g_values_and_mask(token_ids, config, key_id, device="cpu"):
     return g_values, mask
 
 
-def extract_records(rows, config, key_id, attack_type, device="cpu"):
+def extract_records(rows, config, key_id, attack_type, device="cpu", *, decay=0.9):
     """Score records from a generation/attack JSONL; invalid attack rows are skipped."""
-    from data_contract import doc_id as canonical_doc_id
+    from data_contract import doc_id as canonical_doc_id, fingerprint, sha256_file
 
     offset = config["watermark"]["ngram_len"] - 1
+    layers = config["watermark"]["tournament_layers"]
+    weights = decay_layer_weights(layers, decay)
+    signature = fingerprint({"config": config, "key_id": key_id, "layer_weights": weights,
+                             "keys_sha256": sha256_file(ROOT / config["keys"]["material"])})
     out = []
     for row in rows:
         if row.get("valid", True) is not True:
@@ -190,7 +204,10 @@ def extract_records(rows, config, key_id, attack_type, device="cpu"):
         record = build_record(canonical_doc_id(row), "synthid", key_id,
                               row.get("attack_type", attack_type), config["null_mean"],
                               mean_layer_scores(g_values), mask, len(token_ids), raw_offset=offset)
-        record.update(id=row["id"], source=row.get("source"), experiment_id=config["experiment_id"])
+        record.update(id=row["id"], source=row.get("source"), experiment_id=config["experiment_id"],
+                      tournament_layers=layers, layer_counts=[sum(vector) for vector in g_values],
+                      scores_decay=weighted_layer_scores(g_values, weights), layer_weights=weights,
+                      config_signature=signature, input_signature=fingerprint(token_ids))
         out.append(record)
     return out
 
@@ -204,6 +221,8 @@ def main():
     ap.add_argument("--key_id", type=int, default=0)
     ap.add_argument("--attack_type", default="clean", choices=list(ATTACK_TYPES))
     ap.add_argument("--device", default="cpu", help="g-values are identical on every device")
+    ap.add_argument("--decay", type=float, default=0.9, help="prespecified geometric layer decay")
+    ap.add_argument("--tokenizer", help="required if attacked records contain text without token_ids")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -227,7 +246,15 @@ def main():
         ap.error("--inputs is required unless --dry-run is used")
     rows = [json.loads(line) for path in args.inputs
             for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
-    records = extract_records(rows, config, args.key_id, args.attack_type, args.device)
+    missing_ids = [row for row in rows if row.get("valid", True) is True and "token_ids" not in row]
+    if missing_ids:
+        if not args.tokenizer:
+            ap.error("records without token_ids require --tokenizer matching the frozen generator")
+        from transformers import AutoTokenizer
+        tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
+        for row in missing_ids:
+            row["token_ids"] = tokenizer.encode(row["text"], add_special_tokens=False)
+    records = extract_records(rows, config, args.key_id, args.attack_type, args.device, decay=args.decay)
     out = Path(args.out or config["output"]["scores"])
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as handle:

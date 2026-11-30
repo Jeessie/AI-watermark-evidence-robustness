@@ -76,6 +76,9 @@ Written by `detection/extract_flags.py` (KGW) and, once implemented,
 | `dedup_mask` | list[bool] | first occurrence of each `(w_{t-1}, w_t)` bigram | first occurrence of the `(ngram_len - 1)`-token context, within the continuation |
 | `raw_len` | int | number of continuation tokens | number of continuation tokens |
 | `raw_offset` | int | `0` (may be absent) | `ngram_len - 1`; score `j` belongs to raw continuation token `j + raw_offset` |
+| `layer_counts` | optional list[int] | — | Exact unweighted count of binary g-values at each position |
+| `tournament_layers` | optional int | — | Number of binary g-values per scored position (30) |
+| `scores_decay`, `layer_weights` | optional lists | — | Prespecified weighted score and normalized geometric weights; `scores` remains the equal-weight mean |
 
 KGW records also carry the legacy fields `id`, `source`, `flags`,
 `first_occurrence`, and provenance signatures (`hash_key`, `config_signature`,
@@ -92,9 +95,10 @@ SynthID-Text conventions (`synthid_cpu.py`, `detection/extract_synthid_scores.py
   rule. The KGW-style rule (context plus current token) is a superset of kept positions and
   may be reported as a sensitivity check.
 - Dedup off still scores exactly the `raw_len - raw_offset` positions; nothing is padded.
-- The sampling table is drawn on the CPU, so g-values are identical on every device. Its
-  fraction of ones is 0.499008 (seed 123, size 65536); betting against `null_mean = 0.5`
-  is therefore conservative under H0.
+- The sampling table is drawn on the CPU for reproducibility; cross-hardware equality
+  still needs matching verification logs. Its fraction of ones is 0.499008 (seed 123,
+  size 65536). That marginal fraction alone does not establish the per-step conditional
+  null-mean bound required by betting. Real fixed-key text needs empirical calibration.
 
 Rules:
 
@@ -106,6 +110,10 @@ Rules:
   only) but retained in the JSONL and counted in the quality summary.
 - Cache reuse is provenance-checked. A changed key, text, or detector configuration requires
   a fresh output path; caches are never reused across a change.
+- H3 exact-binomial and generic p-value baselines use unweighted `layer_counts`, not the
+  decay-weighted score. A predeclared single look and repeated-prefix peeking are distinct
+  decision rules. H3 merged power `condition` isolates family/config/key/cohort/attack so
+  `deployment_table.py` cannot combine unrelated curves.
 
 ## 5. Attack records
 
