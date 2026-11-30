@@ -172,7 +172,16 @@ budget reaching 90% detection on the 25/50/75/100/150/200/300/400/500/600 grid. 
 family-dependent H3 pattern survives the attack: `avg` remains earlier than Betmix at
 every attacked fraction. The prespecified decay variant improves Betmix over equal
 weights but still needs the full 600-token budget to reach 90% after the 100% attack.
-These are nominal comparisons; no held-out SynthID alpha matching is available.
+
+At nested 100%, `avg` detects nine documents that Betmix misses, while Betmix detects none
+that `avg` misses (exact McNemar p = 0.0039). The paired detection-rate difference is 4.5
+percentage points (document-bootstrap 95% CI 2.0–7.5), and the median raw-stop difference is
+82.5 tokens with censoring (bootstrap 95% CI 51–107). This is not a threshold artifact on
+n5: on the clean human test cohort, `avg` also has the lower nominal 1% FPR (0.105%,
+CI 0.065–0.150) than Betmix (0.185%, CI 0.130–0.245). The n2 panel reverses that FPR
+ordering (`avg` 0.145% versus Betmix 0.060%), so the n5 result should not be generalized to
+n2 without alpha matching. These are nominal comparisons; no held-out SynthID alpha matching
+is available.
 
 ## Remaining upstream dependency
 

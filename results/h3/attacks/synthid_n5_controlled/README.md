@@ -49,6 +49,15 @@ SynthID n5 at every attacked fraction. Betmix detects 190/200 by 600 tokens afte
 attack, while `avg` detects 199/200. The decay-weighted Betmix variant improves on equal
 weights but still needs 600 tokens to reach 90% (`190/200`).
 
+Paired check at nested 100%: `avg` detects nine documents that Betmix misses, Betmix detects
+none that `avg` misses (exact McNemar p = 0.0039). The paired detection-rate difference is
+4.5 percentage points (document-bootstrap 95% CI 2.0–7.5). The median raw-stop difference is
+82.5 tokens with censoring (bootstrap 95% CI 51–107). This is not a threshold artifact:
+on the clean human test cohort, the nominal 1% FPR is also lower for `avg` (0.105%,
+CI 0.065–0.150) than for Betmix (0.185%, CI 0.130–0.245). The same statement does **not**
+hold for n2, where `avg` has the higher nominal FPR (0.145% versus 0.060%); do not generalize
+the n5 result to n2 without alpha matching.
+
 ## Files
 
 | File | Contents |

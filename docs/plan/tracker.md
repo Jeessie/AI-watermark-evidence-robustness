@@ -52,9 +52,11 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 - SynthID n5 controlled attack, 200 documents, three nested fractions, all 600 rows valid:
   mean sentence coverage 94.2 %, mean `token_kept` 0.577. At nominal α = 1 %, `avg` detects
   199/200 by 600 raw tokens (median 116) and Betmix 190/200 (median 188.5); `L*_raw` is 400
-  for `avg` and 500 for Betmix. The family-dependent H3 ordering survives the attack.
-  This run used a different cloud model from the KGW attacks; cross-family attack-strength
-  comparisons are not controlled. SynthID adaptive/n2 attacks are still missing.
+  for `avg` and 500 for Betmix. The family-dependent H3 ordering survives the attack; the
+  paired detection difference is 4.5 percentage points (bootstrap 95% CI 2.0–7.5, exact
+  McNemar p = 0.0039), and `avg` also has the lower n5 nominal FPR. This run used a different
+  cloud model from the KGW attacks; cross-family attack-strength comparisons are not
+  controlled. SynthID adaptive/n2 attacks are still missing.
 
 ## Member status
 
