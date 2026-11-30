@@ -20,7 +20,8 @@ def read_rows(path):
 
 
 def key(row):
-    return row['source'], row['id'], row['attack_frac']
+    experiment = row.get('config_hash') if row.get('attack_type') else None
+    return experiment, row['source'], row['id'], row['attack_frac']
 
 
 def save(path, text):
@@ -99,23 +100,33 @@ def main():
     parser.add_argument('--seed', type=int, help='Optional seed for reproducible sampling')
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     parser.add_argument('--decisions', type=Path, default=ROOT / 'configs/attack_manual_review.json')
+    parser.add_argument('--original', type=Path, help='Original JSONL for a tagged run')
+    parser.add_argument('--attacked', type=Path, help='Output JSONL for a tagged run')
     args = parser.parse_args()
+    if bool(args.original) != bool(args.attacked):
+        parser.error('--original and --attacked must be provided together')
     if args.count < 1:
         parser.error('--count must be greater than 0')
 
     decisions = json.loads(args.decisions.read_text()) if args.decisions.exists() else []
     reviewed = {key(row) for row in decisions}
     candidates = []
-    for source in (['wm', 'human'] if args.source == 'all' else [args.source]):
-        originals = {row['id']: row for row in read_rows(args.data_dir / f'{source}.jsonl')}
-        path = args.data_dir / f'attacked_{source}.jsonl'
+    sources = ['wm', 'human'] if args.source == 'all' else [args.source]
+    pairs = [(args.original, args.attacked)] if args.original else [
+        (args.data_dir / f'{source}.jsonl', args.data_dir / f'attacked_{source}.jsonl')
+        for source in sources
+    ]
+    for original_path, path in pairs:
+        originals = {row['id']: row for row in read_rows(original_path)}
         for row in read_rows(path):
+            if row['source'] not in sources:
+                continue
             if key(row) in reviewed or 'manual_review' in row:
                 continue
             if args.attack_frac is not None and row['attack_frac'] != args.attack_frac:
                 continue
             if row['id'] not in originals:
-                raise ValueError(f"Original text missing: {source} / {row['id']}")
+                raise ValueError(f"Original text missing: {row['source']} / {row['id']}")
             candidates.append((path, row, originals[row['id']]['text']))
     if not candidates:
         print('No unreviewed records match the selected filters.')
@@ -151,6 +162,9 @@ def main():
             print('Please explain how the meaning changed.')
         decision = dict(source=row['source'], id=row['id'], attack_frac=row['attack_frac'],
                         valid=valid, reason=reason or 'No meaning change found during manual review.')
+        if row.get('attack_type'):
+            decision.update(attack_type=row['attack_type'], config_hash=row['config_hash'],
+                            watermark_family=row['watermark_family'], doc_id=row['doc_id'])
         # Save decisions first so apply_attack_review.py can recover if the second write fails.
         decisions.append(decision)
         save(args.decisions, json.dumps(decisions, ensure_ascii=False, indent=2) + '\n')

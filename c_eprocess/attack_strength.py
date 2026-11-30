@@ -7,7 +7,7 @@ than a 1.5B one, or whether the residual green ratio came from the attack or fro
 sampling noise. So for every attacked text we report how much of the original token
 sequence survived:
 
-  token_kept   fraction of the original token positions that survived (LCS / len(orig))
+  token_kept   fraction of original token positions retained in SequenceMatcher blocks
                1.0 = nothing changed, 0.30 = two thirds of the tokens were replaced
   char_ratio   len(new) / len(orig) -- catches "rewrites" that just delete or pad text
   unigram_new  fraction of the new tokens that never appear in the original
@@ -15,8 +15,8 @@ sequence survived:
   python c_eprocess/attack_strength.py data/attacked_wm.jsonl data/attacked_api.jsonl \
          --orig data/wm.jsonl --out results/real/attack_strength.csv
 
-B group's records already carry `token_edit_ratio`; for them this script reuses that number
-instead of recomputing, so both arms are reported on the same scale.
+Adaptive records carry a measured `token_kept`, which this script preserves.
+Older B-group records retain their historical `1 - token_edit_ratio` convention.
 
 Then join it with attack.csv (same `orig_id`/`attack_frac`) when plotting, or just read the
 per-attacker summary printed at the end -- that table is what belongs in the report next to
@@ -63,7 +63,9 @@ def main():
             b = tok(r["text"], add_special_tokens=False)["input_ids"]
             sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
             kept = sum(bl.size for bl in sm.get_matching_blocks()) / max(1, len(a))
-            if "token_edit_ratio" in r:                 # B 组已给出同口径指标
+            if "token_kept" in r:
+                kept = float(r["token_kept"])
+            elif "token_edit_ratio" in r:
                 kept = 1.0 - float(r["token_edit_ratio"])
             new = 1.0 - len(set(b) & set(a)) / max(1, len(set(b)))
             row = {"file": os.path.basename(path),
@@ -71,6 +73,7 @@ def main():
                        (r.get("attack_config") or {}).get("model", "qwen2.5-1.5b")),
                    "id": r["id"], "orig_id": oid, "attack_frac": r["attack_frac"],
                    "attack_strength": r.get("attack_strength", ""), "passes": r.get("passes", 1),
+                   "attack_type": r.get("attack_type", ""), "sim": r.get("sim", ""),
                    "token_kept": round(kept, 4),
                    "char_ratio": round(len(r["text"]) / max(1, orig_chars), 4),
                    "unigram_new": round(new, 4), "green_ratio": round(float(np.mean(r.get("flags", [0]))), 4)
