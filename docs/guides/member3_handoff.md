@@ -1,6 +1,6 @@
 # Member 3 unified detector and H3 handoff
 
-Based on upstream `main` at `5c3ccbf` (SynthID keys, generator and CPU extractor), on local
+Based on upstream `main` at `b1ba032` (real SynthID panels/manifests and cross-hardware log), on local
 branch `member3/unified-h3`. Generation/attack datasets are consumed without regeneration.
 Run outputs live under `artifacts/member3/` and are git-ignored. The code, protocol and this
 handoff are version controlled. Member 6 can consume the CSVs without changing `run_eval.py`.
@@ -61,6 +61,13 @@ token. This preserves the flags and avoids retaining thousands of full permutati
 in each worker. Score caches include input, config, key material, protocol and extractor
 hashes; a changed source/config triggers extraction again.
 
+Strong real SynthID evidence exposed floating-point overflow in exponentiating terminal
+wealth. The core now saturates only its returned representation below the float64 limit,
+retaining complete internal log wealth. It preserves the reported 10/20/100 threshold
+crossings and correctly recovers when wealth later returns to floating-point range.
+Already computed control stopping times remain applicable; the final manifest records
+their earlier runtime separately from the new representation fix.
+
 `.gitattributes` keeps byte-hashed data/config/Task 1 results as LF on Windows. The first
 baseline run exposed `autocrlf=true` converting 15 manifest-pinned files to CRLF; the local
 copies were restored from their exact Git blobs and all 20 handoff hashes were rechecked.
@@ -69,7 +76,7 @@ copies were restored from their exact Git blobs and all 20 handoff hashes were r
 
 | Path under `artifacts/member3/` | Meaning |
 | --- | --- |
-| `scores/*.jsonl` + `*.meta.json` | Real score caches with provenance |
+| `scores/*.jsonl` + `synthid_positive/scores/*.jsonl` and `*.meta.json` | Real score caches with provenance; late SynthID handoff is a separate execution segment |
 | `simulation/synthid_null.csv` | Ideal independent 30-layer null only |
 | `h3/stopping.csv` | Per cohort/config/key/attack/method/alpha rate, Wilson CI, conditional p50/p90 and no-stop fraction |
 | `h3/stops.csv` | Every valid document's raw stopping time, `-1` for no detection |
@@ -77,6 +84,8 @@ copies were restored from their exact Git blobs and all 20 handoff hashes were r
 | `h3/fpr_key_bootstrap.csv` | Document-clustered CI for the mean over the available frozen keys |
 | `h3/h3_power.png` | Clean key-0 comparison at nominal alpha .01 |
 | `h3/run_manifest.json` | Inputs, detector code hashes, protocol and exclusions |
+| `h3/output_audit.json`, `score_audit.json` | Complete available matrix: 185 score files, 139,400 document/key records; CSV counts and cache hashes |
+| `h3/deployment_inputs/*.csv` | Positive curves split by configuration/attack for Member 6's fixed-family CLI arguments |
 | `blockers.json` | Missing upstream generation files |
 | `logs/` | Baseline, red/green, smoke, selftests and full-run evidence |
 
@@ -94,6 +103,16 @@ FPR uses the 1,000 calibration and 1,000 held-out human documents as distinct co
 nominal results with measured FPR; do not describe them as out-of-sample alpha-matched.
 Member 1/6 retain ownership of the held-out calibration integration.
 
+For `deployment_table.py`, use a split file from `h3/deployment_inputs/` and pass its
+correct `--watermark-family` and `--attack-type`. Those CLI arguments label one family
+and attack per invocation; do not label the multi-family master CSV with one family.
+
+The completed local matrix includes all three clean configurations, the existing KGW
+nested/adaptive attacks, and 20 keys on each frozen control cohort. The main control/KGW
+execution and the subsequently delivered real SynthID clean execution were combined
+without recomputing unchanged controls. `h3/run_manifest.json` names both execution
+segments and the output-only floating-point fix; `combine_h3.py` records the combination.
+
 The guarantee for bounded-score betting requires a conditional null-mean bound at every
 step. A CPU table's marginal fraction of ones below .5, context deduplication, a successful
 simulation or document bootstrap does not prove that condition for real fixed-key text.
@@ -101,22 +120,22 @@ The generic and binomial baselines likewise assume an ideal independent null. Re
 their real-text FPR, the frozen key set and deviations. A mean over fixed keys is not an
 ANY-of-20 decision and does not certify every key.
 
-## Required upstream handoff
+## Verified handoff and remaining dependencies
 
-Member 2 must supply these before real SynthID power/H3 can be completed:
+Member 2's `b1ba032` handoff has been verified locally:
 
-1. `data/wm_synthid_n5.jsonl` and `data/wm_synthid_n2.jsonl`, each 200 documents x 600
-   continuation tokens on the frozen prompt panel, with token IDs, key ID and family.
-2. Both generation manifests, including frozen model revision/assets, base-model generation
-   parameters and CPU sampling table/key fingerprints.
-3. Matching CPU and at least one GPU `g_values_md5` log on the same continuations/config.
+1. Both `data/wm_synthid_n{5,2}.jsonl` panels have 200 documents x 600 tokens, exactly the
+   KGW ID/prompt panel, key 0 and the correct watermark family.
+2. Both manifests match the frozen key-file/prompt hashes, model revision, generation
+   parameters and 30-layer watermark config.
+3. Local CPU recomputation matches `logs/synthid_verification.log` on all four reported
+   devices: n5 `f9741efc4c2089d82cb1dfb8841757f4`, n2 `d6b1b4ed1d847061fa88af1dcc234524`.
 
-Then Members 4/5 must supply SynthID controlled/adaptive attacked sets (same `doc_id`,
+Members 4/5 must still supply SynthID controlled/adaptive attacked sets (same `doc_id`,
 tokenization, `valid` labels, attack provenance). `adaptive_oracle` and `cross_llm_2round`
 are still separate upstream attack deliverables. Existing SynthID controls are real human
 and unwatermarked text scored under the frozen keys; they are not generated positives.
 
-After clean SynthID files arrive, rerun the full runner to reuse unchanged controls and
-automatically include clean positives. Attack score files can be passed explicitly to
+The full runner automatically includes the clean SynthID positives. Attack score files can be passed explicitly to
 `detection/run_h3.py --attacked`; extract using the matching SynthID config and
 `--tokenizer` only when token IDs are absent.

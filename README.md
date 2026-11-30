@@ -22,8 +22,8 @@ Live status: [docs/plan/tracker.md](docs/plan/tracker.md). Frozen six-member pla
 | 2,000 human + 300 unwatermarked controls, 20 keys, clustered bootstrap, held-out α matching, dedup ablation | Done (KGW, clean) | `results/task1/`, [guide](docs/guides/kgw_calibration.md) |
 | Cloud paraphrasing: pinned snapshot, response cache, Best-of-3, numeric equivalence, bidirectional NLI | Done (KGW) | `attacks/`, [results](docs/reports/attack_results.md) |
 | Adaptive proxy attack, 200 KGW documents, raw-token grid | Done (KGW) | `attacks/adaptive_attack.py`, [results](docs/reports/adaptive_attack_results.md) |
-| SynthID-Text generation, frozen keys and CPU score adapter | Implemented; real generated datasets pending | `configs/SynthID_m30_n*.json`, `generate_synthid.py`, `synthid_cpu.py` |
-| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; real SynthID power blocked on generation | [Member 3 handoff](docs/guides/member3_handoff.md) |
+| SynthID-Text generation, frozen keys and cross-hardware extraction | Done: n5/n2 each 200 x 600; CPU/P100/V100/A40 match | `data/wm_synthid_n*.jsonl`, `logs/synthid_verification.log` |
+| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; clean KGW/SynthID and KGW attacks evaluated locally; SynthID attacks pending | [Member 3 handoff](docs/guides/member3_handoff.md) |
 | Detector-aware (`adaptive_oracle`) and cross-model attacks | Not started | — |
 | Raw-token curves for every detector, Signal Retention, deployment table | Partial | `detection/deployment_table.py` |
 | LaTeX report | Not started | — |
@@ -245,10 +245,10 @@ retain `avg`, `wmix`, `wadapt` and `nonadapt`. Existing KGW defaults remain comp
 Run `python scripts/run_member3.py --keys all --workers 8` for cached score extraction and
 H3 on available inputs. Outputs and missing-file lists stay in `artifacts/member3/`.
 See [the handoff](docs/guides/member3_handoff.md) for Windows commands, schema additions,
-validation and interpretation. Real SynthID power still requires Member 2's two 200-text
-datasets, generation manifests and cross-hardware verification logs. Real-text controls
-can already be scored. The sampling table's marginal mean does not by itself establish
-anytime validity on fixed-key natural text.
+validation and interpretation. Member 2's real datasets/manifests and cross-hardware logs
+are merged at `b1ba032`; local CPU fingerprints match them. Clean SynthID H3 is now
+available. Controlled/adaptive SynthID attacks still require Members 4/5. The sampling
+table's marginal mean does not by itself establish anytime validity on fixed-key text.
 
 ## CARC (USC Discovery)
 

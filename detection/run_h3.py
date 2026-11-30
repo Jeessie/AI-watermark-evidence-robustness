@@ -242,6 +242,8 @@ def evaluate_files(paths, out, protocol, workers=1, dedup=True):
 
 
 def plot_results(summaries, powers, out):
+    import os
+    os.environ.setdefault("MPLCONFIGDIR", str(Path(out).resolve() / "matplotlib-cache"))
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -250,13 +252,17 @@ def plot_results(summaries, powers, out):
     families = sorted({r["experiment_id"] for r in clean})
     if not families:
         return
+    colors = dict(zip(sorted({r["detector"] for r in clean}), plt.get_cmap("tab20").colors))
     fig, axes = plt.subplots(1, len(families), figsize=(6 * len(families), 4), squeeze=False)
     for axis, family in zip(axes[0], families):
         for method in sorted({r["detector"] for r in clean if r["experiment_id"] == family}):
             rows = [r for r in clean if r["experiment_id"] == family and r["detector"] == method]
             rows.sort(key=lambda r: r["raw_token_budget"])
-            axis.plot([r["raw_token_budget"] for r in rows], [r["rate"] for r in rows], label=method)
-        axis.set(title=family + ", nominal alpha=.01", xlabel="Raw continuation tokens read",
+            style = "--" if method.startswith("fixed_") else ":" if method.startswith("peeking_") else "-"
+            axis.plot([r["raw_token_budget"] for r in rows], [r["rate"] for r in rows],
+                      label=method, color=colors[method], linestyle=style)
+        title = f"{family}, N={rows[0]['total']}, dedup={rows[0]['dedup']}\nnominal alpha=.01"
+        axis.set(title=title, xlabel="Raw continuation tokens read",
                  ylabel="Detection rate", ylim=(0, 1.02))
         axis.legend(fontsize=8)
         axis.grid(alpha=0.2)

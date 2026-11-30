@@ -54,6 +54,16 @@ import numpy as np
 GAMMA = 0.25
 DELTA = 2.0
 
+# Only the returned representation saturates. All cumulative log wealth stays intact,
+# so a later fall back into floating-point range is represented correctly. Clipping
+# above this level is conservative, and cannot change crossings of the reported 10/20/100
+# thresholds. The factor-two headroom also keeps arithmetic mixtures finite.
+_MAX_LOG_OUTPUT = math.log(np.finfo(np.float64).max) - math.log(2.0)
+
+
+def _wealth_from_log(log_wealth):
+    return np.exp(np.minimum(log_wealth, _MAX_LOG_OUTPUT))
+
 
 # --------------------------------------------------------------------------- #
 # flags -> p-values
@@ -174,7 +184,7 @@ def _adaptive_mixture(terms, lam_grid):
         logM_run += math.log(e)
         logM[t] = logM_run
         S = S + np.log(1.0 - lam_grid + lam_grid * terms[t])
-    return np.exp(logM)
+    return _wealth_from_log(logM)
 
 
 def _mixture_e(x, lam_grid):
@@ -192,7 +202,8 @@ def _mixture_e(x, lam_grid):
     for t in range(x.size):
         L += np.log1p(lam_grid * x[t])
         m = float(np.max(L + lp))
-        out[t] = math.exp(m + math.log(float(np.sum(np.exp(L + lp - m)))))
+        log_wealth = m + math.log(float(np.sum(np.exp(L + lp - m))))
+        out[t] = math.exp(min(log_wealth, _MAX_LOG_OUTPUT))
     return out
 
 
@@ -227,7 +238,7 @@ def eprocess_wadapt_mix(p, cal="log", lam_max=0.5, n_grid=201):
 
 def eprocess_nonadaptive(p, cal="log", lam=0.1):
     """Eq. (8): fixed lambda, fixed calibrator."""
-    return np.exp(np.cumsum(np.log(1.0 - lam + lam * CALIBRATORS[cal](p))))
+    return _wealth_from_log(np.cumsum(np.log(1.0 - lam + lam * CALIBRATORS[cal](p))))
 
 
 def eprocess_weight_adaptive(p, cal="log", lam_max=0.5, n_grid=201):
@@ -256,7 +267,7 @@ def eprocess_bet(flags, gamma=GAMMA, n_grid=201, *, null_mean=None):
         run += math.log(e)
         logM[t] = run
         S = S + np.log(1.0 + lam_grid * x[t])
-    return np.exp(logM)
+    return _wealth_from_log(logM)
 
 
 def _lcm_density(xs, ws):
@@ -373,7 +384,7 @@ def og_calibrator_values(p, variant="eq13"):
 def eprocess_og(p, variant="eq13"):
     """Eq. (14): M_t = prod f_t^OG(p_t)."""
     f = og_calibrator_values(p, variant=variant)
-    return np.exp(np.cumsum(np.log(np.clip(f, 1e-300, None))))
+    return _wealth_from_log(np.cumsum(np.log(np.clip(f, 1e-300, None))))
 
 
 def eprocess_average(p, variant="eq13"):

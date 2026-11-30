@@ -1,6 +1,6 @@
 # Member 3: unified e-process methodology and H3
 
-Local implementation and experiments based on upstream `main` `5c3ccbf`. Protocol:
+Local implementation merged with upstream `main` `b1ba032`. Protocol:
 `configs/h3_detector.json`. Reproducible commands, interfaces and limitations:
 [member3_handoff.md](../guides/member3_handoff.md).
 
@@ -20,6 +20,11 @@ The KGW default implementation remains unchanged. This construction is an e-proc
 under a per-step conditional null-mean upper bound. We do not infer that bound for
 natural fixed-key text solely from the sampling table's marginal fraction of ones,
 context deduplication, bootstrap intervals or simulation.
+
+To handle very strong real SynthID evidence, we keep the complete cumulative log wealth
+and saturate only the returned floating-point representation below the float64 maximum.
+This avoids an exponentiation overflow while preserving the reported 10/20/100 threshold
+crossings, including after wealth later falls back into range.
 
 We compare Betmix with the generic average e-process (`avg`), weight-adaptive mixing
 (`wadapt`), fixed calibrator mixture (`wmix`), fixed-weight nonadaptive betting
@@ -68,7 +73,23 @@ The human control panels are frozen, disjoint 1,000-document calibration/test co
 with 300 saved unwatermarked model outputs evaluated separately under 20 fixed keys.
 No threshold is fitted in this H3 runner. Its measured nominal FPR must accompany power
 results; it is not the team's out-of-sample alpha-matched analysis. Full controls and
-document-clustered fixed-key intervals are in the local `h3/` outputs when the run finishes.
+document-clustered fixed-key intervals are complete in the local `h3/` outputs.
+
+At nominal alpha .01, the held-out 1,000-human cohort gives the following means over
+20 fixed keys (percent; document-clustered bootstrap 95% CI, 1,000 resamples):
+
+| Configuration | Betmix equal FPR | avg FPR | Betmix decay FPR |
+| --- | ---: | ---: | ---: |
+| KGW | 0.610 [0.515, 0.715] | 0.185 [0.125, 0.250] | — |
+| SynthID m30 n5 | 0.185 [0.130, 0.245] | 0.105 [0.065, 0.150] | 0.325 [0.250, 0.400] |
+| SynthID m30 n2 | 0.060 [0.030, 0.095] | 0.145 [0.095, 0.200] | 0.175 [0.120, 0.240] |
+
+These are measured nominal FPRs, not matched operating points or 20,000 independent
+trials. The SynthID one-shot binomial means are 0.520% (n5) and 0.680% (n2), while
+uncorrected binomial peeking gives 10.345% and 9.130%, respectively. The full CSV retains
+per-key Wilson intervals and the 300-model-control cohort. A fixed-key average below
+1% does not establish control for every key or for an ANY-of-20 decision; the worst
+KGW held-out key's observed Betmix FPR is 1.3% (key 17).
 
 ## Ideal SynthID null verification
 
@@ -88,14 +109,46 @@ and nominal alpha .01:
 This verifies an ideal-null implementation and illustrates the peeking failure. It is
 not evidence of real SynthID detection power or calibration on natural text.
 
-## Blocked part of H3
+## Real SynthID clean-text H3
 
-Real SynthID H3 remains incomplete until Member 2 supplies both 200-document generated
-sets, their provenance manifests and matching CPU/GPU fingerprint logs. Members 4/5
-then supply the corresponding controlled/adaptive attacks. Current real human and
-unwatermarked texts provide SynthID null controls only. We do not substitute KGW
-watermarked text or simulated scores for missing SynthID positives. Cross-family H3
-and equal-vs-decay power conclusions remain open.
+Member 2's new main-branch data provide both 200-document panels with exactly the KGW
+IDs/prompts, 600 continuation tokens and key 0. Manifests match the frozen keys, prompt
+hash and generation parameters. Local CPU recomputation exactly matches the reported
+CPU/P100/V100/A40 fingerprints. The following results are real generated text, not
+simulated positive scores. Every listed method detects all 200 documents by 600 raw
+tokens at nominal alpha .01, so all listed no-stop rates are zero.
+
+| Configuration | Method | Median raw stop | p90 raw stop |
+| --- | --- | ---: | ---: |
+| SynthID m30 n5 | Betmix equal | 33 | 41 |
+| SynthID m30 n5 | Betmix decay | 28.5 | 37.1 |
+| SynthID m30 n5 | avg | 15 | 22 |
+| SynthID m30 n5 | wmix | 16 | 22 |
+| SynthID m30 n5 | wadapt | 14 | 21 |
+| SynthID m30 n5 | nonadapt | 30 | 40 |
+| SynthID m30 n2 | Betmix equal | 32 | 43 |
+| SynthID m30 n2 | Betmix decay | 27 | 35.1 |
+| SynthID m30 n2 | avg | 11.5 | 21 |
+| SynthID m30 n2 | wmix | 13 | 20 |
+| SynthID m30 n2 | wadapt | 11 | 19 |
+| SynthID m30 n2 | nonadapt | 29 | 40.1 |
+
+H3 is therefore not uniformly supported across watermark families at the nominal
+threshold: Betmix detects earlier than `avg` for the tested KGW conditions, while `avg`
+detects earlier for both clean SynthID configurations. Prespecified decay improves
+SynthID Betmix over its equal-weight version but does not reverse that ordering.
+One possible explanation is that the generic methods use the full 30-layer binomial
+null, whereas bounded-mean betting uses only a bounded score and its null mean. This
+explanation is an interpretation, not an ablation establishing causality. Comparisons
+must retain the accompanying empirical FPR and their different null assumptions.
+
+## Remaining upstream dependency
+
+SynthID controlled/adaptive attack H3 awaits Members 4/5's attacked JSONLs, quality
+verdicts and provenance. The clean-data blocker is resolved. No cross-family robustness
+conclusion is drawn from clean-text results alone, and no simulated attack substitutes
+for the missing real attacked inputs. Held-out alpha-matched integration remains a
+Member 1/6 handoff beyond this runner's nominal-threshold comparison.
 
 ## Audit trail
 

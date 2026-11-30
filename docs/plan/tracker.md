@@ -6,7 +6,7 @@ artifact or a linked result file.
 
 | Field | Value |
 | --- | --- |
-| Snapshot | Local Member 3 work based on upstream `main` `5c3ccbf`: merged attacks, frozen SynthID keys/generator/CPU extraction, unified H3 code; local artifacts are not published team results |
+| Snapshot | Local Member 3 work merged with upstream `main` `b1ba032`: real SynthID panels/manifests and cross-hardware log verified; unified H3 code and local results; artifacts are not published team results |
 | Report target | 8 pages main text (10 pt, single spacing), ≤ 15 pages including appendix and references |
 | Frozen shared schema | [../contracts/data_schema.md](../contracts/data_schema.md) |
 | Shared detector code | `detection/` |
@@ -75,12 +75,12 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 
 | Plan item | Status | Artifact / evidence | Remaining action |
 | --- | --- | --- | --- |
-| SynthID score extractor | Done (code/CPU smoke) | `detection/extract_synthid_scores.py`; raw offset, counts and decay scores tested | Consume real watermarked/attacked texts when handed off |
+| SynthID score extractor | Done (real clean panels) | Member 2 CPU extractor plus Member 3 counts/decay/provenance; local n5/n2 fingerprints match four-device log | Consume attacked sets when handed off |
 | Generic bounded-mean betting e-process for `null_mean = 0.5` | Done (code) | `detection/eprocess.py`; KGW defaults bit-identical in regression | Member 1/6 integrate score adapter into their calibration pipeline |
-| Decaying layer weights (equal vs. weighted) | Done (code/null tests) | Prespecified `0.9**layer_index` in `configs/h3_detector.json` | Real SynthID power comparison blocked on positives |
+| Decaying layer weights (equal vs. weighted) | Done (clean real data + null tests) | Prespecified `0.9**layer_index`; n5/n2 each 200 x 600 compared | Extend to SynthID attacks |
 | `FrequentistDetector` statistic and peeking baseline for SynthID | Done (code) | Exact unweighted Binomial upper tails in `eprocess.py`, H3 runner | Measure real-text FPR; do not claim fixed-key exactness |
 | `selftest_sim.py` on `Binomial(30, 0.5)/30` null | Done (ideal simulation) | 2,000 x 600, seed 544; Betmix and decay each 7/2,000 at alpha .01 | Simulation is not real-text calibration |
-| Hypothesis 3 full comparison (Betmix vs generic average e-process) | Partial | `detection/run_h3.py`, `scripts/run_member3.py`; [handoff](../guides/member3_handoff.md); outputs local in `artifacts/member3/` | Real SynthID power and attack H3 await Members 2/4/5; nominal results are not alpha-matched |
+| Hypothesis 3 full comparison (Betmix vs generic average e-process) | Partial (clean families + KGW attacks) | [report](../reports/member3_h3.md), [handoff](../guides/member3_handoff.md); local CSVs; H3 does not hold uniformly across families | SynthID attacks await Members 4/5; nominal results are not alpha-matched |
 
 ### Member 4: controlled paraphrasing and semantic audit (M2b, conventional attack)
 
@@ -94,7 +94,7 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 | Full cloud run on the 200 human controls | Not started | No committed human output; `data/attack_final/openai/` has only the KGW 600-record run | Run `bash attacks/run_attack.sh final` with fixed paths |
 | Local 1.5B-retry1 vs. cloud-API rejection comparison | Not started | Midterm JSONL lacks per-candidate outcomes | Re-run the local backend to obtain attributable counts |
 | Manual audit of 60–100 records | Partial: 5-document midterm spot check; 13 review decisions (12 reject, 1 approve) | `configs/attack_manual_review.json`, `manual_review` fields in `data/attacked_wm.jsonl`, [attack_results.md](../reports/attack_results.md) | Run the 60–100 sample by source and strength; record sample counts and outcomes |
-| SynthID attacked sets | Blocked | — | Depends on Member 2's clean inputs |
+| SynthID attacked sets | Pending (clean inputs available) | `data/wm_synthid_n{5,2}.jsonl` ready | Member 4 supplies nested attacked sets |
 | Update `attack_results.md` / handoff after each run | Partial | Docs merged from the `attacks` branch and corrected | Add human/SynthID results when complete |
 
 ### Member 5: adaptive / detector-aware adversary (M2b, strong attack)
@@ -137,11 +137,10 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 
 ## Immediate next actions (blocking order)
 
-1. Member 2 uses the implemented generator and frozen key material to produce
-   `data/wm_synthid_n{5,2}.jsonl` + manifests, and records cross-hardware fingerprints.
-2. Member 3 consumes the real SynthID positives/attacks when available. Unified extraction,
-   bounded-mean betting, prespecified decay, generic comparisons and synthetic null tests
-   are implemented; nominal controls/H3 outputs are local under `artifacts/member3/`.
+1. Members 4/5 consume the delivered clean SynthID panels and supply controlled/adaptive
+   attack JSONLs with provenance and quality verdicts.
+2. Member 3 extends the completed clean KGW/SynthID and KGW attack comparisons to those
+   attacked sets; local nominal controls/H3 outputs are under `artifacts/member3/`.
 3. Member 4 runs the 200-document human comparison and the local rejection baseline;
    completes the 60–100 record audit.
 4. Member 5 lands `adaptive_oracle` and `cross_llm_2round` for KGW, then SynthID.
