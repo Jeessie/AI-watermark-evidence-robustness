@@ -144,10 +144,19 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 - [ ] H3 nominal-threshold results are labeled nominal; no claim that the mean over fixed
       keys is an ANY-of-20 guarantee or that the ideal-null simulation proves real-text validity.
 
+## Presentation and attack planning
+
+- [presentation_brief.md](presentation_brief.md): slide-ready scope, safe/unsafe claims,
+  figures and Q&A for the current KGW + SynthID-clean + H3 story.
+- [synthid_attack_plan.md](synthid_attack_plan.md): exact request counts, runtime ranges,
+  prerequisites, commands and the small `run_h3_pipeline.py` change needed for SynthID
+  attacked sets.
+
 ## Immediate next actions (blocking order)
 
 1. Members 4/5 consume the delivered clean SynthID panels and supply controlled/adaptive
-   attack JSONLs with provenance and quality verdicts.
+   attack JSONLs with provenance and quality verdicts; see
+   [synthid_attack_plan.md](synthid_attack_plan.md) for the current estimate.
 2. Member 3 extends the completed clean KGW/SynthID and KGW attack comparisons to those
    attacked sets; reviewed nominal controls/H3 outputs are under `results/h3/`; regenerated score caches stay under `artifacts/h3/`.
 3. Member 4 runs the 200-document human comparison and the local rejection baseline;

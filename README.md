@@ -106,6 +106,8 @@ tests/                   unittest/pytest suite (provenance, caches, statistics, 
 docs/
   plan/final_report_plan.md   the six-member plan (source of truth for scope)
   plan/tracker.md             live status board
+  plan/presentation_brief.md  slide-ready scope, claims and limitations
+  plan/synthid_attack_plan.md request counts, runtime and H3 integration for SynthID attacks
   contracts/data_schema.md    frozen JSONL schema, paths, statistical conventions
   guides/kgw_calibration.md   Task 1 workflow and interpretation
   guides/task1_handoff.md     what to consume from the Task 1 bundle
