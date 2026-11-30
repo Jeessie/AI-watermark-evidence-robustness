@@ -54,6 +54,16 @@ import numpy as np
 GAMMA = 0.25
 DELTA = 2.0
 
+# Only the returned representation saturates. All cumulative log wealth stays intact,
+# so a later fall back into floating-point range is represented correctly. Clipping
+# above this level is conservative, and cannot change crossings of the reported 10/20/100
+# thresholds. The factor-two headroom also keeps arithmetic mixtures finite.
+_MAX_LOG_OUTPUT = math.log(np.finfo(np.float64).max) - math.log(2.0)
+
+
+def _wealth_from_log(log_wealth):
+    return np.exp(np.minimum(log_wealth, _MAX_LOG_OUTPUT))
+
 
 # --------------------------------------------------------------------------- #
 # flags -> p-values
@@ -83,6 +93,47 @@ def pvalues(flags, gamma=GAMMA, mode="rand", seed=0):
         u = np.random.default_rng(seed).random(flags.size)
         return np.where(flags > 0.5, gamma * u, gamma + (1.0 - gamma) * u)
     raise ValueError(f"unknown mode {mode!r}")
+
+
+def _layer_counts(counts, layers):
+    counts = np.asarray(counts, dtype=np.float64)
+    if not isinstance(layers, (int, np.integer)) or layers < 1:
+        raise ValueError("layers must be a positive integer")
+    if (counts.ndim != 1 or not np.isfinite(counts).all()
+            or np.any(counts != np.rint(counts)) or np.any((counts < 0) | (counts > layers))):
+        raise ValueError("layer_counts must be integers between zero and layers")
+    return counts.astype(np.int64)
+
+
+def synthid_pvalues(layer_counts, layers=30, mode="rand", seed=0):
+    """Upper-tail Binomial(layers,.5) transform, using unweighted binary counts.
+
+    Randomized p = P(X > k) + U P(X = k) is uniform under the ideal iid null.
+    Weighted scores must never be passed through the KGW flag conversion.
+    """
+    from scipy.stats import binom
+
+    counts = _layer_counts(layer_counts, layers)
+    if mode == "disc":
+        return binom.sf(counts - 1, layers, 0.5)
+    if mode == "rand":
+        u = np.random.default_rng(seed).random(counts.size)
+        return binom.sf(counts, layers, 0.5) + u * binom.pmf(counts, layers, 0.5)
+    raise ValueError(f"unknown mode {mode!r}")
+
+
+def synthid_frequentist_curve(layer_counts, layers=30):
+    """Official FrequentistDetector statistic at each scored prefix (exact binomial).
+
+    A predeclared single look is the baseline. Repeated prefix checks are the
+    deliberately uncorrected peeking control. Exactness assumes iid binary g-values;
+    fixed-key real text still requires empirical calibration.
+    """
+    from scipy.stats import binom
+
+    counts = _layer_counts(layer_counts, layers)
+    trials = layers * np.arange(1, counts.size + 1)
+    return binom.sf(np.cumsum(counts) - 1, trials, 0.5)
 
 
 def dedup_mask(pairs):
@@ -133,7 +184,7 @@ def _adaptive_mixture(terms, lam_grid):
         logM_run += math.log(e)
         logM[t] = logM_run
         S = S + np.log(1.0 - lam_grid + lam_grid * terms[t])
-    return np.exp(logM)
+    return _wealth_from_log(logM)
 
 
 def _mixture_e(x, lam_grid):
@@ -151,12 +202,31 @@ def _mixture_e(x, lam_grid):
     for t in range(x.size):
         L += np.log1p(lam_grid * x[t])
         m = float(np.max(L + lp))
-        out[t] = math.exp(m + math.log(float(np.sum(np.exp(L + lp - m)))))
+        log_wealth = m + math.log(float(np.sum(np.exp(L + lp - m))))
+        out[t] = math.exp(min(log_wealth, _MAX_LOG_OUTPUT))
     return out
 
 
-def eprocess_bet_mix(flags, gamma=GAMMA, n_grid=201):
-    """Mixture (universal portfolio) version of the betting e-process."""
+def _bounded_scores(scores, gamma, null_mean, n_grid):
+    mean = gamma if null_mean is None else null_mean
+    if not np.isfinite(mean) or not 0 < mean < 1:
+        raise ValueError("null_mean must lie strictly between zero and one")
+    scores = np.asarray(scores, dtype=np.float64)
+    if scores.ndim != 1 or not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):
+        raise ValueError("scores must be a finite one-dimensional sequence in [0, 1]")
+    if not isinstance(n_grid, (int, np.integer)) or n_grid < 2:
+        raise ValueError("n_grid must be an integer >= 2")
+    return scores, mean
+
+
+def eprocess_bet_mix(flags, gamma=GAMMA, n_grid=201, *, null_mean=None):
+    """Bounded-score mixture; KGW defaults remain unchanged.
+
+    Set null_mean=.5 for SynthID means (equal or prespecified layer weights).
+    Ville validity requires E[score_t | past] <= null_mean, not just a marginal
+    sampling-table mean. Deduplication and real-text calibration remain necessary.
+    """
+    flags, gamma = _bounded_scores(flags, gamma, null_mean, n_grid)
     lam = np.linspace(0.0, 1.0 / gamma, n_grid, endpoint=False)[1:]   # keeps 1 + lam*(-gamma) > 0
     return _mixture_e(np.asarray(flags, dtype=np.float64) - gamma, lam)
 
@@ -168,7 +238,7 @@ def eprocess_wadapt_mix(p, cal="log", lam_max=0.5, n_grid=201):
 
 def eprocess_nonadaptive(p, cal="log", lam=0.1):
     """Eq. (8): fixed lambda, fixed calibrator."""
-    return np.exp(np.cumsum(np.log(1.0 - lam + lam * CALIBRATORS[cal](p))))
+    return _wealth_from_log(np.cumsum(np.log(1.0 - lam + lam * CALIBRATORS[cal](p))))
 
 
 def eprocess_weight_adaptive(p, cal="log", lam_max=0.5, n_grid=201):
@@ -176,13 +246,15 @@ def eprocess_weight_adaptive(p, cal="log", lam_max=0.5, n_grid=201):
     return _adaptive_mixture(CALIBRATORS[cal](p), np.linspace(0.0, lam_max, n_grid))
 
 
-def eprocess_bet(flags, gamma=GAMMA, n_grid=201):
-    """Betting / Kelly e-process on the Bernoulli green flag.
+def eprocess_bet(flags, gamma=GAMMA, n_grid=201, *, null_mean=None):
+    """Predictable betting on a bounded score, centered at its null upper mean.
 
     E_t = 1 + lam_t (flag_t - gamma),  lam_t in [0, 1/gamma]  => E_t >= 0 and
-    E_H0[E_t | past] = 1 exactly, so M_t = prod E_t is an e-process. This is the
-    tightest of the four for KGW because it never wastes a red token on E_t = 1.
+    E_H0[E_t | past] <= 1 when E[score_t | past] <= gamma. With null_mean=.5
+    this also accepts equal/decay-weighted SynthID scores without binarization.
+    gamma remains a compatible alias and defaults to .25 for KGW.
     """
+    flags, gamma = _bounded_scores(flags, gamma, null_mean, n_grid)
     x = np.asarray(flags, dtype=np.float64) - gamma
     lam_grid = np.linspace(0.0, 1.0 / gamma, n_grid, endpoint=False)[1:]  # keep E_t > 0
     n = x.size
@@ -195,7 +267,7 @@ def eprocess_bet(flags, gamma=GAMMA, n_grid=201):
         run += math.log(e)
         logM[t] = run
         S = S + np.log(1.0 + lam_grid * x[t])
-    return np.exp(logM)
+    return _wealth_from_log(logM)
 
 
 def _lcm_density(xs, ws):
@@ -312,7 +384,7 @@ def og_calibrator_values(p, variant="eq13"):
 def eprocess_og(p, variant="eq13"):
     """Eq. (14): M_t = prod f_t^OG(p_t)."""
     f = og_calibrator_values(p, variant=variant)
-    return np.exp(np.cumsum(np.log(np.clip(f, 1e-300, None))))
+    return _wealth_from_log(np.cumsum(np.log(np.clip(f, 1e-300, None))))
 
 
 def eprocess_average(p, variant="eq13"):

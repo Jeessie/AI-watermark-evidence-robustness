@@ -1,0 +1,51 @@
+[
+  {
+    "file": "results/h3/deployment/inputs/kgw_g025_clean.csv",
+    "rows": 240,
+    "deployment_rows": 24,
+    "family": "kgw",
+    "attack": "clean"
+  },
+  {
+    "file": "results/h3/deployment/inputs/kgw_g025_adaptive_proxy.csv",
+    "rows": 240,
+    "deployment_rows": 24,
+    "family": "kgw",
+    "attack": "adaptive_proxy"
+  },
+  {
+    "file": "results/h3/deployment/inputs/kgw_g025_nested_100.csv",
+    "rows": 240,
+    "deployment_rows": 24,
+    "family": "kgw",
+    "attack": "nested_100"
+  },
+  {
+    "file": "results/h3/deployment/inputs/kgw_g025_nested_25.csv",
+    "rows": 240,
+    "deployment_rows": 24,
+    "family": "kgw",
+    "attack": "nested_25"
+  },
+  {
+    "file": "results/h3/deployment/inputs/kgw_g025_nested_50.csv",
+    "rows": 240,
+    "deployment_rows": 24,
+    "family": "kgw",
+    "attack": "nested_50"
+  },
+  {
+    "file": "results/h3/deployment/inputs/synthid_m30_n2_clean.csv",
+    "rows": 300,
+    "deployment_rows": 30,
+    "family": "synthid",
+    "attack": "clean"
+  },
+  {
+    "file": "results/h3/deployment/inputs/synthid_m30_n5_clean.csv",
+    "rows": 300,
+    "deployment_rows": 30,
+    "family": "synthid",
+    "attack": "clean"
+  }
+]

@@ -228,8 +228,9 @@ uniform guarantees for every fixed key. Human-only key 0 reproduces the original
 
 `report_draft.md` supplies Experimental Setup, nominal-alpha calibration baselines,
 deduplication comparisons, and held-out threshold matching. Final hypothesis wording
-and integration into the shared LaTeX report remain a team handoff; SynthID experiments
-still require the other members' adapter/data.
+and integration into the shared LaTeX report remain a team handoff. Clean SynthID panels
+and the unified H3 detector are merged; SynthID attacked sets remain with Members 4/5,
+and held-out alpha matching for the new families remains a Member 1/6 handoff.
 The same-key Wilson comparison reproduces 4/500 and 8/2,000 Betmix rejections, with
 approximately 66% narrower intervals. The handoff documents modular seed collisions
 and why bigram deduplication alone cannot prove conditional-null validity.
@@ -245,7 +246,7 @@ Baseline CPU fingerprints must remain `wm=5d98d773dd`, `human=6375f943cb`.
 Tests cover preserved/disjoint assignments, source-ID aliases, duplicate records,
 wrong-key cache reuse, changed token IDs, held-out threshold independence, zero/tied
 calibration rates, perfect correlation across keys, raw-prefix alignment, generation
-device/provenance validation, and the SynthID config/score/deployment-table scaffolding.
+device/provenance validation, and the SynthID config/score/H3 and deployment-input checks.
 Cached statistics include the ordered document IDs in their signature. A regression
 fixture containing the actual `c4_3206` / `c4_6564` KGW flags verifies that reordering
 the source records cannot reuse a per-document array in its previous order.

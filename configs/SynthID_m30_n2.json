@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "scaffolded-pending-member-2",
+  "status": "generated-and-verified",
   "experiment_id": "synthid_m30_n2",
   "watermark_family": "synthid",
   "description": "SynthID-Text short-context ablation: 30 tournament layers, 2-gram context. Same generation protocol as the n5 main run; only ngram_len and output paths differ.",

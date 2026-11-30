@@ -1,0 +1,14 @@
+[
+  {
+    "owner": "attack workstreams (Members 4/5)",
+    "missing": "Real SynthID n5/n2 nested_25/50/100 attacked JSONLs with valid/quality/provenance"
+  },
+  {
+    "owner": "attack workstreams (Members 4/5)",
+    "missing": "Real SynthID adaptive_proxy JSONL; adaptive_oracle/cross_llm_2round when implemented"
+  },
+  {
+    "owner": "calibration and report workstreams (Members 1/6)",
+    "follow_up": "Held-out alpha-matched integration; the H3 runner reports nominal thresholds"
+  }
+]

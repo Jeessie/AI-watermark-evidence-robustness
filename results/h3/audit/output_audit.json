@@ -1,0 +1,8 @@
+{
+  "input_score_files": 185,
+  "stopping_rows": 5220,
+  "power_rows": 52200,
+  "per_document_stop_rows": 3900000,
+  "fixed_20key_bootstrap_rows": 252,
+  "complete_available_matrix": true
+}

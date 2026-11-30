@@ -1,0 +1,9 @@
+# These distributed inputs/results are byte-hashed in the Task 1 manifest.
+# Preserve their committed LF bytes on Windows as well as Linux/macOS.
+configs/*.json text eol=lf
+data/*.jsonl text eol=lf
+data/task1/*.jsonl text eol=lf
+data/task1/*.json text eol=lf
+results/task1/*.json text eol=lf
+results/task1/*.csv text eol=lf
+results/task1/*.md text eol=lf

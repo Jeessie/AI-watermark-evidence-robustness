@@ -1,0 +1,33 @@
+{
+  "local_head": "efa82981d9b834a5ba2eafaf96eae001d4c3f5a6",
+  "upstream_main": "b1ba0326e2c5c893355e04501334470d2e8d48b5",
+  "pushed": false,
+  "python": "3.12.11 (main, Aug 18 2025, 19:17:54) [MSC v.1944 64 bit (AMD64)]",
+  "packages": {
+    "numpy": "1.26.4",
+    "scipy": "1.14.1",
+    "torch": "2.5.1+cpu",
+    "transformers": "4.46.3",
+    "matplotlib": "3.9.2"
+  },
+  "tests": {
+    "command": ".venv/Scripts/python.exe -B -W error -m unittest discover -s tests -v",
+    "passed": 77,
+    "log": "logs/final_tests.log"
+  },
+  "review": "review.md",
+  "available_matrix": "h3/output_audit.json",
+  "score_integrity": "score_audit.json",
+  "segments": "h3/run_manifest.json",
+  "fingerprints": {
+    "kgw_wm": "5d98d773dd",
+    "kgw_human": "6375f943cb",
+    "synthid_n5": "f9741efc4c2089d82cb1dfb8841757f4",
+    "synthid_n2": "d6b1b4ed1d847061fa88af1dcc234524"
+  },
+  "scope": "Clean KGW/SynthID, existing KGW attacks and all frozen null cohorts x20 keys complete. Real SynthID attacks and held-out alpha-matched integration pending named handoffs.",
+  "integration": "Merged on main; reviewed outputs published under results/h3/",
+  "scratch_layout": "Regenerated scores, stops and pilots stay under git-ignored artifacts/h3/",
+  "original_branch": "member3/unified-h3",
+  "merged_branch": "main"
+}

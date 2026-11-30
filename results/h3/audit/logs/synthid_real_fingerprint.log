@@ -1,0 +1,4 @@
+artifacts/member3/synthid_positive/scores/synthid_n5_k00_wm.jsonl: docs=200 scored=118898/119200 mean=0.6639 g_values_md5=f9741efc4c2089d82cb1dfb8841757f4
+  attack types: clean
+artifacts/member3/synthid_positive/scores/synthid_n2_k00_wm.jsonl: docs=200 scored=88398/119800 mean=0.6080 g_values_md5=d6b1b4ed1d847061fa88af1dcc234524
+  attack types: clean
