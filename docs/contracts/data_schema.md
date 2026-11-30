@@ -73,18 +73,35 @@ Written by `detection/extract_flags.py` (KGW) and, once implemented,
 | `attack_type` | str | `clean` / `nested_25` / `nested_50` / `nested_100` / `adaptive_proxy` / `adaptive_oracle` / `cross_llm_2round` | same |
 | `null_mean` | float | `0.25` (= γ) | `0.5` |
 | `scores` | list[float] | per-token green flag 0/1 | `gbar_t = (1/m) Σ_l g_{t,l} ∈ [0, 1]` |
-| `dedup_mask` | list[bool] | first occurrence of each `(w_{t-1}, w_t)` bigram | first occurrence of each `n`-gram context window |
+| `dedup_mask` | list[bool] | first occurrence of each `(w_{t-1}, w_t)` bigram | first occurrence of the `(ngram_len - 1)`-token context, within the continuation |
 | `raw_len` | int | number of continuation tokens | number of continuation tokens |
+| `raw_offset` | int | `0` (may be absent) | `ngram_len - 1`; score `j` belongs to raw continuation token `j + raw_offset` |
 
 KGW records also carry the legacy fields `id`, `source`, `flags`,
 `first_occurrence`, and provenance signatures (`hash_key`, `config_signature`,
 `input_signature`) so the midterm evaluation code keeps working. Do not drop them.
 
+SynthID-Text conventions (`synthid_cpu.py`, `detection/extract_synthid_scores.py`):
+
+- The upstream generator starts every sequence from an all-zero context, not the prompt, so
+  generation sets `skip_first_ngram_calls = True`: the first `ngram_len - 1` continuation
+  tokens carry no watermark and are not scored. Detection uses continuation tokens only, for
+  watermarked, human, unwatermarked, and attacked text alike.
+- A token whose `(ngram_len - 1)`-token context already occurred earlier in the continuation
+  was left unwatermarked at generation; it has `dedup_mask = false`. This is the upstream
+  rule. The KGW-style rule (context plus current token) is a superset of kept positions and
+  may be reported as a sensitivity check.
+- Dedup off still scores exactly the `raw_len - raw_offset` positions; nothing is padded.
+- The sampling table is drawn on the CPU, so g-values are identical on every device. Its
+  fraction of ones is 0.499008 (seed 123, size 65536); betting against `null_mean = 0.5`
+  is therefore conservative under H0.
+
 Rules:
 
 - `len(scores) == len(dedup_mask)`, and every score lies in `[0, 1]`.
-- `raw_len >= len(scores)`; stopping times map through the **raw** token stream, not the
-  deduplicated position count.
+- `raw_len >= len(scores)` and, when `raw_offset` is present, `raw_offset + len(scores) ==
+  raw_len`; stopping times map through the **raw** token stream (`raw position = j +
+  raw_offset + 1` tokens read), not the deduplicated position count.
 - Invalid or manually rejected attack rows are excluded from detection (`valid = true`
   only) but retained in the JSONL and counted in the quality summary.
 - Cache reuse is provenance-checked. A changed key, text, or detector configuration requires

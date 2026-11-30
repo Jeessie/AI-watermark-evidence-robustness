@@ -11,10 +11,10 @@ Implemented here
   * `g_values_md5`: an md5 over (doc_id, scores, dedup_mask) in sorted doc_id order, printed
     in the same style as `flags_md5` so equality across CPU / P100 / V100 / A40 is unambiguous
 
-Not available yet
-  * `--extract`: run the score extractor on this machine before fingerprinting. It needs
-    Member 3's upstream adapter; until then fingerprints can only be computed over an
-    existing score file.
+To compare machines, extract scores on each one first (g-values do not depend on the
+device because synthid_cpu.py draws the sampling table on the CPU), then fingerprint:
+  python detection/extract_synthid_scores.py --config configs/SynthID_m30_n5.json \
+      --inputs data/wm_synthid_n5.jsonl --device cuda --out /tmp/flags_n5_gpu.jsonl
 
 Usage
   python scripts/verify_synthid.py data/flags_synthid_n5.jsonl

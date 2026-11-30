@@ -30,12 +30,12 @@ class ScoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-negative"):
             weighted_layer_scores([[1, 0, 1]], [1.5, -0.5, 0.0])
 
-    def test_dedup_mask_uses_a_prompt_prefix(self):
-        prompt_ids = [7, 8, 9, 8, 9]
-        token_ids = [8, 9, 10, 8, 9, 10]
-        # Context windows of length 2, seeded by the prompt tail: (9,8) (8,9) (9,10) (10,8) (8,9) (9,10)
-        self.assertEqual(dedup_mask_from_contexts(prompt_ids, token_ids, 2),
-                         [True, True, True, True, False, False])
+    def test_dedup_mask_uses_continuation_contexts_only(self):
+        token_ids = [8, 9, 10, 8, 9, 11]
+        # ngram_len 3: scored tokens start at index 2; contexts (8,9) (9,10) (10,8) (8,9)
+        self.assertEqual(dedup_mask_from_contexts(token_ids, 3), [True, True, True, False])
+        # a repeated context is excluded even when the next token differs (11 vs 10)
+        self.assertEqual(dedup_mask_from_contexts([1, 2, 3, 1, 2, 4], 3), [True, True, True, False])
 
     def test_build_record_and_validation(self):
         record = build_record("c4_1", "synthid", 3, "clean", 0.5, [0.5, 0.5], [True, False], 2)
@@ -51,6 +51,10 @@ class ScoreTests(unittest.TestCase):
             build_record("c4_1", "synthid", 0, "clean", 0.5, [1.5], [True], 1)
         with self.assertRaisesRegex(ValueError, "raw_len"):
             validate_score_record(dict(record, raw_len=1))
+        shifted = build_record("c4_1", "synthid", 0, "clean", 0.5, [0.5, 0.5], [True, True], 6, raw_offset=4)
+        self.assertEqual(shifted["raw_offset"], 4)
+        with self.assertRaisesRegex(ValueError, "raw_offset"):
+            validate_score_record(dict(shifted, raw_len=7))
 
     def test_fingerprint_is_order_independent_and_rejects_duplicates(self):
         a = build_record("c4_1", "synthid", 0, "clean", 0.5, [0.5, 1.0], [True, True], 2)

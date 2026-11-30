@@ -4,25 +4,27 @@ C2 (skeleton): SynthID-Text -> the shared e-process score JSONL.
 Owned by Member 3, with Member 2 supplying generation. The output schema is frozen in
 docs/contracts/data_schema.md, so KGW and SynthID-Text feed the same evaluation code.
 
-Implemented here (no torch, unit-tested)
+Implemented here
   * `mean_layer_scores` / `weighted_layer_scores`: turn the m per-layer binary g-values of
     one position into the bounded score used by the betting e-process. Under H0 every
-    g_{t,l} is Bernoulli(0.5), so E[gbar_t] = 0.5 for the equal-weight mean and for any
-    non-negative layer weights that sum to 1.
-  * `dedup_mask_from_contexts`: first-occurrence mask over n-gram contexts.
+    g_{t,l} is a draw from the sampling table, whose fraction of ones (0.499008 for the
+    frozen CPU table) is at most 0.5, so betting against null_mean = 0.5 stays conservative.
+  * `compute_g_values_and_mask`: upstream transformers g-values through synthid_cpu.py
+    (CPU sampling table, identical on every machine) plus the upstream repetition mask,
+    cross-checked against the pure-Python `dedup_mask_from_contexts`.
+  * Context convention (matches generation): continuation tokens only; position j is raw
+    continuation token j + raw_offset with raw_offset = ngram_len - 1; a position is
+    deduplicated when its (ngram_len - 1)-token context occurred earlier in the continuation.
+    Turning dedup off still scores only these len(raw) - raw_offset positions.
   * `build_record` / `validate_score_record`: schema enforcement before anything is written.
-
-Not implemented yet (fails loudly instead of writing unreproducible scores)
-  * `compute_g_values_and_mask`: call the pinned upstream implementation
-    (google-deepmind/synthid-text or transformers) and return the m binary g-values per
-    scored position. The upstream mask must be cross-checked against our dedup mask.
-  * `main` generation path: needs a tokenizer and the upstream package; only `--dry-run`
-    is available until Member 2's generator exists.
 
 Usage
   python detection/extract_synthid_scores.py --config configs/SynthID_m30_n5.json --dry-run
   python detection/extract_synthid_scores.py --config configs/SynthID_m30_n5.json \
       --inputs data/wm_synthid_n5.jsonl --out data/flags_synthid_n5.jsonl
+  python detection/extract_synthid_scores.py --config configs/SynthID_m30_n5.json \
+      --inputs data/attack_final/openai/attacked_synthid_n5_openai_wm.jsonl \
+      --out data/flags_attacked_synthid_n5.jsonl       # attack_type is read from each row
 
 Downstream
   `detection/eprocess.py` currently hard-codes the KGW null mean gamma = 0.25. Member 3
@@ -77,29 +79,28 @@ def weighted_layer_scores(g_values, weights):
     return [sum(w * g for w, g in zip(weights, vector)) for vector in g_values]
 
 
-def dedup_mask_from_contexts(prompt_ids, token_ids, ngram_len):
-    """True for the first occurrence of each n-gram context window ending at that token.
+def dedup_mask_from_contexts(token_ids, ngram_len):
+    """True where the (ngram_len - 1)-token context of a scored position is new.
 
-    The context for the first continuation token includes the tail of the prompt, exactly
-    like the KGW extractor seeds the first green list with prompt_ids[-1]. A repeated
-    context is the same random event counted twice, so it is excluded from scoring.
+    Scored positions follow the generation convention in synthid_cpu.py: continuation tokens
+    only, starting at token index ngram_len - 1 (the first ngram_len - 1 tokens are not
+    watermarked), so position j belongs to token j + ngram_len - 1. The upstream generator
+    leaves a token unwatermarked when its context occurred earlier in the continuation, so
+    such positions are excluded. This pure-Python version cross-checks the upstream mask.
     """
-    if ngram_len < 1:
-        raise ValueError("ngram_len must be positive")
-    stream = list(prompt_ids) + list(token_ids)
-    offset = len(prompt_ids)
-    seen = set()
-    mask = []
-    for index in range(len(token_ids)):
-        position = offset + index
-        window = tuple(stream[max(0, position - ngram_len + 1):position + 1])
-        mask.append(window not in seen)
-        seen.add(window)
+    if ngram_len < 2:
+        raise ValueError("ngram_len must be at least 2")
+    token_ids = list(token_ids)
+    seen, mask = set(), []
+    for t in range(ngram_len - 1, len(token_ids)):
+        context = tuple(token_ids[t - ngram_len + 1:t])
+        mask.append(context not in seen)
+        seen.add(context)
     return mask
 
 
 def build_record(doc_id, watermark_family, key_id, attack_type, null_mean,
-                 scores, dedup_mask, raw_len):
+                 scores, dedup_mask, raw_len, raw_offset=0):
     """Assemble one schema-valid record; raises before anything is written."""
     if watermark_family != "synthid":
         raise ValueError("watermark_family must be 'synthid' for this adapter")
@@ -122,6 +123,7 @@ def build_record(doc_id, watermark_family, key_id, attack_type, null_mean,
         "scores": [float(score) for score in scores],
         "dedup_mask": [bool(flag) for flag in dedup_mask],
         "raw_len": int(raw_len),
+        "raw_offset": int(raw_offset),
     }
     validate_score_record(record)
     return record
@@ -145,20 +147,52 @@ def validate_score_record(record):
         raise ValueError("scores must lie in [0, 1]")
     if int(record["raw_len"]) < len(scores):
         raise ValueError("raw_len cannot be smaller than the number of scored positions")
+    # Position j is raw continuation token j + raw_offset (ngram_len - 1 for SynthID).
+    if "raw_offset" in record and int(record["raw_offset"]) + len(scores) != int(record["raw_len"]):
+        raise ValueError("raw_offset + number of scored positions must equal raw_len")
     return record
 
 
-def compute_g_values_and_mask(prompt_ids, token_ids, config, key_id):
-    """TODO(member 2/3): call the pinned upstream SynthID-Text implementation.
+_PROCESSORS = {}
 
-    Return one list of m binary g-values per scored position. Prefer the upstream mask and
-    assert it equals `dedup_mask_from_contexts(...)` on at least one full document; a
-    mismatch means the context convention (prompt prefix, n-gram window) is wrong.
+
+def compute_g_values_and_mask(token_ids, config, key_id, device="cpu"):
+    """Upstream SynthID-Text g-values (n_pos x m, binary) and repetition mask for one continuation.
+
+    Uses synthid_cpu.py, so the sampling table is the CPU one used at generation and the
+    result is identical on every machine. The upstream mask is checked against
+    dedup_mask_from_contexts(); a mismatch means the context convention drifted.
     """
-    raise NotImplementedError(
-        "SynthID-Text g-values need the pinned upstream package. Implement this function, "
-        "then cross-check its mask against dedup_mask_from_contexts() before generating scores."
-    )
+    from synthid_cpu import build_processor, g_values_and_mask, load_key_set
+
+    watermark = config["watermark"]
+    cache_key = (config["experiment_id"], int(key_id), str(device))
+    if cache_key not in _PROCESSORS:
+        keys, _ = load_key_set(ROOT / config["keys"]["material"], key_id, watermark["tournament_layers"])
+        _PROCESSORS[cache_key] = build_processor(watermark, keys, device)
+    g_values, mask = g_values_and_mask(_PROCESSORS[cache_key], token_ids)
+    if mask != dedup_mask_from_contexts(token_ids, watermark["ngram_len"]):
+        raise ValueError("upstream repetition mask disagrees with dedup_mask_from_contexts()")
+    return g_values, mask
+
+
+def extract_records(rows, config, key_id, attack_type, device="cpu"):
+    """Score records from a generation/attack JSONL; invalid attack rows are skipped."""
+    from data_contract import doc_id as canonical_doc_id
+
+    offset = config["watermark"]["ngram_len"] - 1
+    out = []
+    for row in rows:
+        if row.get("valid", True) is not True:
+            continue
+        token_ids = row["token_ids"]
+        g_values, mask = compute_g_values_and_mask(token_ids, config, key_id, device)
+        record = build_record(canonical_doc_id(row), "synthid", key_id,
+                              row.get("attack_type", attack_type), config["null_mean"],
+                              mean_layer_scores(g_values), mask, len(token_ids), raw_offset=offset)
+        record.update(id=row["id"], source=row.get("source"), experiment_id=config["experiment_id"])
+        out.append(record)
+    return out
 
 
 def main():
@@ -169,6 +203,7 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--key_id", type=int, default=0)
     ap.add_argument("--attack_type", default="clean", choices=list(ATTACK_TYPES))
+    ap.add_argument("--device", default="cpu", help="g-values are identical on every device")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -185,15 +220,21 @@ def main():
         print(f"keys              : {len(config['keys']['key_ids'])} (using key_id={args.key_id})")
         print(f"score             : mean over layers -> [0, 1], null_mean = 0.5")
         print(f"output (planned)  : {args.out or config['output']['scores']}")
-        print("status            : dry run only; upstream g-values are not implemented yet")
+        print("status            : dry run only; no files written")
         return 0
 
     if not args.inputs:
         ap.error("--inputs is required unless --dry-run is used")
-    raise SystemExit(
-        "SynthID-Text score extraction is not implemented yet: compute_g_values_and_mask() "
-        "must be wired to the pinned upstream package first. See docs/plan/tracker.md (Member 3)."
-    )
+    rows = [json.loads(line) for path in args.inputs
+            for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = extract_records(rows, config, args.key_id, args.attack_type, args.device)
+    out = Path(args.out or config["output"]["scores"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8") as handle:
+        for record in records:
+            handle.write(json.dumps(record) + "\n")
+    print(f"wrote {len(records)} records ({len(rows) - len(records)} invalid skipped) to {out}")
+    return 0
 
 
 if __name__ == "__main__":

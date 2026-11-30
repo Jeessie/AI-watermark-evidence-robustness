@@ -9,18 +9,20 @@
     "implementation": "google-deepmind/synthid-text",
     "reference": "https://github.com/google-deepmind/synthid-text",
     "transformers_config": "SynthIDTextWatermarkingConfig",
-    "note": "Member 2 must verify the upstream argument names (tournament depth, key format) against the pinned package version before generation; see docs/plan/tracker.md."
+    "note": "transformers 4.46.3 SynthIDTextWatermarkLogitsProcessor; keys = one integer per layer (len = tournament_layers). The sampling table is drawn on the CPU (synthid_cpu.py) so g-values match on every device."
   },
   "watermark": {
     "ngram_len": 5,
     "tournament_layers": 30,
     "sampling_table_seed": 123,
-    "sampling_table_size": 65536
+    "sampling_table_size": 65536,
+    "context_history_size": 1024,
+    "skip_first_ngram_calls": true
   },
   "keys": {
     "key_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
-    "material": "TODO(member 2): freeze one SynthID key per key_id into configs/SynthID_keys_20.json and record its SHA-256 in the generation manifest.",
-    "note": "KGW integer hash keys are not SynthID keys; do not reuse configs/keys_20.json."
+    "material": "configs/SynthID_keys_20.json",
+    "note": "One list of 30 integers (one per tournament layer) per key_id, frozen by scripts/make_synthid_keys.py. KGW integer hash keys are not SynthID keys; do not reuse configs/keys_20.json."
   },
   "generation": {
     "model": "Qwen/Qwen2.5-1.5B",

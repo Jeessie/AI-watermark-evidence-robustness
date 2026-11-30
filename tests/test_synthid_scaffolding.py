@@ -2,10 +2,8 @@ import contextlib
 import io
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import generate_synthid
 
@@ -66,17 +64,18 @@ class PromptPanelTests(unittest.TestCase):
                 read_prompts(duplicate)
 
 
-class BlockedRunTests(unittest.TestCase):
-    def test_generation_exits_cleanly_instead_of_writing_data(self):
-        target = Path("data/wm_synthid_n5.jsonl")
-        existed = target.exists()
-        stderr = io.StringIO()
-        with patch.object(sys, "argv", ["generate_synthid.py", "--config", str(N5)]), \
-             contextlib.redirect_stderr(stderr):
-            code = generate_synthid.main()
-        self.assertEqual(code, 2)
-        self.assertIn("blocked:", stderr.getvalue())
-        self.assertEqual(target.exists(), existed)
+class WatermarkConfigTests(unittest.TestCase):
+    def test_processor_arguments_come_from_the_frozen_key_file(self):
+        watermark, keys, keys_sha256 = generate_synthid.build_watermarking_config(load_config(N5), 0)
+        self.assertEqual(len(keys), watermark["tournament_layers"])
+        self.assertTrue(watermark["skip_first_ngram_calls"])
+        self.assertEqual(len(keys_sha256), 64)
+
+    def test_scoring_convention_is_enforced(self):
+        config = load_config(N5)
+        config = dict(config, watermark=dict(config["watermark"], skip_first_ngram_calls=False))
+        with self.assertRaisesRegex(ValueError, "skip_first_ngram_calls"):
+            generate_synthid.build_watermarking_config(config, 0)
 
 
 class DryRunTests(unittest.TestCase):
