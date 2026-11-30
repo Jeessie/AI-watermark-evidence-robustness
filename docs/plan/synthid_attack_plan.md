@@ -71,17 +71,48 @@ tokens per call, so 22,320 calls are roughly 2.1M prompt tokens and 0.65M comple
 At mini-model pricing this is normally dollars, not hundreds of dollars; confirm the actual
 snapshot price before launching.
 
+### Thinking / reasoning tokens
+
+The estimate above is **non-thinking**. All 26,151 records in the committed KGW cache were
+produced with `reasoning_effort = "none"` and report
+`completion_tokens_details.reasoning_tokens = 0`. The 29-token average is visible answer
+tokens only.
+
+This matters for a custom base URL. The `cloud` backend does not currently send
+`reasoning_effort`; if the provider defaults to a thinking mode, hidden reasoning tokens
+are usually billed as output tokens and can multiply the cost. The rewrite task is a short
+sentence transformation; thinking is unnecessary and should be explicitly disabled
+(for example with `reasoning_effort: "none"` / `"minimal"`, or the provider's equivalent
+`enable_thinking: false`).
+
+Sensitivity for n5 controlled (10,917 calls, 1.02M input tokens), at $0.40/M input and
+$1.60/M output:
+
+| Reasoning tokens per call | Output tokens | Estimated cost |
+| ---: | ---: | ---: |
+| 0 | 0.32M | $0.92 |
+| 100 | 1.41M | $2.66 |
+| 300 | 3.59M | $6.16 |
+| 500 | 5.78M | $9.65 |
+
+At $2.50/M input and $10/M output, the same rows are $5.72, $16.64, $38.47 and $60.31.
+Do not launch the full run until the pilot's `usage` block shows
+`reasoning_tokens = 0` (or is explicitly included in the projection).
+
 ## Prerequisites
 
 From the repository root:
 
 ```bash
-# 1. API key (either export it or create the git-ignored file)
+# 1. API key. The official OpenAI backend reads OPENAI_API_KEY or attacks/.env.
 export OPENAI_API_KEY=...
 # or: printf 'OPENAI_API_KEY=%s\n' "$KEY" > attacks/.env
 
+# A custom OpenAI-compatible base URL uses the cloud backend and its own variable.
+export PARAPHRASE_API_KEY=...
+
 # 2. Attack dependencies and models
-.venv/bin/python -m pip install sentence-transformers
+uv pip install --python .venv/bin/python sentence-transformers
 # The first run downloads:
 #   sentence-transformers/all-MiniLM-L6-v2
 #   cross-encoder/nli-deberta-v3-base
@@ -146,6 +177,24 @@ output path, so the explicit SynthID path is required.
 .venv/bin/python attacks/check_attacks.py --verify-tokens --candidate-outcomes \
   data/attacked_adaptive_synthid_n5.jsonl data/attacked_adaptive_synthid_n2.jsonl
 ```
+
+Before the full run, inspect the pilot's provider usage. Use a separate cache for this
+provider so the totals are not mixed with the KGW cache:
+
+```bash
+.venv/bin/python - <<'USAGE'
+import json
+prompt = completion = reasoning = 0
+for line in open("data/paraphrase_cache_synthid.jsonl", encoding="utf-8"):
+    usage = json.loads(line)["response"]["usage"]
+    prompt += usage["prompt_tokens"]
+    completion += usage["completion_tokens"]
+    reasoning += (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
+print({"prompt": prompt, "completion": completion, "reasoning": reasoning})
+USAGE
+```
+
+If `reasoning` is nonzero, stop and disable thinking before launching 200 documents.
 
 Checks to report:
 
