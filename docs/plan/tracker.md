@@ -106,7 +106,7 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 | Raw-token detection grid | Partial | `results/attacks/*/raw_token_power.csv` (nominal thresholds, fixed grid) | Recompute with calibrated thresholds; merge with Member 6's raw-token curves |
 | A1 detector-aware iterative search (white-box upper bound) | Not started | — | Implement `attack_type = adaptive_oracle` |
 | A2 cross-model two-round paragraph rewrite | Not started | — | Implement `attack_type = cross_llm_2round` |
-| SynthID stress tests | Blocked | — | Depends on Members 2/3 |
+| SynthID stress tests | Proxy ready; detector handoff ready locally, publication pending | Clean inputs on main; [Member 5 callback guide](../guides/member5_detector_handoff.md) | Run proxy now; obtain Member 3 patch/branch, then implement detector-aware search and return attacked sets |
 | Distinguish "L* rises" from "fails within 600 tokens" | Partial | Adaptive report states the boundary qualitatively | Quantify with calibrated curves and non-detection rates |
 
 ### Member 6: raw-token alignment, Signal Retention, deployment table, writing

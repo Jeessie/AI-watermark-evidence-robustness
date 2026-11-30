@@ -122,6 +122,12 @@ ANY-of-20 decision and does not certify every key.
 
 ## Verified handoff and remaining dependencies
 
+Member 5's detector dependency is documented in
+[member5_detector_handoff.md](member5_detector_handoff.md), including a directly callable
+candidate scoring example. The implementation is currently local; publication or patch
+handoff is needed for teammates to obtain it. Existing `adaptive_proxy` generation has
+no detector dependency and can run against the clean SynthID inputs on main.
+
 Member 2's `b1ba032` handoff has been verified locally:
 
 1. Both `data/wm_synthid_n{5,2}.jsonl` panels have 200 documents x 600 tokens, exactly the
