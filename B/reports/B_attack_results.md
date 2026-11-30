@@ -58,3 +58,68 @@
 质量汇总：`logs/attack_summary.json`；逐条检测及有效样本汇总：`logs/attack_cpu_patch_z.json`；对照检测：`logs/attack_cpu_patch_controls.log`；运行日志：`logs/attack_cpu_patch_run.log`。
 
 旧版结果已清理。安装依赖见 `B/requirements-attack.txt`，本机 PyTorch 2.8.0+cu128、Transformers 4.46.3。
+
+## Final 阶段复现实验
+
+脚本默认使用当前环境的 `python3`，也可通过 `ATTACK_PYTHON` 指定解释器。
+先用 KGW 和人类对照做小规模试跑。OpenAI 默认模型快照为
+`gpt-5.4-mini-2026-03-17`。可在环境中设置 `OPENAI_API_KEY`，或放在 `B/.env`。
+
+```bash
+bash B/run_attack.sh pilot
+bash B/run_attack.sh final
+# 收到 n5 和 n2 原始数据后运行
+bash B/run_attack.sh synthid
+bash B/run_attack.sh check
+```
+
+完整操作见 [Member 4 handoff](member4_handoff.md)。
+
+三档共用同一组通过语义质检的改写句子。实际覆盖率的分母是完整句子数。
+逐篇记录另外给出 `skipped_tail_tokens`（分句器跳过的未完尾段 token 数）、
+`skipped_tail_token_frac`（尾段 token 数除以重新分词的原文总 token 数）和
+`token_kept`（用 SequenceMatcher 匹配到的原文 token 数除以原文总 token 数）。
+尾段单独分词，三档共享同一个原文尾段值。
+拒收比例的分母是该档选定句子的全部候选数，每个候选只记录首个拒收原因。
+中期 JSONL 未记录拒收归因，因此需用相同输入重跑 local 基线来比较拒收比例。
+云端响应缓存默认写入 `data/paraphrase_cache.jsonl`，包含请求参数和原始响应。
+顺序运行各数据集可复用该缓存。
+
+SynthID 运行时加上 `--watermark-family synthid --inputs <生成文件>`，
+并为 ngram=5 和 ngram=2 分别指定不同的 `--output-tag`。
+人工抽检用 `bash B/run_attack.sh review --original <原始 JSONL> --attacked <改写 JSONL>`，
+按数据集和强度记录抽检数量、通过率与失败原因。
+
+全量人类和 SynthID 数据、与本地基线的拒收归因对照、人工抽检结果待补齐。
+
+### OpenAI 小规模试跑
+
+使用 `gpt-5.4-mini-2026-03-17`、每句 3 个候选及 CPU 语义质检，试跑 KGW 和人类对照各 2 篇。
+100% 档的文档平均实际覆盖率为 KGW 96.3%、人类 100%，分别改写 45/47 和 40/40 个完整句子。
+全部 12 条档位输出通过文档级自动质检。100% 档有 128/141 个 KGW 候选和 116/120 个人类候选通过句子级质检。
+这些数字仅用于验证管线。
+
+### KGW 全量 OpenAI 一轮改写
+
+在 200 篇 KGW 文档上复用已缓存的候选，在 CPU 上运行语义质检。三档共 600 条记录，全部通过文档级自动质检。
+
+| 目标档 | 通过自动质检 | 实际句子覆盖率（按文档平均） | 改写 / 合格句子 | 平均 `token_kept` |
+| --- | ---: | ---: | ---: | ---: |
+| 25% | 200/200 | 26.0% | 1,152 / 4,492 | 91.4% |
+| 50% | 200/200 | 49.1% | 2,193 / 4,492 | 83.5% |
+| 100% | 200/200 | **95.5%** | 4,265 / 4,492 | 67.7% |
+
+25% 档对每篇目标句数向上取整。100% 档按句子汇总的覆盖率为 94.9%，共有 11,801 / 13,476 个候选通过句子级质检（87.6%）。
+
+未完尾段平均有 **22.7 tokens，占原文 3.78%**，中位数为 13 tokens。192/200 篇存在未完尾段，其中 6 篇至少有 100 tokens。
+最长的尾段出现在 `c4_2890`（394 tokens，占原文 65.7%）。该篇 100% 档改写了全部合格句子，仍保留 89.8% 的原文 token。
+
+产物见 [三档改写 JSONL](../../data/attack_final/openai_kgw_cached/attacked_kgw_openai_wm.jsonl) 和 [质量与拒收汇总](../../results/controlled_kgw/quality_summary.json)。
+
+```bash
+HF_HUB_OFFLINE=1 ATTACK_PYTHON=.venv/bin/python bash B/run_attack.sh \
+  --backend openai --cache-only --device cpu --limit 200 --inputs data/wm.jsonl \
+  --out-dir data/attack_final/openai_kgw_cached --cache data/paraphrase_cache.jsonl
+ATTACK_PYTHON=.venv/bin/python bash B/run_attack.sh check \
+  data/attack_final/openai_kgw_cached/attacked_kgw_openai_wm.jsonl
+```

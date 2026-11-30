@@ -7,8 +7,14 @@ import os
 import random
 import re
 import time
+from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
+
+from cloud_paraphrase import CloudParaphraser, STYLES, SYSTEM
+from paraphrase_quality import (
+    BidirectionalNLI, accepted_candidates, assess, document_similarity, token_edit_ratio,
+)
 
 B_DIR = Path(__file__).resolve().parent
 ROOT = B_DIR.parent
@@ -24,22 +30,6 @@ def complete(text):
     return bool(re.search(r'[.!?][\"\'”’)]*$', text.rstrip()))
 
 
-def clean(text, original):
-    text = re.sub(r'^\s*(?:(?:here (?:is|\x27s) (?:the |a )?paraphrase|paraphrased sentence|paraphrase)\s*:\s*)', '', text, flags=re.I).strip()
-    text = text.strip('"“”')
-    if not text or text.casefold() == original.strip().casefold():
-        return None
-    if not 0.4 <= len(text.split()) / max(1, len(original.split())) <= 2:
-        return None
-    # Reject numerical drift, including spelling numbers out: preserve original numeric strings.
-    numbers = lambda value: sorted(re.findall(r'(?<!\w)\d+(?:[.,]\d+)*(?:%|st|nd|rd|th)?', value))
-    if numbers(text) != numbers(original):
-        return None
-    if not complete(text) or '\n' in text:
-        return None
-    return text
-
-
 def plan(text, seed, identifier):
     spans = sentences(text)
     indices = [i for i, s in enumerate(spans) if complete(s)]
@@ -48,15 +38,19 @@ def plan(text, seed, identifier):
     return spans, indices
 
 
+def render(spans, replacements):
+    result = list(spans)
+    for index, value in replacements.items():
+        trailing = spans[index][len(spans[index].rstrip()):]
+        result[index] = value + trailing
+    return ''.join(result)
+
+
 def variants(spans, indices, replacements):
     for frac in (0.25, 0.5, 1.0):
-        chosen = set(indices[:math.ceil(len(indices) * frac)])
-        changed = sorted(i for i in chosen if i in replacements)
-        result = list(spans)
-        for i in changed:
-            trailing = spans[i][len(spans[i].rstrip()):]
-            result[i] = replacements[i] + trailing
-        yield frac, ''.join(result), changed
+        chosen = indices[:math.ceil(len(indices) * frac)]
+        changed = {i: replacements[i] for i in chosen if i in replacements}
+        yield frac, render(spans, changed), sorted(changed)
 
 
 def read(path):
@@ -89,23 +83,37 @@ class Paraphraser:
 
     def rewrite(self, spans, indices):
         result = {}
+        outcomes = {}
         pending = list(indices)
         for _ in range(2):
             failures = []
             for start in range(0, len(pending), self.args.batch_size):
                 batch = pending[start:start + self.args.batch_size]
                 for i, output in zip(batch, self.batch([spans[i] for i in batch])):
-                    value = clean(output, spans[i])
-                    if value is not None:
+                    value, reason = assess(output, spans[i], complete, legacy=True)
+                    if reason is None:
                         vectors = self.similarity.encode([spans[i].strip(), value], normalize_embeddings=True)
                         if float(vectors[0] @ vectors[1]) < self.args.min_sim:
-                            value = None
-                    if value is None:
+                            reason = 'low_sim'
+                    outcomes.setdefault(i, Counter())[reason or 'accepted'] += 1
+                    if reason is not None:
                         failures.append(i)
                     else:
                         result[i] = value
             pending = failures
-        return result
+        return result, outcomes
+
+
+def select_cloud(spans, candidates, similarity, nli, tokenizer, args):
+    result, outcomes = {}, {}
+    for index, outputs in candidates.items():
+        original = spans[index].strip()
+        validated, outcomes[index] = accepted_candidates(original, outputs, complete, similarity, nli, args)
+        if validated:
+            before = tokenizer(original, add_special_tokens=False)['input_ids']
+            result[index] = max(validated, key=lambda value: token_edit_ratio(
+                before, tokenizer(value, add_special_tokens=False)['input_ids']))
+    return result, outcomes
 
 
 def main():
@@ -113,7 +121,19 @@ def main():
     ap.add_argument('--inputs', nargs='+', default=[str(ROOT / 'data/wm.jsonl'), str(ROOT / 'data/human.jsonl')])
     ap.add_argument('--out-dir', default=str(ROOT / 'data'))
     ap.add_argument('--limit', type=int, default=200)
-    ap.add_argument('--model', default='Qwen/Qwen2.5-1.5B-Instruct')
+    ap.add_argument('--backend', choices=['local', 'cloud', 'openai'], default='local')
+    ap.add_argument('--model', help='Local model name or pinned cloud snapshot ID')
+    ap.add_argument('--api-base', help='Chat Completions API base URL, including any version path')
+    ap.add_argument('--api-key-env', default='PARAPHRASE_API_KEY')
+    ap.add_argument('--cache', type=Path, default=ROOT / 'data/paraphrase_cache.jsonl')
+    ap.add_argument('--cache-only', action='store_true', help='Fail if any cloud candidate is missing from the cache')
+    ap.add_argument('--candidates', type=int, choices=range(3, 6), default=3)
+    ap.add_argument('--workers', type=int, default=8)
+    ap.add_argument('--temperature', type=float, default=0.7)
+    ap.add_argument('--top-p', type=float, default=1.0)
+    ap.add_argument('--nli-model', default='cross-encoder/nli-deberta-v3-base')
+    ap.add_argument('--watermark-family', choices=['kgw', 'synthid'], default='kgw')
+    ap.add_argument('--output-tag', help='Distinguish experiments such as synthid_n5 and synthid_n2')
     ap.add_argument('--tokenizer', default='Qwen/Qwen2.5-1.5B')
     ap.add_argument('--similarity-model', default='sentence-transformers/all-MiniLM-L6-v2')
     ap.add_argument('--min-sim', type=float, default=0.75)
@@ -124,6 +144,25 @@ def main():
     args = ap.parse_args()
     if args.limit < 1 or args.batch_size < 1:
         ap.error('limit and batch-size must be positive')
+    if args.backend == 'openai':
+        if args.api_base and args.api_base.rstrip('/') != 'https://api.openai.com/v1':
+            ap.error('the openai backend requires https://api.openai.com/v1')
+        args.api_base = 'https://api.openai.com/v1'
+        args.model = args.model or 'gpt-5.4-mini-2026-03-17'
+        args.api_key_env = 'OPENAI_API_KEY'
+        if args.watermark_family == 'kgw':
+            args.output_tag = args.output_tag or 'kgw_openai'
+    if args.backend != 'local':
+        if not args.api_base or not args.model or not args.output_tag:
+            ap.error('cloud requires --api-base, --model (snapshot ID), and --output-tag')
+        if args.workers < 1:
+            ap.error('--workers must be positive')
+    else:
+        args.model = args.model or 'Qwen/Qwen2.5-1.5B-Instruct'
+    if args.output_tag and not re.fullmatch(r'[A-Za-z0-9_-]+', args.output_tag):
+        ap.error('--output-tag must contain only letters, digits, underscores or hyphens')
+    if args.watermark_family == 'synthid' and not args.output_tag:
+        ap.error('SynthID runs require --output-tag')
     import torch
     from transformers import AutoTokenizer, set_seed
     from sentence_transformers import SentenceTransformer
@@ -131,10 +170,17 @@ def main():
         ap.error('CUDA unavailable; use --device cpu for a small pilot')
     set_seed(args.seed)
     similarity = SentenceTransformer(args.similarity_model, device=args.device)
-    paraphraser = Paraphraser(args, similarity)
+    cloud = args.backend != 'local'
+    paraphraser = CloudParaphraser(args) if cloud else Paraphraser(args, similarity)
+    nli = BidirectionalNLI(args.nli_model, args.device) if cloud else None
     tok = AutoTokenizer.from_pretrained(args.tokenizer)
     config = vars(args).copy()
-    config['pipeline_version'] = 2
+    config['pipeline_version'] = 3
+    if cloud:
+        config['prompt_templates'] = {'system': SYSTEM, 'styles': STYLES}
+    config.pop('cache')
+    config.pop('cache_only')
+    config.pop('api_key_env')
     config.pop('limit')
     # File locations do not change the paraphrasing algorithm.
     fingerprint = hashlib.sha256(json.dumps(
@@ -146,7 +192,8 @@ def main():
         source = records[0]['source'] if records else Path(input_path).stem
         if source not in ('wm', 'human') or any(r['source'] != source for r in records):
             raise ValueError('Each input must contain only wm or only human records')
-        output = Path(args.out_dir) / f'attacked_{source}.jsonl'
+        tag = f'_{args.output_tag}' if args.output_tag else ''
+        output = Path(args.out_dir) / f'attacked{tag}_{source}.jsonl'
         previous = read(output) if output.exists() else []
         if any(r.get('config_hash') != fingerprint for r in previous):
             raise ValueError(f'{output}: configuration changed; choose a new --out-dir')
@@ -159,28 +206,37 @@ def main():
                 set_seed(int.from_bytes(hashlib.sha256(f"{args.seed}:{source}:{row['id']}".encode()).digest()[:4], 'big'))
                 started = time.monotonic()
                 spans, indices = plan(row['text'], args.seed, row['id'])
-                replacements = paraphraser.rewrite(spans, indices)
+                original_ids = tok(row['text'], add_special_tokens=False)['input_ids']
+                original_length = max(1, len(original_ids))
+                tail = spans[-1] if spans and not complete(spans[-1]) else ''
+                skipped_tail_tokens = len(tok(tail, add_special_tokens=False)['input_ids']) if tail else 0
+                skipped_tail_token_frac = skipped_tail_tokens / original_length
+                if cloud:
+                    candidates = paraphraser.candidates(spans, indices)
+                    replacements, outcomes = select_cloud(spans, candidates, similarity, nli, tok, args)
+                else:
+                    replacements, outcomes = paraphraser.rewrite(spans, indices)
                 for frac, text, changed in variants(spans, indices, replacements):
                     if (row['id'], frac) in done:
                         continue
                     ids = tok(text, add_special_tokens=False)['input_ids']
-                    original_ids = tok(row['text'], add_special_tokens=False)['input_ids']
-                    # Chunk embeddings before pooling: avoid silently truncating 600-token texts.
-                    def embedding(value):
-                        pieces = similarity.tokenizer.encode(value, add_special_tokens=False, verbose=False)
-                        width = similarity.max_seq_length - 2
-                        chunks = [similarity.tokenizer.decode(pieces[i:i+width]) for i in range(0, len(pieces), width)] or ['']
-                        vectors = similarity.encode(chunks, convert_to_tensor=True)
-                        vector = vectors.mean(dim=0)
-                        return torch.nn.functional.normalize(vector, dim=0)
-                    sim = float((embedding(row['text']) * embedding(text)).sum().item())
-                    edit = 1 - SequenceMatcher(None, original_ids, ids, autojunk=False).ratio()
-                    ratio = len(ids) / max(1, len(original_ids))
-                    result = dict(id=row['id'], source=source, attack_frac=frac, text=text,
+                    sim = document_similarity(row['text'], text, similarity)
+                    match = SequenceMatcher(None, original_ids, ids, autojunk=False)
+                    edit = 1 - match.ratio()
+                    token_kept = sum(block.size for block in match.get_matching_blocks()) / original_length
+                    candidate_outcomes = Counter()
+                    for index in indices[:math.ceil(len(indices) * frac)]:
+                        candidate_outcomes.update(outcomes[index])
+                    ratio = len(ids) / original_length
+                    result = dict(id=row['id'], doc_id=str(row.get('doc_id', row['id'])),
+                        watermark_family=args.watermark_family, source=source, attack_frac=frac,
+                        attack_type=f'nested_{int(frac * 100)}', text=text,
+                        candidate_outcomes=dict(candidate_outcomes),
                         token_ids=ids, prompt_ids=row['prompt_ids'], n_sent=len(spans),
                         n_eligible=len(indices), n_paraphrased=len(changed),
                         paraphrased_indices=changed, actual_attack_frac=len(changed)/max(1,len(indices)),
-                        sim=sim, token_edit_ratio=edit, len_ratio=ratio,
+                        sim=sim, token_edit_ratio=edit, token_kept=token_kept, len_ratio=ratio,
+                        skipped_tail_tokens=skipped_tail_tokens, skipped_tail_token_frac=skipped_tail_token_frac,
                         valid=bool(sim >= args.min_sim and 0.5 <= ratio <= 2 and changed),
                         config_hash=fingerprint, attack_config=config, elapsed_seconds=time.monotonic()-started)
                     f.write(json.dumps(result, ensure_ascii=False) + '\n')

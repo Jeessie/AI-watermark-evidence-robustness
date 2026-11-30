@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 
+from manual_review import key
+
 B_DIR = Path(__file__).resolve().parent
 ROOT = B_DIR.parent
 
@@ -13,13 +15,13 @@ def main():
     ap.add_argument('paths', nargs='*', default=[str(ROOT / 'data/attacked_wm.jsonl')])
     ap.add_argument('--decisions', default=str(ROOT / 'configs/attack_manual_review.json'))
     args = ap.parse_args()
-    decisions = {(r['source'], r['id'], r['attack_frac']): r for r in json.loads(Path(args.decisions).read_text())}
+    decisions = {key(r): r for r in json.loads(Path(args.decisions).read_text())}
     for path in args.paths:
         path = Path(path)
         rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
         rejected = 0
         for row in rows:
-            decision = decisions.get((row['source'], row['id'], row['attack_frac']))
+            decision = decisions.get(key(row))
             if decision is not None:
                 row.setdefault('automatic_valid', row['valid'])
                 row['manual_review'] = decision

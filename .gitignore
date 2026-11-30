@@ -24,3 +24,6 @@ data/task1/flags/
 
 # 第三方文档的本地副本（不便入库）
 feishu.md
+
+# Local paraphrasing credentials
+/B/.env
