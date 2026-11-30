@@ -63,18 +63,19 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 
 | Plan item | Status | Artifact / evidence | Remaining action |
 | --- | --- | --- | --- |
-| Main config `m = 30, ngram_len = 5` | Scaffolded | `configs/SynthID_m30_n5.json` | Verify upstream argument names; freeze keys |
-| Ablation config `m = 30, ngram_len = 2` | Scaffolded | `configs/SynthID_m30_n2.json` | Same |
-| `generate_synthid.py` | Scaffolded (`--dry-run` only) | `python generate_synthid.py --config configs/SynthID_m30_n5.json --dry-run` | Implement `build_watermarking_config` + `generate_records` + manifest |
-| 200 watermarked texts per configuration | Not started | Expected `data/wm_synthid_n{5,2}.jsonl` | After the generator |
-| `verify_synthid.py` cross-hardware `g_values_md5` | Scaffolded (fingerprint implemented; extraction blocked) | `python scripts/verify_synthid.py <scores.jsonl>` | Cross-check CPU / P100 / V100 / A40 once scores exist |
-| `run_generate_synthid.slurm` | Scaffolded | `scripts/run_generate_synthid.slurm` | — |
+| Main config `m = 30, ngram_len = 5` | Done | `configs/SynthID_m30_n5.json`; keys frozen in `configs/SynthID_keys_20.json` (20 sets x 30 layers, `scripts/make_synthid_keys.py --check`) | — |
+| Ablation config `m = 30, ngram_len = 2` | Done | `configs/SynthID_m30_n2.json` | — |
+| `generate_synthid.py` | Done | Upstream `SynthIDTextWatermarkLogitsProcessor` (transformers 4.46.3) with the CPU sampling table from `synthid_cpu.py`; manifest records keys, table md5, model/prompt hashes | — |
+| 200 watermarked texts per configuration | Done | `data/wm_synthid_n{5,2}.jsonl` + `_manifest.json` (same 200 ids/prompts as `data/wm.jsonl`, all 600 tokens) | Members 4/5: attack these inputs |
+| `verify_synthid.py` cross-hardware `g_values_md5` | Done (CPU / P100 / V100 / A40) | [../../logs/synthid_verification.log](../../logs/synthid_verification.log): n5 `f9741efc…`, n2 `d6b1b4ed…`, score files byte-identical | — |
+| `run_generate_synthid.slurm` | Done | `scripts/run_generate_synthid.slurm` | — |
+| Methodology subsection (SynthID integration + reproducibility) | Not started | — | Write after Member 3's detector lands |
 
 ### Member 3: unified e-process detector (M2b, detector side)
 
 | Plan item | Status | Artifact / evidence | Remaining action |
 | --- | --- | --- | --- |
-| SynthID score extractor | Scaffolded | `detection/extract_synthid_scores.py` (schema, mean/weighted layer scores, n-gram dedup mask, `--dry-run`) | Wire `compute_g_values_and_mask` to the pinned upstream package |
+| SynthID score extractor | Done (Member 2) | `detection/extract_synthid_scores.py`: upstream g-values + repetition mask, `raw_offset = ngram_len - 1` | Use for attacked sets |
 | Generic bounded-mean betting e-process for `null_mean = 0.5` | Not started | `detection/eprocess.py` is KGW-specific (`GAMMA = 0.25`); `run_calibration.py` rejects other families | Add the SynthID mixture, keep KGW behaviour bit-identical |
 | Decaying layer weights (equal vs. weighted) | Not started | `weighted_layer_scores` exists; no betting version | Implement and compare |
 | `FrequentistDetector` (exact binomial) and peeking baseline for SynthID | Not started | KGW `fixed_z` / `peeking_z` exist in `run_eval.py` | Add SynthID equivalents |

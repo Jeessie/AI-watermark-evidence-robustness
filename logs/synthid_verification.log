@@ -1,0 +1,24 @@
+SynthID-Text cross-hardware determinism check (2026-11-29, America/Los_Angeles)
+
+Inputs: data/wm_synthid_n5.jsonl, data/wm_synthid_n2.jsonl (200 x 600 new tokens each, key_id 0,
+keys_sha256 0709dc8ace5e4c9d6c1b58aa324cab01eb6eeddb151adbb46e234ca54c087ead).
+Generated on CARC Tesla P100-PCIE-16GB (Slurm 15111372 pilot, 15111683 n5, 15111684 n2),
+torch 2.5.1+cu121, transformers 4.46.3, float16. Sampling table drawn on the CPU by synthid_cpu.py:
+md5 73be19b111, fraction of ones 0.499008 (the default CUDA table would be md5 adc326b460).
+
+Each machine ran detection/extract_synthid_scores.py on both files, then scripts/verify_synthid.py:
+
+  device                      slurm     n5 g_values_md5                    n2 g_values_md5
+  CPU (a01-04)                15112518  f9741efc4c2089d82cb1dfb8841757f4  d6b1b4ed1d847061fa88af1dcc234524
+  Tesla P100 (e22-12, cuda)   15112519  f9741efc4c2089d82cb1dfb8841757f4  d6b1b4ed1d847061fa88af1dcc234524
+  Tesla V100 (d13-08, cuda)   15112520  f9741efc4c2089d82cb1dfb8841757f4  d6b1b4ed1d847061fa88af1dcc234524
+  NVIDIA A40 (b11-14, cuda)   15112521  f9741efc4c2089d82cb1dfb8841757f4  d6b1b4ed1d847061fa88af1dcc234524
+
+The score files are also byte-identical across all four devices
+(n5 md5 ef6da1ba24641e7e22ddb2acf5528297, n2 md5 82c2034f6428cd6b17ca18c9f4794bcb).
+n5: 200 docs, scored 118898/119200 positions, mean layer score 0.6639.
+n2: 200 docs, scored 88398/119800 positions, mean layer score 0.6080.
+Canonical data/flags_synthid_n{5,2}.jsonl = the CPU extraction (gitignored; regenerate with
+  python detection/extract_synthid_scores.py --config configs/SynthID_m30_n5.json \
+      --inputs data/wm_synthid_n5.jsonl --device cpu --out data/flags_synthid_n5.jsonl).
+Unit tests: 57 passed (python -m unittest, CARC shared env).
