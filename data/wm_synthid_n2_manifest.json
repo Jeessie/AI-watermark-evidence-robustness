@@ -1,0 +1,39 @@
+{
+  "experiment_id": "synthid_m30_n2",
+  "watermark_family": "synthid",
+  "key_id": 0,
+  "keys_sha256": "0709dc8ace5e4c9d6c1b58aa324cab01eb6eeddb151adbb46e234ca54c087ead",
+  "watermark": {
+    "ngram_len": 2,
+    "tournament_layers": 30,
+    "sampling_table_seed": 123,
+    "sampling_table_size": 65536,
+    "context_history_size": 1024,
+    "skip_first_ngram_calls": true
+  },
+  "sampling_table_md5": "73be19b111",
+  "sampling_table_ones": 0.4990081787109375,
+  "model": "Qwen/Qwen2.5-1.5B",
+  "model_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "model_weights_sha256": {
+    "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+  },
+  "model_assets_sha256": {
+    "config.json": "0e8c8aa86468aba09c9d32157ff4bc2301c7e6c50e4398960425b2ea71e66f77",
+    "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "prompts_sha256": "9a9f572a1ef22624939dd0a6aa141f17b1a58a093a3c43e8a2fc935a66a11314",
+  "new_tokens": 600,
+  "temperature": 0.7,
+  "repetition_penalty": 1.1,
+  "seed": 123,
+  "batch_size": 16,
+  "device": "cuda",
+  "dtype": "float16",
+  "torch": "2.5.1+cu121",
+  "transformers": "4.46.3"
+}

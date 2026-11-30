@@ -63,12 +63,13 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 
 | Plan item | Status | Artifact / evidence | Remaining action |
 | --- | --- | --- | --- |
-| Main config `m = 30, ngram_len = 5` | Done (config/keys) | `configs/SynthID_m30_n5.json`, `SynthID_keys_20.json`; CPU API smoke | Generate real data |
-| Ablation config `m = 30, ngram_len = 2` | Done (config/keys) | `configs/SynthID_m30_n2.json`; frozen layer keys | Generate real data |
-| `generate_synthid.py` | Implemented, real run pending | `build_watermarking_config`, `generate_records`, manifest and sanity check at upstream `5c3ccbf` | Member 2 runs the frozen GPU generation |
-| 200 watermarked texts per configuration | Not started | Expected `data/wm_synthid_n{5,2}.jsonl` | After the generator |
-| `verify_synthid.py` cross-hardware `g_values_md5` | Partial (CPU extraction works) | `synthid_cpu.py`, real CPU extraction tests | Supply matching CPU/GPU logs on identical continuations |
-| `run_generate_synthid.slurm` | Scaffolded | `scripts/run_generate_synthid.slurm` | — |
+| Main config `m = 30, ngram_len = 5` | Done | `configs/SynthID_m30_n5.json`; keys frozen in `configs/SynthID_keys_20.json` (20 sets x 30 layers, `scripts/make_synthid_keys.py --check`) | — |
+| Ablation config `m = 30, ngram_len = 2` | Done | `configs/SynthID_m30_n2.json` | — |
+| `generate_synthid.py` | Done | Upstream `SynthIDTextWatermarkLogitsProcessor` (transformers 4.46.3) with the CPU sampling table from `synthid_cpu.py`; manifest records keys, table md5, model/prompt hashes | — |
+| 200 watermarked texts per configuration | Done | `data/wm_synthid_n{5,2}.jsonl` + `_manifest.json` (same 200 ids/prompts as `data/wm.jsonl`, all 600 tokens) | Members 4/5: attack these inputs |
+| `verify_synthid.py` cross-hardware `g_values_md5` | Done (CPU / P100 / V100 / A40) | [../../logs/synthid_verification.log](../../logs/synthid_verification.log): n5 `f9741efc…`, n2 `d6b1b4ed…`, score files byte-identical | — |
+| `run_generate_synthid.slurm` | Done | `scripts/run_generate_synthid.slurm` | — |
+| Methodology subsection (SynthID integration + reproducibility) | Not started | — | Write after Member 3's detector lands |
 
 ### Member 3: unified e-process detector (M2b, detector side)
 
