@@ -141,6 +141,11 @@ ANY-of-20 decision and does not certify every key.
 
 ## Verified handoff and remaining dependencies
 
+The detector is ready for the attack workstream. See
+[detector_attack_interface.md](detector_attack_interface.md) for an in-process candidate
+scoring callback and the dependency boundary between proxy generation, detector-aware
+search and evaluation. Existing `adaptive_proxy` generation does not require a detector.
+
 The SynthID generation handoff at `b1ba032` has been verified locally:
 
 1. Both `data/wm_synthid_n{5,2}.jsonl` panels have 200 documents x 600 tokens, exactly the
