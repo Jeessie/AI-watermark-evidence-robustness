@@ -56,13 +56,14 @@ under changed settings is refused.
 
 SynthID-Text generation uses the same base protocol and records
 `watermark_family = "synthid"`, `ngram_len`, `tournament_layers`, `key_id`, and the frozen
-key material hash. Planned paths: `data/wm_synthid_n5.jsonl`, `data/wm_synthid_n2.jsonl`
-(configs `configs/SynthID_m30_n5.json`, `configs/SynthID_m30_n2.json`). These files are not
-generated yet; `generate_synthid.py --dry-run` shows the protocol.
+key material hash. Generated paths: `data/wm_synthid_n5.jsonl`, `data/wm_synthid_n2.jsonl`
+(configs `configs/SynthID_m30_n5.json`, `configs/SynthID_m30_n2.json`), each with a
+`_manifest.json`. Cross-hardware score fingerprints are in `logs/synthid_verification.log`;
+`generate_synthid.py --dry-run` shows the protocol.
 
 ## 4. Score records (the shared detector input)
 
-Written by `detection/extract_flags.py` (KGW) and, once implemented,
+Written by `detection/extract_flags.py` (KGW) and
 `detection/extract_synthid_scores.py` (SynthID). One JSON object per line:
 
 | Field | Type | KGW | SynthID-Text |
@@ -162,6 +163,7 @@ in the quality summary.
 | `alpha_match.csv` | z threshold matched to the empirical e-process FPR, plus both TPRs |
 | task 1 CSVs | `fpr_20key_bootstrap.csv`, `alpha_match_oos.csv`, `dedup_ablation.csv`, `baseline_ci_comparison.csv` (see `docs/guides/kgw_calibration.md`) |
 | raw-token attack curves | `condition, detector, alpha, raw_token_budget, detected, total, rate, ci_lo, ci_hi` |
+| H3 outputs | `results/h3/tables/{stopping,power_curve,fpr_key_bootstrap}.csv`, `results/h3/figures/h3_power.png`, `results/h3/deployment/inputs/*.csv`, `results/h3/attacks/synthid_n5_controlled/`; scratch score caches and `stops.csv` live under git-ignored `artifacts/h3/` |
 | future `raw_tokens` columns | every curve row must state both `raw_tokens` and the deduplicated position count |
 
 Conventions:

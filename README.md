@@ -23,9 +23,9 @@ Live status: [docs/plan/tracker.md](docs/plan/tracker.md). Frozen six-member pla
 | Cloud paraphrasing: pinned snapshot, response cache, Best-of-3, numeric equivalence, bidirectional NLI | Done (KGW) | `attacks/`, [results](docs/reports/attack_results.md) |
 | Adaptive proxy attack, 200 KGW documents, raw-token grid | Done (KGW) | `attacks/adaptive_attack.py`, [results](docs/reports/adaptive_attack_results.md) |
 | SynthID-Text generation, frozen keys and cross-hardware extraction | Done: n5/n2 each 200 x 600; CPU/P100/V100/A40 match | `data/wm_synthid_n*.jsonl`, `logs/synthid_verification.log` |
-| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; clean KGW/SynthID and KGW attacks evaluated locally; SynthID attacks pending | [Member 3 handoff](docs/guides/member3_handoff.md) |
+| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; clean KGW/SynthID, KGW attacks, and SynthID n5 controlled attack evaluated; SynthID adaptive/n2 pending | [H3 handoff](docs/guides/h3_handoff.md) |
 | Detector-aware (`adaptive_oracle`) and cross-model attacks | Not started | — |
-| Raw-token curves for every detector, Signal Retention, deployment table | Partial | `detection/deployment_table.py` |
+| Raw-token curves for every detector, Signal Retention, deployment table | Partial: H3 raw-token curves and deployment inputs exist; Signal Retention and final table pending | `detection/run_h3.py`, `results/h3/` |
 | LaTeX report | Not started | — |
 
 Headline evidence so far (scope and caveats in the tracker):
@@ -46,11 +46,22 @@ Headline evidence so far (scope and caveats in the tracker):
 - Adaptive proxy attack: two rounds reach 95.5 % coverage and retain only 58.6 % of original
   token positions; at nominal α = 1 % Betmix still detects 198/200 documents within 600 raw
   tokens, and its first grid budget reaching 90 % detection moves from 50 to 300 raw tokens.
+- Clean H3 at nominal α = 1 %, key 0, dedup on, 200 documents: Betmix's median raw stopping
+  time is 17 tokens on KGW, 33 on SynthID n5 and 32 on SynthID n2; `avg` is 32, 15 and 11.5.
+  All three clean panels are detected 200/200 by 600 raw tokens. H3 is family-dependent:
+  Betmix is earlier on KGW, while `avg` is earlier on clean SynthID. Prespecified decay
+  weights improve SynthID Betmix but do not reverse that ordering.
+- SynthID n5 controlled attack (200 documents, three nested fractions, all valid): mean
+  sentence coverage 94.2%, mean `token_kept` 57.7%. At nominal α = 1%, `avg` detects
+  199/200 within 600 raw tokens (median 116) and Betmix detects 190/200 (median 188.5);
+  `L*_raw` is 400 for `avg` and 500 for Betmix. The family-dependent H3 ordering persists
+  after attack. The attack used a different cloud model from the KGW runs, so cross-family
+  attack-strength comparisons are not controlled. SynthID adaptive/n2 attacks remain open.
 
 ## Repository map
 
 ```text
-configs/                 KGW config + 20 frozen keys + SynthID scaffolding configs
+configs/                 KGW config + 20 frozen keys + SynthID configs
 data/                    Inputs and generated text (JSONL)
   prompts.jsonl            200 prompts (frozen)
   human.jsonl              500 human continuations (frozen)
@@ -88,18 +99,20 @@ scripts/                 Operational entry points
   setup_local.sh           uv venv + torch + MarkLLM + models
   setup_env.sh             shared CARC group environment
   run_generate.slurm       CARC KGW generation
-  run_generate_synthid.slurm  CARC SynthID generation (scaffold)
+  run_generate_synthid.slurm  CARC SynthID generation
   run_task1_local.sh       one-command Task 1 evaluation on saved controls
   verify_kgw.py            cross-machine KGW fingerprint (no model)
   verify_task1_handoff.py  standard-library integrity check for the Task 1 bundle
   make_handoff_manifest.py regenerate/check the data+results integrity inventory
-  run_member3.py            local cached score extraction and H3; records missing inputs
-  verify_synthid.py        SynthID score fingerprint (extraction pending)
+  run_h3_pipeline.py        cached score extraction and H3; records missing inputs
+  verify_synthid.py        SynthID score fingerprint (verified CPU/P100/V100/A40)
 
 tests/                   unittest/pytest suite (provenance, caches, statistics, schema)
 docs/
   plan/final_report_plan.md   the six-member plan (source of truth for scope)
   plan/tracker.md             live status board
+  plan/presentation_brief.md  slide-ready scope, claims and limitations
+  plan/synthid_attack_plan.md request counts, runtime and H3 integration for SynthID attacks
   contracts/data_schema.md    frozen JSONL schema, paths, statistical conventions
   guides/kgw_calibration.md   Task 1 workflow and interpretation
   guides/task1_handoff.md     what to consume from the Task 1 bundle
@@ -110,6 +123,9 @@ results/
   kgw_midterm/              midterm figures/tables, with keys/ and null_nowm/ subdirectories
   attacks/controlled_kgw/   controlled cloud run quality + paired raw-token curves
   attacks/adaptive_proxy_kgw/  adaptive proxy metrics + raw-token curves
+  h3/                       reviewed H3 tables, figures, deployment inputs, audit and
+                            attacks/synthid_n5_controlled/
+artifacts/                  git-ignored scratch tree for score caches, stops and pilots
 ```
 
 `MarkLLM/`, `models/`, `.venv/`, `.conda/`, per-key score caches, and API credentials are
@@ -238,17 +254,21 @@ python scripts/verify_synthid.py --help
 ```
 
 The generator, 20 frozen key sets, CPU-drawn sampling table and real g-value extraction
-are implemented. Member 3 adds `null_mean = 0.5` bounded-score Bet/Betmix, fixed geometric
-layer weights, exact-binomial and peeking baselines, and raw-token H3 comparisons that
-retain `avg`, `wmix`, `wadapt` and `nonadapt`. Existing KGW defaults remain compatible.
+are implemented. The H3 runner adds `null_mean = 0.5` bounded-score Bet/Betmix, fixed
+geometric layer weights, exact-binomial and peeking baselines, and raw-token H3
+comparisons that retain `avg`, `wmix`, `wadapt` and `nonadapt`. Existing KGW defaults
+remain compatible.
 
-Run `python scripts/run_member3.py --keys all --workers 8` for cached score extraction and
-H3 on available inputs. Outputs and missing-file lists stay in `artifacts/member3/`.
-See [the handoff](docs/guides/member3_handoff.md) for Windows commands, schema additions,
-validation and interpretation. Member 2's real datasets/manifests and cross-hardware logs
-are merged at `b1ba032`; local CPU fingerprints match them. Clean SynthID H3 is now
-available. Controlled/adaptive SynthID attacks still require Members 4/5. The sampling
-table's marginal mean does not by itself establish anytime validity on fixed-key text.
+Run `python scripts/run_h3_pipeline.py --keys all --workers 8 --out artifacts/h3` for
+cached score extraction and H3 on available inputs. The reviewed tables, figures and
+deployment inputs are published under `results/h3/`; the runner's scratch space and
+missing-file list stay under git-ignored `artifacts/h3/`.
+See [the handoff](docs/guides/h3_handoff.md) for Windows commands, schema additions,
+validation and interpretation. The SynthID generation handoff's datasets/manifests and
+cross-hardware logs are merged at `b1ba032`; local CPU fingerprints match them. Clean
+SynthID H3 and the n5 controlled-attack H3 are now available. SynthID adaptive-proxy and
+n2 attacks still require Members 4/5. The sampling table's marginal mean does not by itself
+establish anytime validity on fixed-key text.
 
 ## CARC (USC Discovery)
 
@@ -292,7 +312,7 @@ short version:
 | --- | --- |
 | `python scripts/verify_kgw.py data/wm.jsonl data/human.jsonl` | `flags_md5` `wm=5d98d773dd`, `human=6375f943cb`; 200/200 watermarked at z > 4; 0/500 humans at z > 4 |
 | `python3 scripts/verify_task1_handoff.py` | Task 1 bundle hashes, 2,000/1,000+1,000 split, 300 model controls, 20 keys |
-| `python -m pytest tests -q` | Contract, provenance, cache, calibration, and scaffolding tests pass |
+| `python -m pytest tests -q` | Contract, provenance, cache, calibration, SynthID and H3 tests pass |
 
 KGW `data/wm.jsonl` was regenerated with CPU-drawn green lists on 2026-10-15; the fingerprint
 above was reproduced on Mac CPU (torch 2.14) and CARC P100/V100/A100 (torch 2.5.1).

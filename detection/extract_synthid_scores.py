@@ -1,7 +1,8 @@
 """
 C2: SynthID-Text -> shared scores, exact binary counts and prespecified layer weights.
 
-Owned by Member 3, with Member 2 supplying generation. The output schema is frozen in
+Owned by the detection workstream; the SynthID generation workstream supplies the
+panels. The output schema is frozen in
 docs/contracts/data_schema.md, so KGW and SynthID-Text feed the same evaluation code.
 
 Implemented here

@@ -56,12 +56,14 @@ The handoff does not depend on them. Model files, virtual environments, MarkLLM,
 - The common score schema is `doc_id`, `watermark_family`, `key_id`, `attack_type`,
   `null_mean`, `scores`, `dedup_mask`, and `raw_len`. KGW extraction additionally writes
   the legacy fields `id`, `flags`, and `first_occurrence`, plus provenance signatures.
-- `run_calibration.py` currently reads KGW records with those legacy fields. A SynthID
-  scores-only file needs Member 3's adapter before it can use the shared evaluation.
+- `run_calibration.py` currently reads KGW records with those legacy fields. SynthID
+  score records are evaluated by `detection/run_h3.py`; the reviewed H3 outputs are under
+  `results/h3/`. Held-out alpha matching for the new families remains a Member 1/6 handoff.
   KGW integer hash keys are not automatically SynthID key configurations.
 - All reported Task 1 endpoint comparisons use the first 600 **raw** continuation
-  tokens, with deduplication inside that prefix. Member 6 still owns raw stopping-time
-  curves, signal retention, and deployment tables in `run_eval.py`.
+  tokens, with deduplication inside that prefix. `detection/run_h3.py` now provides raw
+  stopping-time curves; `run_eval.py` still reports deduplicated positions. Signal
+  retention and the final deployment table remain Member 6 work.
 - Use a fresh cache/output path for a changed source or attack variant. Cache reuse
   checks tokens, detector configuration, document identity, source, and attack metadata.
 

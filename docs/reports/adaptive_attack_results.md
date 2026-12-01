@@ -54,7 +54,7 @@ HF_HOME="$PWD/.cache/huggingface" "${ATTACK_PYTHON:-python3}" detection/attack_s
     --tokenizer Qwen/Qwen2.5-1.5B --out results/attacks/adaptive_proxy_kgw/attack_strength.csv
 ```
 
-Detector-aware search, cross-model paragraph rewriting, and the SynthID experiments are pending.
+Detector-aware search and cross-model paragraph rewriting are pending. The SynthID n5 controlled attack is complete under `results/h3/attacks/synthid_n5_controlled/`; SynthID adaptive proxy remains pending.
 
 ## Paired comparison with a single round
 

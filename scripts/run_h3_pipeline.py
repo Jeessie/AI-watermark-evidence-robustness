@@ -1,8 +1,12 @@
-"""Reproducible Member 3 score extraction and H3 runs, entirely inside the project.
+"""Reproducible H3 score extraction and evaluation, entirely inside the project.
 
-No model downloads or API calls. Missing SynthID generation is recorded as a blocker.
-Example: python scripts/run_member3.py --keys 0 --workers 10
+No model downloads or API calls. Missing attack handoffs are recorded as blockers.
+
+Example: python scripts/run_h3_pipeline.py --keys 0 --workers 10
+
 Use --keys all for the frozen 20-key null panel. Watermarked positives use key 0.
+Reviewed outputs are published under results/h3/; this runner writes scratch space
+under artifacts/h3/ by default.
 """
 from __future__ import annotations
 
@@ -104,26 +108,38 @@ def extract_job(job):
 
 
 def build_jobs(out, keys, families, cohorts, limit=None):
-    sources = {"human_calibration": ("null", "data/task1/human_calibration.jsonl"),
-               "human_test": ("null", "data/task1/human_test.jsonl"),
-               "nowm": ("null", "data/task1/nowm.jsonl"),
-               "wm": ("wm", "data/wm.jsonl"),
-               "controlled": ("attacked", "data/attack_final/openai/attacked_kgw_openai_wm.jsonl"),
-               "adaptive": ("attacked", "data/attacked_adaptive_kgw.jsonl")}
+    common = {"human_calibration": ("null", "data/task1/human_calibration.jsonl"),
+              "human_test": ("null", "data/task1/human_test.jsonl"),
+              "nowm": ("null", "data/task1/nowm.jsonl")}
     jobs, paths, blockers = [], [], []
     for family in families:
         config = ROOT / ("configs/KGW_g025.json" if family == "kgw" else
                          f"configs/SynthID_m30_{family.removeprefix('synthid_')}.json")
+        if family == "kgw":
+            sources = dict(common,
+                           wm=("wm", "data/wm.jsonl"),
+                           controlled=("attacked", "data/attack_final/openai/attacked_kgw_openai_wm.jsonl"),
+                           adaptive=("attacked", "data/attacked_adaptive_kgw.jsonl"))
+        else:
+            sources = dict(common,
+                           wm=("wm", f"data/wm_{family}.jsonl"),
+                           controlled=("attacked",
+                                       f"data/attack_final/flash/attacked_{family}_flash_wm.jsonl"),
+                           adaptive=("attacked", f"data/attacked_adaptive_{family}.jsonl"))
         for cohort in cohorts:
+            if cohort not in sources:
+                blockers.append({"family": family, "cohort": cohort, "missing": "unknown cohort",
+                                 "owner": "pipeline"})
+                continue
             role, relative = sources[cohort]
-            if family != "kgw" and role != "null":
-                if cohort != "wm":
-                    continue
-                relative = f"data/wm_{family}.jsonl"
             path = ROOT / relative
             if not path.exists():
+                owner = ("SynthID generation workstream" if family != "kgw" else
+                         "KGW generation workstream") if role == "wm" else (
+                         "attack workstreams (Members 4/5)" if role == "attacked" else
+                         "calibration workstream (Member 1)")
                 blockers.append({"family": family, "cohort": cohort, "missing": relative,
-                                 "owner": "Member 2" if family != "kgw" else "Members 4/5"})
+                                 "owner": owner})
                 continue
             for key in (keys if role == "null" else [0]):
                 suffix = f"_pilot{limit}" if limit else ""
@@ -132,9 +148,8 @@ def build_jobs(out, keys, families, cohorts, limit=None):
                 paths.append((role, str(target)))
     return jobs, paths, blockers
 
-
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keys", nargs="+", default=["0"], help="key IDs, or all")
     ap.add_argument("--families", nargs="+", choices=("kgw", "synthid_n5", "synthid_n2"),
                     default=["kgw", "synthid_n5", "synthid_n2"])
@@ -142,7 +157,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="pilot only; full runs leave this unset")
     ap.add_argument("--stage", choices=("scores", "eval", "all"), default="all")
-    ap.add_argument("--out", default="artifacts/member3")
+    ap.add_argument("--out", default="artifacts/h3")
     args = ap.parse_args()
     out = Path(args.out).resolve()
     if not out.is_relative_to(ROOT):
@@ -163,8 +178,8 @@ def main():
     if args.stage in ("eval", "all"):
         from detection.run_h3 import evaluate_files, plot_results
         protocol = json.loads((ROOT / "configs/h3_detector.json").read_text(encoding="utf-8"))
-        summaries, powers = evaluate_files(paths, out / "h3", protocol, args.workers)
-        plot_results(summaries, powers, out / "h3")
+        summaries, powers = evaluate_files(paths, out / "tables", protocol, args.workers)
+        plot_results(summaries, powers, out / "figures")
     print(f"Outputs: {out}; blockers: {out / 'blockers.json'}", flush=True)
 
 

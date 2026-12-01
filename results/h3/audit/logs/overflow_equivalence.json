@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "10 real-sized synthetic KGW null sequences, all 6 methods bit-identical below output cap",
+    "Old wmix reproducibly raises OverflowError on strong small-p sequence",
+    "New wmix finite for all 600 positions: True"
+  ],
+  "control_runtime_commit": "41563f1",
+  "return_only_saturation": true,
+  "max_reported_threshold": 100
+}

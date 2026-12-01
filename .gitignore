@@ -29,6 +29,7 @@ feishu.md
 # Local paraphrasing credentials
 /attacks/.env
 
-# Local runs, score caches, test temporary files and figures.
+# Local runs, score caches and test temporary files. Reviewed outputs are
+# published under results/h3/; regenerate the scratch space under artifacts/h3/.
 /artifacts/
 /.venvs/

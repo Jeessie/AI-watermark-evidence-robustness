@@ -1,12 +1,34 @@
 {
-  "protocol": "member3-h3-v1",
+  "protocol": "h3-v1",
   "raw_horizon": 600,
-  "alphas": [0.1, 0.05, 0.01],
-  "lengths": [25, 50, 75, 100, 150, 200, 300, 400, 500, 600],
-  "methods": ["nonadapt", "wadapt", "wmix", "avg", "bet", "betmix"],
+  "alphas": [
+    0.1,
+    0.05,
+    0.01
+  ],
+  "lengths": [
+    25,
+    50,
+    75,
+    100,
+    150,
+    200,
+    300,
+    400,
+    500,
+    600
+  ],
+  "methods": [
+    "nonadapt",
+    "wadapt",
+    "wmix",
+    "avg",
+    "bet",
+    "betmix"
+  ],
   "n_grid": 201,
   "synthid_layer_decay": 0.9,
   "pvalue_seed": "crc32(canonical doc_id)",
   "dedup": true,
-  "note": "Freeze before real-text runs. Geometric weights w_l proportional to 0.9^l for l=0,...,29. Generic p-value methods and exact-binomial baselines use unweighted layer counts. No threshold or weight tuning on human_test."
+  "note": "Freeze before real-text runs. Geometric weights w_l proportional to 0.9^l for l=0,...,29. Generic p-value methods and exact-binomial baselines use unweighted layer counts. No threshold or weight tuning on human_test. Publication label h3-v1; the reviewed run originally used the label member3-h3-v1."
 }

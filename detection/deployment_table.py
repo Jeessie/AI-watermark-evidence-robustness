@@ -13,20 +13,26 @@ Implemented here
     never reaches it — never silently interpolated
   * writing `results/deployment_table.csv` with provenance columns
 
-Still missing before the final report
-  * `detection/run_eval.py` does not yet emit raw-token power/stopping curves for all
-    detectors; `power_curve.csv`/`stopping.csv` are still keyed by deduplicated positions.
-    Until Member 6 adds `raw_tokens`, only the attack-side curves produced by
-    `results/attacks/*/raw_token_power.csv` can be aggregated, and those use nominal
-    thresholds rather than calibrated ones.
-  * SynthID rows require the upstream adapter (Member 3).
+Inputs and remaining work
+  * `detection/run_h3.py` emits raw-token power curves for clean KGW, clean SynthID n5/n2,
+    and the existing KGW attacks. Reviewed split inputs are under
+    `results/h3/deployment/inputs/`.
+  * `detection/run_eval.py` still keys its old power/stopping tables by deduplicated
+    positions; porting the shared raw-token clock there remains Member 6 work.
+  * Existing H3 curves use nominal thresholds; calibrated curves and SynthID attacked rows
+    are still missing. Pass one family/attack per invocation and use a separate output
+    path per split, then concatenate the reviewed rows.
 
 Usage
   python detection/deployment_table.py \
-      --power results/attacks/adaptive_proxy_kgw/raw_token_power.csv \
-              results/attacks/controlled_kgw/paired_raw_token_power.csv \
-      --watermark-family kgw --attack-type adaptive_proxy \
-      --out results/deployment_table.csv
+      --power results/h3/deployment/inputs/kgw_g025_clean.csv \
+      --watermark-family kgw --attack-type clean \
+      --out results/deployment_table_kgw_clean.csv
+
+  python detection/deployment_table.py \
+      --power results/h3/deployment/inputs/synthid_m30_n5_clean.csv \
+      --watermark-family synthid --attack-type clean \
+      --out results/deployment_table_synthid_n5_clean.csv
 
   python detection/deployment_table.py --help
 """
@@ -147,7 +153,7 @@ def main():
     if not args.power:
         print("blocked: no raw-token power curves supplied.", file=sys.stderr)
         print("Needed: CSVs with columns " + ",".join(REQUIRED_COLUMNS), file=sys.stderr)
-        print("Run with --power <file> [<file> ...] once run_eval.py emits raw-token curves.", file=sys.stderr)
+        print("Run with --power <file> [<file> ...] using detection/run_h3.py outputs or another raw-token curve.", file=sys.stderr)
         return 2
     if not args.watermark_family or not args.attack_type:
         ap.error("--watermark-family and --attack-type are required with --power")
@@ -156,7 +162,7 @@ def main():
     rows = build_rows(curves, args.watermark_family, args.attack_type, args.target)
     out_path = write_table(rows, args.out)
     print(f"wrote {out_path} ({len(rows)} rows)")
-    print("caveat: attack-side curves use nominal thresholds; calibrated rows still need run_eval raw-token output")
+    print("caveat: H3 curves use nominal thresholds; calibrated rows still need run_eval raw-token output")
     return 0
 
 

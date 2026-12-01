@@ -1,8 +1,9 @@
-# Member 3: unified e-process methodology and H3
+# Unified e-process methodology and H3
 
-Local implementation merged with upstream `main` `b1ba032`. Protocol:
+The unified H3 implementation is merged on `main` on top of `b1ba032`. Protocol:
 `configs/h3_detector.json`. Reproducible commands, interfaces and limitations:
-[member3_handoff.md](../guides/member3_handoff.md).
+[h3_handoff.md](../guides/h3_handoff.md). Reviewed outputs are tracked under
+`results/h3/`.
 
 ## E-process adaptation (report-ready text)
 
@@ -73,7 +74,7 @@ The human control panels are frozen, disjoint 1,000-document calibration/test co
 with 300 saved unwatermarked model outputs evaluated separately under 20 fixed keys.
 No threshold is fitted in this H3 runner. Its measured nominal FPR must accompany power
 results; it is not the team's out-of-sample alpha-matched analysis. Full controls and
-document-clustered fixed-key intervals are complete in the local `h3/` outputs.
+document-clustered fixed-key intervals are complete in the `results/h3/` outputs.
 
 At nominal alpha .01, the held-out 1,000-human cohort gives the following means over
 20 fixed keys (percent; document-clustered bootstrap 95% CI, 1,000 resamples):
@@ -111,7 +112,7 @@ not evidence of real SynthID detection power or calibration on natural text.
 
 ## Real SynthID clean-text H3
 
-Member 2's new main-branch data provide both 200-document panels with exactly the KGW
+The SynthID generation handoff provides both 200-document panels with exactly the KGW
 IDs/prompts, 600 continuation tokens and key 0. Manifests match the frozen keys, prompt
 hash and generation parameters. Local CPU recomputation exactly matches the reported
 CPU/P100/V100/A40 fingerprints. The following results are real generated text, not
@@ -142,18 +143,59 @@ null, whereas bounded-mean betting uses only a bounded score and its null mean. 
 explanation is an interpretation, not an ablation establishing causality. Comparisons
 must retain the accompanying empirical FPR and their different null assumptions.
 
+## Real SynthID n5 controlled-attack H3
+
+The first SynthID attacked set is now complete: 200 n5 documents at the 25/50/100% nested
+targets, 600 rows, all valid. The attack used a third-party OpenAI-compatible cloud
+endpoint with `deepseek-v4.1-flash` and `reasoning_effort = "none"`; the endpoint URL is
+withheld from the published rows. This is **not** the model used for the KGW attacks, so
+cross-family attack-strength comparisons are confounded and should not be made.
+
+At the 100% target, mean sentence coverage is 94.2%, mean `token_kept` is 57.7%, and mean
+document similarity is 0.944. Candidate acceptance is 80.7%; the largest rejection reasons
+are low similarity (7.8%), numeric drift (5.4%), word-ratio failure (3.2%), and NLI failure
+(1.7%).
+
+| Attack | Method | Detected by 600 | Median raw stop | p90 raw stop | `L*_raw` |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Clean | Betmix | 200/200 | 33 | 41 | 50 |
+| Clean | avg | 200/200 | 15 | 22 | 25 |
+| Nested 25% | Betmix | 200/200 | 39 | 83 | 100 |
+| Nested 25% | avg | 200/200 | 17 | 55.1 | 75 |
+| Nested 50% | Betmix | 200/200 | 62 | 138.3 | 150 |
+| Nested 50% | avg | 200/200 | 28 | 112.7 | 150 |
+| Nested 100% | Betmix | 190/200 | 188.5 | 412.4 | 500 |
+| Nested 100% | avg | 199/200 | 116 | 350.8 | 400 |
+
+All rows use nominal alpha = 1%, key 0, deduplication on. `L*_raw` is the first tested
+budget reaching 90% detection on the 25/50/75/100/150/200/300/400/500/600 grid. The
+family-dependent H3 pattern survives the attack: `avg` remains earlier than Betmix at
+every attacked fraction. The prespecified decay variant improves Betmix over equal
+weights but still needs the full 600-token budget to reach 90% after the 100% attack.
+
+At nested 100%, `avg` detects nine documents that Betmix misses, while Betmix detects none
+that `avg` misses (exact McNemar p = 0.0039). The paired detection-rate difference is 4.5
+percentage points (document-bootstrap 95% CI 2.0–7.5), and the median raw-stop difference is
+82.5 tokens with censoring (bootstrap 95% CI 51–107). This is not a threshold artifact on
+n5: on the clean human test cohort, `avg` also has the lower nominal 1% FPR (0.105%,
+CI 0.065–0.150) than Betmix (0.185%, CI 0.130–0.245). The n2 panel reverses that FPR
+ordering (`avg` 0.145% versus Betmix 0.060%), so the n5 result should not be generalized to
+n2 without alpha matching. These are nominal comparisons; no held-out SynthID alpha matching
+is available.
+
 ## Remaining upstream dependency
 
-SynthID controlled/adaptive attack H3 awaits Members 4/5's attacked JSONLs, quality
-verdicts and provenance. The clean-data blocker is resolved. No cross-family robustness
-conclusion is drawn from clean-text results alone, and no simulated attack substitutes
-for the missing real attacked inputs. Held-out alpha-matched integration remains a
-Member 1/6 handoff beyond this runner's nominal-threshold comparison.
+SynthID adaptive-proxy and n2 attacked H3 await the remaining attacked JSONLs. The n5
+controlled blocker is resolved. No cross-family robustness conclusion is drawn from these
+results alone, and no simulated attack substitutes for the missing real attacked inputs.
+Held-out alpha-matched integration remains a Member 1/6 handoff beyond this runner's
+nominal-threshold comparison.
 
 ## Audit trail
 
-All local outputs are under `artifacts/member3/`, including score-file provenance,
-`h3/stopping.csv`, `stops.csv`, `power_curve.csv`, `fpr_key_bootstrap.csv`, the raw-token
-figure and manifests. Per-key intervals are Wilson; aggregate intervals resample
-documents while retaining the fixed-key panel. Neither a mean-key interval nor a
+Reviewed outputs are under `results/h3/`: `tables/stopping.csv`, `tables/power_curve.csv`,
+`tables/fpr_key_bootstrap.csv`, `figures/h3_power.png`, `deployment/inputs/`,
+`attacks/synthid_n5_controlled/`, and the `audit/` provenance set. The large per-document `stops.csv` and score caches are regenerable
+scratch files and stay under git-ignored `artifacts/h3/`. Per-key intervals are Wilson;
+aggregate intervals resample documents while retaining the fixed-key panel. Neither a mean-key interval nor a
 successful simulation is a guarantee for every key or an ANY-of-20 decision.

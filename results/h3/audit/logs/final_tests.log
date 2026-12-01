@@ -1,0 +1,117 @@
+test_invalid_score_domain_is_rejected (test_bounded_detection.BoundedBettingTests.test_invalid_score_domain_is_rejected) ... ok
+test_kgw_default_remains_identical (test_bounded_detection.BoundedBettingTests.test_kgw_default_remains_identical) ... ok
+test_score_mixture_uses_declared_null_mean (test_bounded_detection.BoundedBettingTests.test_score_mixture_uses_declared_null_mean) ... ok
+test_saturating_output_does_not_discard_log_wealth (test_bounded_detection.StrongEvidenceTests.test_saturating_output_does_not_discard_log_wealth) ... ok
+test_strong_synthid_evidence_keeps_finite_output_and_early_stop (test_bounded_detection.StrongEvidenceTests.test_strong_synthid_evidence_keeps_finite_output_and_early_stop) ... ok
+test_discrete_pvalues_use_binomial_counts (test_bounded_detection.SynthIDNullTests.test_discrete_pvalues_use_binomial_counts) ... ok
+test_frequentist_uses_all_layers_at_each_prefix (test_bounded_detection.SynthIDNullTests.test_frequentist_uses_all_layers_at_each_prefix) ... ok
+test_randomized_pvalues_partition_the_null_mass (test_bounded_detection.SynthIDNullTests.test_randomized_pvalues_partition_the_null_mass) ... ok
+test_bootstrap_preserves_identical_key_clusters (test_calibration.CalibrationTests.test_bootstrap_preserves_identical_key_clusters) ... ok
+test_test_values_cannot_change_fitted_threshold (test_calibration.CalibrationTests.test_test_values_cannot_change_fitted_threshold) ... ok
+test_zero_events_and_bad_panels (test_calibration.CalibrationTests.test_zero_events_and_bad_panels) ... ok
+test_zero_target_and_ties_are_conservative (test_calibration.CalibrationTests.test_zero_target_and_ties_are_conservative) ... ok
+test_bad_json_names_the_source_line (test_data_contract.InputBoundaryTests.test_bad_json_names_the_source_line) ... ok
+test_boolean_negative_and_empty_tokens_name_the_document (test_data_contract.InputBoundaryTests.test_boolean_negative_and_empty_tokens_name_the_document) ... ok
+test_actual_key_reuse_failure_is_rejected (test_extract_flags.CacheTests.test_actual_key_reuse_failure_is_rejected) ... ok
+test_adaptive_variants_coexist_and_changed_quality_metadata_fails (test_extract_flags.CacheTests.test_adaptive_variants_coexist_and_changed_quality_metadata_fails) ... ok
+test_bad_prefix_or_duplicate_records_fail (test_extract_flags.CacheTests.test_bad_prefix_or_duplicate_records_fail) ... ok
+test_changed_source_attack_or_canonical_id_cannot_reuse_cached_labels (test_extract_flags.CacheTests.test_changed_source_attack_or_canonical_id_cannot_reuse_cached_labels) ... ok
+test_same_key_can_resume (test_extract_flags.CacheTests.test_same_key_can_resume) ... ok
+test_actual_prompt_count_cannot_silently_underfill_requested_controls (test_generate.GenerationTests.test_actual_prompt_count_cannot_silently_underfill_requested_controls) ... ok
+test_mps_generation_uses_cpu_detector_and_half_precision (test_generate.GenerationTests.test_mps_generation_uses_cpu_detector_and_half_precision) ... ok
+test_resume_rejects_changed_generation_configuration (test_generate.GenerationTests.test_resume_rejects_changed_generation_configuration) ... Exception ignored in: <_io.FileIO name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpmb8zr24j\\manifest.json' mode='rb' closefd=True>
+Traceback (most recent call last):
+  File "E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\generate.py", line 53, in validate_run_manifest
+    previous = json.load(open(path, encoding="utf-8"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ResourceWarning: unclosed file <_io.TextIOWrapper name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpmb8zr24j\\manifest.json' mode='r' encoding='utf-8'>
+Exception ignored in: <_io.FileIO name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpmb8zr24j\\manifest.json' mode='rb' closefd=True>
+Traceback (most recent call last):
+  File "E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\generate.py", line 53, in validate_run_manifest
+    previous = json.load(open(path, encoding="utf-8"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ResourceWarning: unclosed file <_io.TextIOWrapper name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpmb8zr24j\\manifest.json' mode='r' encoding='utf-8'>
+ok
+test_tokenizer_or_generation_config_change_blocks_resume (test_generate.GenerationTests.test_tokenizer_or_generation_config_change_blocks_resume) ... Exception ignored in: <_io.FileIO name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpqv70ybux\\run.json' mode='rb' closefd=True>
+Traceback (most recent call last):
+  File "E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\generate.py", line 53, in validate_run_manifest
+    previous = json.load(open(path, encoding="utf-8"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ResourceWarning: unclosed file <_io.TextIOWrapper name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpqv70ybux\\run.json' mode='r' encoding='utf-8'>
+Exception ignored in: <_io.FileIO name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpqt4ghd3o\\run.json' mode='rb' closefd=True>
+Traceback (most recent call last):
+  File "E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\generate.py", line 53, in validate_run_manifest
+    previous = json.load(open(path, encoding="utf-8"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ResourceWarning: unclosed file <_io.TextIOWrapper name='E:\\Study\\USC STUDY\\CSCI544\\Project\\AI-watermark-evidence-robustness\\artifacts\\member3\\tmp\\tmpqt4ghd3o\\run.json' mode='r' encoding='utf-8'>
+ok
+test_unavailable_or_unsupported_accelerator_fails (test_generate.GenerationTests.test_unavailable_or_unsupported_accelerator_fails) ... ok
+kgw/kgw_g025/key0/human_test/clean: 1 docs
+kgw/kgw_g025/key1/human_test/clean: 1 docs
+test_deployment_reader_keeps_distinct_key_curves_separate (test_h3_eval.H3EvaluationTests.test_deployment_reader_keeps_distinct_key_curves_separate) ... ok
+test_empty_evidence_cannot_reject (test_h3_eval.H3EvaluationTests.test_empty_evidence_cannot_reject) ... ok
+test_missing_detections_remain_in_denominator (test_h3_eval.H3EvaluationTests.test_missing_detections_remain_in_denominator) ... ok
+test_peeking_uses_prefix_minimum_but_fixed_test_uses_endpoint (test_h3_eval.H3EvaluationTests.test_peeking_uses_prefix_minimum_but_fixed_test_uses_endpoint) ... ok
+test_raw_offset_and_dedup_gaps_do_not_advance_evidence (test_h3_eval.H3EvaluationTests.test_raw_offset_and_dedup_gaps_do_not_advance_evidence) ... ok
+test_prespecified_decay_weights_favor_early_layers (test_h3_scores.H3ExtractionTests.test_prespecified_decay_weights_favor_early_layers) ... ok
+test_real_cpu_extraction_retains_counts_and_weighted_scores (test_h3_scores.H3ExtractionTests.test_real_cpu_extraction_retains_counts_and_weighted_scores) ... ok
+test_actual_kgw_extraction_and_checked_cache_reuse (test_member3_runner.RunnerTests.test_actual_kgw_extraction_and_checked_cache_reuse) ... ok
+test_missing_synthid_inputs_are_reported_without_fabricated_positives (test_member3_runner.RunnerTests.test_missing_synthid_inputs_are_reported_without_fabricated_positives) ... ok
+test_aliases_cannot_cross_splits (test_prepare_data.ExtensionTests.test_aliases_cannot_cross_splits) ... ok
+test_insufficient_candidates_and_duplicate_ids_fail (test_prepare_data.ExtensionTests.test_insufficient_candidates_and_duplicate_ids_fail) ... ok
+test_stable_preserved_disjoint_assignments (test_prepare_data.ExtensionTests.test_stable_preserved_disjoint_assignments) ... ok
+test_extension_verifies_source_and_refuses_overwrite (test_prepare_data.PreparationBoundaryTests.test_extension_verifies_source_and_refuses_overwrite) ... ok
+test_requested_tokenizer_revision_is_actually_loaded (test_prepare_data.PreparationBoundaryTests.test_requested_tokenizer_revision_is_actually_loaded) ... ok
+test_cache_tracks_document_order_after_source_reordering (test_run_calibration.RunnerTests.test_cache_tracks_document_order_after_source_reordering) ... ok
+wrote stable expansion to E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\artifacts\member3\tmp\tmp3pp86alw\expanded: {'prompts': 2, 'human': 3, 'calibration': 2, 'test': 1}
+scoring human key 1/2, dedup=True
+scoring human key 1/2, dedup=False
+scoring human key 2/2, dedup=True
+scoring human key 2/2, dedup=False
+wrote E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\artifacts\member3\tmp\tmpzq49bmav\results\fpr_20key_bootstrap.csv: 54 rows
+wrote E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\artifacts\member3\tmp\tmpzq49bmav\results\alpha_match_oos.csv: 4 rows
+wrote E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\artifacts\member3\tmp\tmpzq49bmav\results\dedup_ablation.csv: 4 rows
+wrote E:\Study\USC STUDY\CSCI544\Project\AI-watermark-evidence-robustness\artifacts\member3\tmp\tmpzq49bmav\results\baseline_ci_comparison.csv: 2 rows
+test_complete_two_key_workflow_outputs_heldout_and_cluster_counts (test_run_calibration.RunnerTests.test_complete_two_key_workflow_outputs_heldout_and_cluster_counts) ... ok
+test_raw_prefix_is_selected_before_deduplication (test_run_calibration.RunnerTests.test_raw_prefix_is_selected_before_deduplication) ... ok
+test_seen_human_cannot_enter_test_split (test_run_calibration.RunnerTests.test_seen_human_cannot_enter_test_split) ... ok
+test_complete_controls_report_observed_key_failures (test_summarize_calibration.ReportTests.test_complete_controls_report_observed_key_failures) ... ok
+test_pending_model_controls_cannot_be_labeled_complete (test_summarize_calibration.ReportTests.test_pending_model_controls_cannot_be_labeled_complete) ... ok
+test_setup_uses_supplied_generation_metadata_and_reports_comparable_intervals (test_summarize_calibration.ReportTests.test_setup_uses_supplied_generation_metadata_and_reports_comparable_intervals) ... ok
+test_extractor_records_follow_the_raw_offset_convention (test_synthid_cpu.CpuTableTests.test_extractor_records_follow_the_raw_offset_convention) ... ok
+test_g_values_align_with_continuation_tokens (test_synthid_cpu.CpuTableTests.test_g_values_align_with_continuation_tokens) ... ok
+test_processor_uses_the_cpu_table (test_synthid_cpu.CpuTableTests.test_processor_uses_the_cpu_table) ... ok
+test_reset_clears_generation_state (test_synthid_cpu.CpuTableTests.test_reset_clears_generation_state) ... ok
+test_wrong_depth_is_rejected (test_synthid_cpu.CpuTableTests.test_wrong_depth_is_rejected) ... ok
+test_committed_key_file_is_reproducible (test_synthid_cpu.KeyFileTests.test_committed_key_file_is_reproducible) ... ok
+test_twenty_disjoint_key_sets_of_thirty_layers (test_synthid_cpu.KeyFileTests.test_twenty_disjoint_key_sets_of_thirty_layers) ... ok
+test_both_real_panels_match_the_kgw_documents_and_prompts (test_synthid_handoff.RealSynthIDHandoffTests.test_both_real_panels_match_the_kgw_documents_and_prompts) ... ok
+test_manifests_match_frozen_keys_prompts_and_generation (test_synthid_handoff.RealSynthIDHandoffTests.test_manifests_match_frozen_keys_prompts_and_generation) ... ok
+test_changed_continuation_length_is_rejected (test_synthid_scaffolding.ConfigTests.test_changed_continuation_length_is_rejected) ... ok
+test_cross_family_and_bad_null_mean_are_rejected (test_synthid_scaffolding.ConfigTests.test_cross_family_and_bad_null_mean_are_rejected) ... ok
+test_kgw_keys_cannot_be_mistaken_for_synthid_keys (test_synthid_scaffolding.ConfigTests.test_kgw_keys_cannot_be_mistaken_for_synthid_keys) ... ok
+test_shipped_configs_are_valid_and_differ_only_as_documented (test_synthid_scaffolding.ConfigTests.test_shipped_configs_are_valid_and_differ_only_as_documented) ... ok
+test_dry_run_reports_the_protocol_and_writes_nothing (test_synthid_scaffolding.DryRunTests.test_dry_run_reports_the_protocol_and_writes_nothing) ... ok
+test_frozen_prompt_panel_matches_the_contract (test_synthid_scaffolding.PromptPanelTests.test_frozen_prompt_panel_matches_the_contract) ... ok
+test_short_prompts_and_duplicates_are_rejected (test_synthid_scaffolding.PromptPanelTests.test_short_prompts_and_duplicates_are_rejected) ... ok
+test_processor_arguments_come_from_the_frozen_key_file (test_synthid_scaffolding.WatermarkConfigTests.test_processor_arguments_come_from_the_frozen_key_file) ... ok
+test_scoring_convention_is_enforced (test_synthid_scaffolding.WatermarkConfigTests.test_scoring_convention_is_enforced) ... ok
+test_curve_validation_and_table_round_trip (test_synthid_scores.DeploymentTableTests.test_curve_validation_and_table_round_trip) ... ok
+test_l_star_is_the_first_budget_reaching_the_target (test_synthid_scores.DeploymentTableTests.test_l_star_is_the_first_budget_reaching_the_target) ... ok
+test_bad_layer_vectors_and_weights_are_rejected (test_synthid_scores.ScoreTests.test_bad_layer_vectors_and_weights_are_rejected) ... ok
+test_build_record_and_validation (test_synthid_scores.ScoreTests.test_build_record_and_validation) ... ok
+test_dedup_mask_uses_continuation_contexts_only (test_synthid_scores.ScoreTests.test_dedup_mask_uses_continuation_contexts_only) ... ok
+test_fingerprint_is_order_independent_and_rejects_duplicates (test_synthid_scores.ScoreTests.test_fingerprint_is_order_independent_and_rejects_duplicates) ... ok
+test_mean_and_weighted_scores_stay_bounded (test_synthid_scores.ScoreTests.test_mean_and_weighted_scores_stay_bounded) ... ok
+test_simulation_emits_ideal_layer_null_and_prespecified_decay (test_synthid_simulation.SynthIDSimulationTests.test_simulation_emits_ideal_layer_null_and_prespecified_decay) ... ok
+test_manifest_cannot_reference_files_outside_the_repository (test_task1_handoff.HandoffIntegrityTests.test_manifest_cannot_reference_files_outside_the_repository) ... ok
+test_matching_missing_and_changed_files (test_task1_handoff.HandoffIntegrityTests.test_matching_missing_and_changed_files) ... ok
+test_published_manifest_covers_only_data_and_results (test_task1_handoff.HandoffIntegrityTests.test_published_manifest_covers_only_data_and_results) ... ok
+test_actual_archived_controls_satisfy_frozen_protocol (test_task1_handoff.ModelControlContractTests.test_actual_archived_controls_satisfy_frozen_protocol) ... ok
+test_actual_output_with_wrong_document_or_prompt_fails_specifically (test_task1_handoff.ModelControlContractTests.test_actual_output_with_wrong_document_or_prompt_fails_specifically) ... ok
+test_changed_generation_protocol_is_rejected (test_task1_handoff.ModelControlContractTests.test_changed_generation_protocol_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 77 tests in 3.304s
+
+OK

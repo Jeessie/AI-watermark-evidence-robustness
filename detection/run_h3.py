@@ -1,6 +1,6 @@
 """H3 comparison on shared score records, with a common raw-token reading budget.
 
-Separate from Member 6's run_eval.py integration. No thresholds are fitted here.
+Separate from run_eval.py's legacy dedup-position tables. No thresholds are fitted here.
 Output includes nominal FPR, stopping quantiles conditional on detection, censoring,
 per-document stops and power curves suitable for deployment_table.py.
 """
@@ -243,10 +243,17 @@ def evaluate_files(paths, out, protocol, workers=1, dedup=True):
 
 def plot_results(summaries, powers, out):
     import os
-    os.environ.setdefault("MPLCONFIGDIR", str(Path(out).resolve() / "matplotlib-cache"))
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("MPLCONFIGDIR", str(out.resolve() / "matplotlib-cache"))
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib is not installed; skipped h3_power.png (tables are complete)",
+              file=sys.stderr)
+        return
 
     clean = [r for r in powers if r["role"] == "wm" and r["alpha"] == 0.01 and r["key_id"] == 0]
     families = sorted({r["experiment_id"] for r in clean})
@@ -272,10 +279,10 @@ def plot_results(summaries, powers, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for role in ("null", "wm", "attacked"):
         ap.add_argument("--" + role, nargs="*", default=[])
-    ap.add_argument("--out", default="artifacts/member3/h3")
+    ap.add_argument("--out", default="artifacts/h3/tables")
     ap.add_argument("--protocol", default="configs/h3_detector.json")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--no-dedup", action="store_true")
