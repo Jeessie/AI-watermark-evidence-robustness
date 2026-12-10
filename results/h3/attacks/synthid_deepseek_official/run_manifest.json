@@ -1,0 +1,87 @@
+{
+  "protocol": {
+    "protocol": "h3-v1",
+    "raw_horizon": 600,
+    "alphas": [
+      0.1,
+      0.05,
+      0.01
+    ],
+    "lengths": [
+      25,
+      50,
+      75,
+      100,
+      150,
+      200,
+      300,
+      400,
+      500,
+      600
+    ],
+    "methods": [
+      "nonadapt",
+      "wadapt",
+      "wmix",
+      "avg",
+      "bet",
+      "betmix"
+    ],
+    "n_grid": 201,
+    "synthid_layer_decay": 0.9,
+    "pvalue_seed": "crc32(canonical doc_id)",
+    "dedup": true,
+    "note": "Freeze before real-text runs. Geometric weights w_l proportional to 0.9^l for l=0,...,29. Generic p-value methods and exact-binomial baselines use unweighted layer counts. No threshold or weight tuning on human_test. Publication label h3-v1; the reviewed run originally used the label member3-h3-v1."
+  },
+  "dedup": true,
+  "inputs_sha256": {
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_human_test.jsonl": "5a2e8efa4846b418662e928f134aa5462fdd3d22d28d39e0dd9288316cd7512e",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_nowm.jsonl": "7f11785bb2fee1752bc6e3922c17ebfc2ec7efd11ea51ab2bcce364076f10c42",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_wm.jsonl": "3d5dfc89898b74a4eadc501039b2985ff59c9fd65aea3499429b9c145d4af4c8",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_human_test.jsonl": "a4527a55b04a3294063971447eaf13555b6374b969bde4e7b9af40e6e4d863f8",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_nowm.jsonl": "fdfd280c6ed30b158f0eab883fc40bdffaba3d7ef28c68ff0861cfe1ef50e4e2",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_wm.jsonl": "be127b10d94126aff1cabc6d06c97477e9cf5c3601e4e3690ea519d6394ae899",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_controlled.jsonl": "1f73ae9ef6446ad0c0b084a6d3629b42962f4ec6191cd272f53ad2e3a8fbcd1d",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_adaptive.jsonl": "64d5418d78c916a8945aee3d5458edaf4ca0838a45778fcb00ee8b8a62f6d760",
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_controlled.jsonl": "8f04e8fbacdfaf76951f24f4302a32a12250b608c63a40529a71d90cf91f8644"
+  },
+  "excluded_invalid": {
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_human_test.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_nowm.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_wm.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_human_test.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_nowm.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_wm.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_controlled.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n5_k00_adaptive.jsonl": 0,
+    "artifacts/h3_deepseek_official_replay/scores/synthid_n2_k00_controlled.jsonl": 0
+  },
+  "python": "3.12.16 (main, Nov 24 2026, 16:58:06) [Clang 23.1.3 ]",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "code_sha256": {
+    "run_h3.py": "a3a7cd29e227db20f2dfca39818244b22a6c9dbeea63ee9c346fe3ad56b6447f",
+    "eprocess.py": "c5ec95609a4e5afc9d7a55ddc9cf4b790ccefa9156ecb2d474943938c9783ae1"
+  },
+  "limits": [
+    "Nominal unfitted thresholds; held-out FPR is measured, not forced to alpha.",
+    "Quantiles condition on detection; no-stop rate uses all valid documents.",
+    "Fixed tests make a separate one-shot decision at each declared budget.",
+    "Bootstrap averages fixed keys; not an ANY-of-keys decision."
+  ],
+  "source_jsonl_sha256": {
+    "data/task1/human_test.jsonl": "6708565f33d6ac60c36349bd5f05429d4c3cd48941f86df623d85d07e1ad129b",
+    "data/task1/nowm.jsonl": "c73fe0b6de8216231a986d2032dc0536b592bfff2077e0548fe146f2c19cc688",
+    "data/wm_synthid_n5.jsonl": "a3d8adf1f8409adfe3ae99ff8192e73c98a44c60c4a1a86149fed850e6c40458",
+    "data/wm_synthid_n2.jsonl": "54034877c249583a8edf7225681cba6c46031cfbd5dd539eb75729f3de6cc004",
+    "data/attack_final/deepseek_official/attacked_synthid_n5_deepseek_official_wm.jsonl": "8437efa6915d8c80a1349a92d6b191b2949a9ea470aa821b506952c11e3c94d8",
+    "data/attack_final/deepseek_official/attacked_synthid_n2_deepseek_official_wm.jsonl": "6a592b5900c28ca68f2508c461440414757e25c073d7ab260579230ca5e35e66",
+    "data/attack_final/deepseek_official/attacked_adaptive_synthid_n5.jsonl": "0395a732a9ad6c64ec4678e1ab69a31c5b9bc73db01add9655d7f3b7e9ee3f21"
+  },
+  "rewrite_settings": {
+    "api_base": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "model_version": "DeepSeek-V4.1-Flash-1017",
+    "reasoning_effort": "none"
+  }
+}

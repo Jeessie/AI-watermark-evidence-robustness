@@ -1,0 +1,16 @@
+{
+  "response_models": {
+    "deepseek-flash": 32742
+  },
+  "first_created_utc_epoch": 1796941292,
+  "last_created_utc_epoch": 1796944467,
+  "requests": 32742,
+  "prompt_tokens": 3088227,
+  "completion_tokens": 1057100,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 3088227,
+  "reasoning_tokens": 0,
+  "responses_with_reasoning": 0,
+  "estimated_usd_at_peak_rates": 2.1949881,
+  "estimated_usd_at_off_peak_rates": 1.09749405
+}
