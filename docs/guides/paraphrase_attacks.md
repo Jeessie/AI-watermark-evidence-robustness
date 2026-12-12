@@ -18,7 +18,7 @@ The live OpenAI pilot used the first two KGW and first two human documents, with
 | KGW | 2 | 96.3% | 45 / 47 | 128 / 141 |
 | Human | 2 | 100.0% | 40 / 40 | 116 / 120 |
 
-Mean coverage is the average of each document’s `n_paraphrased / n_eligible`, so it can differ from the pooled sentence ratio. A cache-only CPU rerun now covers all 200 KGW documents and reaches 95.5% mean coverage at the 100% target. It also reports the number and share of original tokens in the skipped trailing fragment. The SynthID n5 controlled run is complete (200 documents, 94.2% mean coverage at the 100% target); full-scale human, SynthID n2 and adaptive runs, the local baseline rejection comparison, and the manual audit are pending. Clean SynthID inputs are a handoff from Member 2. See the [attack results report](../reports/attack_results.md).
+Mean coverage is the average of each document’s `n_paraphrased / n_eligible`, so it can differ from the pooled sentence ratio. A cache-only CPU rerun covers all 200 KGW documents and reaches 95.5% mean coverage at the 100% target. It also reports the number and share of original tokens in the skipped trailing fragment. The official DeepSeek rerun covers SynthID n5 controlled and adaptive and n2 controlled; the 100% target reaches 93.5% (n5), 93.5% (n5 adaptive) and 92.9% (n2) mean coverage. Remaining gaps are the full human cloud run, SynthID n2 adaptive, the local-baseline rejection comparison, and the 60–100 record manual audit. Clean SynthID inputs are a handoff from Member 2. See the [attack results report](../reports/attack_results.md) and [official rerun](../../results/h3/attacks/synthid_deepseek_official/README.md).
 
 ## Reproduce the pilot
 
@@ -49,7 +49,15 @@ bash attacks/run_attack.sh synthid
 bash attacks/run_attack.sh check
 ```
 
-The SynthID command expects `data/wm_synthid_n5.jsonl` and `data/wm_synthid_n2.jsonl`. The check command writes `data/attack_final/quality_summary.json` from the KGW and human comparison and any completed SynthID runs. Pass explicit JSONL paths to check a subset and print its summary.
+The SynthID command expects `data/wm_synthid_n5.jsonl` and `data/wm_synthid_n2.jsonl`. Set
+`SYNTHID_CONTEXTS` (for example `SYNTHID_CONTEXTS=n2`) to run one configuration; a context
+whose outputs already validate is reused, not regenerated. `SYNTHID_REASONING_EFFORT`
+defaults to `none`, because an unset variable silently buys thinking tokens the plan does
+not budget. Before the rewrite the pilot cache must show `reasoning_tokens = 0`, and after
+it `attacks/check_cost_model.py` rejects the run if any request reported reasoning tokens or
+if the conditions disagree on model, backend or reasoning effort. The check command writes
+`data/attack_final/quality_summary.json` from the KGW and human comparison and any completed
+SynthID runs. Pass explicit JSONL paths to check a subset and print its summary.
 
 Rerun with the same inputs and device to resume. Completed records are skipped and cached API responses are reused. Run jobs sharing the same cache sequentially. For alternative inputs or settings, use the direct runner flags with a new output path. See `bash attacks/run_attack.sh --help`.
 

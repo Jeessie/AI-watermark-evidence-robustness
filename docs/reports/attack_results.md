@@ -1,6 +1,6 @@
 # 改写攻击结果
 
-> **状态说明。** 下面的 midterm 段（2026-10-15，本地 `Qwen2.5-1.5B-Instruct` 三档攻击）仍然有效，作为基线保留。Final 阶段的云端改写（固定 `gpt-5.4-mini-2026-03-17` 快照、Best-of-3、数字等价比对、双向 NLI）已经跑完 KGW 的 200 篇，见「Final 阶段复现实验」及其后的结果。**尚未完成**：200 篇人类对照的云端全量、与本地 1.5B-retry1 的拒收归因对比、60–100 条人工抽检、SynthID 改写。进度以 [tracker](../plan/tracker.md) 为准。
+> **状态说明。** 下面的 midterm 段（2026-10-15，本地 `Qwen2.5-1.5B-Instruct` 三档攻击）仍然有效，作为基线保留。Final 阶段的云端改写（固定 `gpt-5.4-mini-2026-03-17` 快照、Best-of-3、数字等价比对、双向 NLI）已经跑完 KGW 的 200 篇，见「Final 阶段复现实验」及其后的结果。**尚未完成**：200 篇人类对照的云端全量、与本地 1.5B-retry1 的拒收归因对比、60–100 条人工抽检。SynthID 的 n5 controlled/adaptive 和 n2 controlled 已在官方 DeepSeek 重跑中完成，见 [synthid_deepseek_official](../../results/h3/attacks/synthid_deepseek_official/README.md)。进度以 [tracker](../plan/tracker.md) 为准。
 
 2026-10-15 使用 A 组新版 CPU green list 的 `data/wm.jsonl` 重跑 200 篇水印文本的三档嵌套攻击。人类原文未变，沿用前 200 篇的人类攻击结果。攻击模型为 Qwen2.5-1.5B-Instruct，不加水印，temperature=0.7，seed=123，在 RTX 5090 上运行；本次水印攻击逐篇计时合计约 11.2 分钟。运行方式见 [attacks 运行说明](../../attacks/README.md)。
 
@@ -92,7 +92,7 @@ SynthID 运行时加上 `--watermark-family synthid --inputs <生成文件>`，
 人工抽检用 `bash attacks/run_attack.sh review --original <原始 JSONL> --attacked <改写 JSONL>`，
 按数据集和强度记录抽检数量、通过率与失败原因。
 
-全量人类和 SynthID 数据、与本地基线的拒收归因对照、人工抽检结果待补齐。
+全量人类对照、与本地基线的拒收归因对照、人工抽检结果待补齐。SynthID 的 n5 controlled/adaptive 和 n2 controlled 已完成并发布在 `results/h3/attacks/synthid_deepseek_official/`。
 
 ### OpenAI 小规模试跑
 

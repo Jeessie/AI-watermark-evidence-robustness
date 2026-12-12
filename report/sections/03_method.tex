@@ -1,0 +1,24 @@
+\section{Approach}
+
+\subsection{KGW scoring}
+\todo{Define the green-list indicator, $\gamma=0.25$, and first-occurrence bigram
+deduplication. Cite the deterministic CPU green-list fix and its fingerprint.}
+
+\subsection{SynthID-Text scoring}
+\todo{Define the 30 tournament layers, the equal-weight bounded score with null mean 0.5,
+the n-gram mask, and the prespecified geometric decay weights.}
+
+\subsection{Anytime-valid e-processes}
+\todo{Define the betting mixture, the generic average e-process, and the Ville bound. State
+the conditional null-mean assumption; do not imply that the sampling table alone proves it
+on fixed-key natural text.}
+
+\subsection{Signal Retention}
+\todo{Define $R=(q_{\text{attack}}-\mu_0)/(q_{\text{clean}}-\mu_0)$ and explain why it is a
+descriptive quantity, not a detection guarantee. Source:
+\texttt{detection/signal\_retention.py}.}
+
+\subsection{Reading budget}
+\todo{Define the raw continuation-token clock, warmup positions, deduplicated positions, and
+why stopping times must not mix the two. Source: \texttt{detection/run\_h3.py},
+\texttt{detection/run\_eval.py} raw tables.}

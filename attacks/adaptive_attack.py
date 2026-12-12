@@ -61,15 +61,21 @@ def proxy(row, client, similarity, nli, tokenizer, args):
     sim = document_similarity(row['text'], text, similarity) if replacements else 1.0
     ratio = len(ids) / max(1, len(original_doc_ids))
     unigrams = set(ids)
+    # The shared attack schema puts candidate_outcomes on every attacked row; the adaptive
+    # attack keeps per-round tallies, so the document-level tally is the sum of its rounds.
+    outcomes = Counter()
+    for entry in rounds:
+        outcomes.update(entry['candidate_outcomes'])
     return dict(
-        text=text, token_ids=ids, n_eligible=len(eligible), n_paraphrased=len(replacements),
+        text=text, token_ids=ids, n_sent=len(spans), n_eligible=len(eligible),
+        n_paraphrased=len(replacements),
         paraphrased_indices=sorted(replacements),
         actual_attack_frac=len(replacements) / max(1, len(eligible)),
         valid=bool(replacements and sim >= args.min_sim and 0.5 <= ratio <= 2),
         sim=sim, len_ratio=ratio, token_kept=rounds[-1]['token_kept'] if rounds else 1.0,
         token_edit_ratio=rounds[-1]['token_edit_ratio'] if rounds else 0.0,
         unigram_new=len(unigrams - original_unigrams) / max(1, len(unigrams)),
-        passes=len(rounds), rounds=rounds,
+        passes=len(rounds), rounds=rounds, candidate_outcomes=dict(outcomes),
     )
 
 

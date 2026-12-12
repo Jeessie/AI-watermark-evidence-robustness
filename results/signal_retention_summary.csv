@@ -1,0 +1,12 @@
+watermark_family,experiment_id,key_id,attack_type,attack_frac,n_paired_documents,mean_q_clean,mean_q_attack,mean_signal_retention,median_signal_retention,min_signal_retention,max_signal_retention,note,ci_lo,ci_hi
+kgw,kgw_g025,0,adaptive_proxy,1.0,200,0.624905,0.411609,0.430172,0.424312,0.23669,0.820366,descriptive paired score ratio; not a detection guarantee,0.418714,0.441876
+kgw,kgw_g025,0,nested_100,1.0,200,0.624905,0.447863,0.526763,0.525643,0.228343,0.833369,descriptive paired score ratio; not a detection guarantee,0.515601,0.538255
+kgw,kgw_g025,0,nested_25,0.25,200,0.624905,0.576524,0.870728,0.872041,0.717903,0.954724,descriptive paired score ratio; not a detection guarantee,0.865325,0.876569
+kgw,kgw_g025,0,nested_50,0.5,200,0.624905,0.534322,0.757681,0.758467,0.535196,0.904328,descriptive paired score ratio; not a detection guarantee,0.750422,0.765424
+synthid,synthid_m30_n2,0,nested_100,,200,0.644983,0.564408,0.441688,0.435082,0.185681,0.867311,descriptive paired score ratio; not a detection guarantee,0.426885,0.456346
+synthid,synthid_m30_n2,0,nested_25,,200,0.644983,0.622117,0.841462,0.843359,0.671668,0.988416,descriptive paired score ratio; not a detection guarantee,0.833913,0.848527
+synthid,synthid_m30_n2,0,nested_50,,200,0.644983,0.602393,0.705033,0.71117,0.49936,0.958076,descriptive paired score ratio; not a detection guarantee,0.694343,0.715384
+synthid,synthid_m30_n5,0,adaptive_proxy,,200,0.664137,0.534088,0.204103,0.167916,0.015288,0.884169,descriptive paired score ratio; not a detection guarantee,0.18635,0.223488
+synthid,synthid_m30_n5,0,nested_100,,200,0.664137,0.543621,0.262501,0.233059,0.074653,0.904373,descriptive paired score ratio; not a detection guarantee,0.244617,0.28177
+synthid,synthid_m30_n5,0,nested_25,,200,0.664137,0.626031,0.768941,0.772565,0.479418,0.935589,descriptive paired score ratio; not a detection guarantee,0.758841,0.779384
+synthid,synthid_m30_n5,0,nested_50,,200,0.664137,0.596769,0.588084,0.576531,0.340242,0.909221,descriptive paired score ratio; not a detection guarantee,0.575928,0.601417

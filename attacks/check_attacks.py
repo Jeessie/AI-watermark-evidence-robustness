@@ -11,6 +11,23 @@ ROOT = B_DIR.parent
 os.environ.setdefault('HF_HOME', str(B_DIR.parent / '.cache/huggingface'))
 
 
+def _round_candidate_outcomes(row):
+    """Pool the per-round candidate tallies the adaptive attack records."""
+    tally = Counter()
+    for entry in row.get('rounds') or []:
+        if isinstance(entry, dict):
+            tally.update(entry.get('candidate_outcomes') or {})
+    return tally
+
+
+REQUIRED_FIELDS = ('id', 'source', 'attack_frac', 'text', 'token_ids', 'prompt_ids',
+                   'n_sent', 'n_paraphrased', 'sim', 'token_edit_ratio', 'len_ratio', 'valid')
+
+
+class ContractError(ValueError):
+    """An attacked row does not satisfy docs/contracts/data_schema.md §5."""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('paths', nargs='*', default=[str(ROOT / 'data/attacked_wm.jsonl'), str(ROOT / 'data/attacked_human.jsonl')])
@@ -24,12 +41,17 @@ def main():
     groups = defaultdict(list)
     documents = defaultdict(dict)
     for path in args.paths:
-        with open(path) as f:
+        # Attacks carry UTF-8 prose; the locale codec (cp936 on Windows) breaks on it.
+        with open(path, encoding='utf-8') as f:
             for line in f:
                 row = json.loads(line)
-                for field in ('id', 'source', 'attack_frac', 'text', 'token_ids', 'prompt_ids',
-                              'n_sent', 'n_paraphrased', 'sim', 'token_edit_ratio', 'len_ratio', 'valid'):
-                    assert field in row, field
+                missing = [field for field in REQUIRED_FIELDS if field not in row]
+                if missing:
+                    kind = 'adaptive' if row.get('rounds') else 'controlled'
+                    raise ContractError(
+                        f"{path}: {kind} record {row.get('id')!r} is missing "
+                        f"{', '.join(missing)}; every attacked row must carry the shared "
+                        f"schema fields")
                 assert row['prompt_ids'] and row['token_ids']
                 assert len(row['paraphrased_indices']) == row['n_paraphrased']
                 if tokenizer is not None:
@@ -72,7 +94,11 @@ def main():
         if args.candidate_outcomes:
             tally = Counter()
             for row in rows:
-                tally.update(row.get('candidate_outcomes', {}))
+                # Controlled rows keep one document-level tally; the adaptive attack keeps
+                # one per round. Both are candidate outcomes, so read both rather than
+                # reporting `null` for a file that plainly carries the field.
+                tally.update(row.get('candidate_outcomes')
+                             or _round_candidate_outcomes(row))
             total = sum(tally.values())
             entry['candidate_counts'] = dict(sorted(tally.items())) if total else None
             entry['candidate_rates'] = {k: v / total for k, v in sorted(tally.items())} if total else None

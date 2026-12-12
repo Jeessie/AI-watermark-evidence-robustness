@@ -1,0 +1,22 @@
+\section{Experimental Design}
+
+\subsection{Data and splits}
+\todo{2,000 human continuations, 300 generation prompts, 300 unwatermarked model outputs,
+200 watermarked documents per family/configuration, frozen 1,000/1,000 human split. Source:
+\texttt{data/task1/manifest.json}, \texttt{docs/guides/task1\_handoff.md}.}
+
+\subsection{Frozen keys and hardware}
+\todo{20 fixed KGW keys and 20 fixed SynthID key sets; cross-machine fingerprints. Source:
+\texttt{configs/keys\_20.json}, \texttt{configs/SynthID\_keys\_20.json},
+\texttt{logs/synthid\_verification.log}.}
+
+\subsection{Attacks}
+\todo{Controlled nested 25/50/100\%, adaptive proxy, and the official DeepSeek rerun for
+SynthID. Report sentence coverage, token retention, similarity, and candidate rejection
+attribution. Source: \texttt{results/attacks/},
+\texttt{results/h3/attacks/synthid\_deepseek\_official/}.}
+
+\subsection{Hypotheses}
+\todo{Insert the exact H1--H4 statements from the midterm report before this section is
+merged. Do not paraphrase from memory. For each, state the experiment, metric, and decision
+rule.}

@@ -88,8 +88,8 @@ class DeploymentTableTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.make_curve(tmp, [["clean", "betmix", 0.01, 25, 90, 100],
                                          ["clean", "betmix", 0.01, 50, 95, 100]])
-            curves = [(path, read_curve(path))]
-            rows = build_rows(curves, "kgw", "clean")
+            curves = [(path, read_curve(path, "clean"))]
+            rows = build_rows(curves, "kgw")
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["L_star_raw"], "25")
             out = write_table(rows, Path(tmp) / "deployment_table.csv")
@@ -99,9 +99,25 @@ class DeploymentTableTests(unittest.TestCase):
             self.assertEqual(written[0]["n_docs"], "100")
 
             blocked = self.make_curve(Path(tmp) / "blocked", [["clean", "betmix", 0.01, 25, 80, 100]])
-            rows = build_rows([(blocked, read_curve(blocked))], "kgw", "clean")
+            rows = build_rows([(blocked, read_curve(blocked, "clean"))], "kgw")
             self.assertEqual(rows[0]["L_star_raw"], ">25")
             self.assertIn("not reached", rows[0]["note"])
+            self.assertEqual(rows[0]["threshold_policy"], "nominal_unfitted")
+
+            # An unstamped split file has no attack type on any row: that is an error, not
+            # a reason to guess from a sentinel argument.
+            with self.assertRaisesRegex(ValueError, "attack_type is required"):
+                build_rows([(path, read_curve(path))], "kgw")
+
+            combined = Path(tmp) / "combined.csv"
+            combined.write_text(
+                "condition,experiment_id,attack_type,detector,alpha,raw_token_budget,detected,total\n"
+                "kgw/e/key0/wm/clean,kgw,clean,betmix,0.01,25,95,100\n"
+                "kgw/e/key0/controlled/nested_100,kgw,nested_100,betmix,0.01,300,90,100\n",
+                encoding="utf-8")
+            rows = build_rows([(combined, read_curve(combined))], "kgw")
+            self.assertEqual({row["attack_type"] for row in rows}, {"clean", "nested_100"})
+            self.assertEqual({row["experiment_id"] for row in rows}, {"kgw"})
 
             bad = Path(tmp) / "bad.csv"
             bad.write_text("detector,alpha,raw_token_budget,detected\nbetmix,0.01,25,90\n")

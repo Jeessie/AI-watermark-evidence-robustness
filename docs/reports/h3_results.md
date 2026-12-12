@@ -145,6 +145,10 @@ must retain the accompanying empirical FPR and their different null assumptions.
 
 ## Real SynthID n5 controlled-attack H3
 
+> **Superseded for main claims.** The official DeepSeek rerun below uses one fixed model for
+> n5 controlled, n5 adaptive and n2 controlled. The third-party `flash` run in this section is
+> retained as an archived sensitivity check; do not mix its numbers with the official rerun.
+
 The first SynthID attacked set is now complete: 200 n5 documents at the 25/50/100% nested
 targets, 600 rows, all valid. The attack used a third-party OpenAI-compatible cloud
 endpoint with `deepseek-v4.1-flash` and `reasoning_effort = "none"`; the endpoint URL is
@@ -183,13 +187,65 @@ ordering (`avg` 0.145% versus Betmix 0.060%), so the n5 result should not be gen
 n2 without alpha matching. These are nominal comparisons; no held-out SynthID alpha matching
 is available.
 
+## Official DeepSeek SynthID rerun
+
+The official rerun uses `deepseek-flash` (DeepSeek-V4.1-Flash-1017) with
+`reasoning_effort = "none"` for all three SynthID cohorts, so within-family and cross-attack
+comparisons share one attacker. The formal pipeline run reproduces the published summary;
+reviewed full tables are under `results/h3/attacks/synthid_deepseek_official/full/`.
+
+At nominal alpha = 1%, key 0, deduplication on, 200 documents per condition:
+
+| Configuration | Attack | Detector | Detected by 600 | Median raw stop | `L*_raw` |
+| --- | --- | --- | ---: | ---: | ---: |
+| n5 | clean | `avg` | 200/200 | 15 | 25 |
+| n5 | clean | Betmix | 200/200 | 33 | 50 |
+| n5 | controlled 25% | `avg` | 200/200 | 17 | 75 |
+| n5 | controlled 50% | `avg` | 200/200 | 26 | 150 |
+| n5 | controlled 100% | `avg` | 195/200 | 124 | 500 |
+| n5 | controlled 100% | Betmix | 192/200 | 189.5 | 600 |
+| n5 | adaptive proxy | `avg` | 184/200 | 194.5 | 600 |
+| n5 | adaptive proxy | Betmix | 168/200 | 274 | >600 |
+| n2 | clean | `avg` | 200/200 | 11.5 | 25 |
+| n2 | clean | Betmix | 200/200 | 32 | 50 |
+| n2 | controlled 100% | `avg` | 200/200 | 45.5 | 150 |
+| n2 | controlled 100% | Betmix | 200/200 | 95 | 300 |
+
+Three points follow. First, the family-dependent H3 ordering persists: `avg` is earlier than
+Betmix on every SynthID condition. Second, n2 is materially easier than n5 after the same
+100% target, which is consistent with the shorter context weakening the attack. Third, the
+strongest attack (n5 adaptive) is the only condition where a tested detector fails to reach
+90% within 600 raw tokens: Betmix does not, while `avg` reaches 92% exactly at 600.
+
+Signal retention tells the same story more directly:
+
+| Configuration | Attack | Mean `R` | Document-bootstrap 95% CI |
+| --- | --- | ---: | --- |
+| n5 | controlled 25% | 0.769 | 0.759--0.779 |
+| n5 | controlled 50% | 0.577 | 0.575--0.601 |
+| n5 | controlled 100% | 0.262 | 0.244--0.281 |
+| n5 | adaptive proxy | 0.204 | 0.187--0.224 |
+| n2 | controlled 100% | 0.442 | 0.427--0.457 |
+
+`R` is the fraction of the clean score offset that survives: n5 adaptive leaves about 20%,
+while n2 controlled 100% leaves about 44%. `R` is descriptive and does not by itself imply a
+detection rate. Source: `results/signal_retention_summary.csv`.
+
+Held-out alpha matching for SynthID key 0 is a single-key result, not the 20-key Task 1
+design. Thresholds are fitted per key, on that key's 1,000-document human calibration rows,
+and frozen on the 1,000-document test split. At alpha = 1%, n5 test FPR is 0.0% for `avg` and 0.1% for
+Betmix (baseline 0.4% / 0.1%); n2 is 0.1% for both (baseline 0.2%). Clean TPR is 100/100.
+After n5 controlled 100%, `avg` is 195/200 and Betmix 192/200; after n5 adaptive, `avg` is
+184/200 and Betmix 168/200. n2 controlled 100% is 200/200 for both. Sources:
+`results/h3/calibration/synthid_n5_key0_alpha_match.csv` and
+`results/h3/calibration/synthid_n2_key0_alpha_match.csv`. Keep these separate from the
+nominal H3 tables.
+
 ## Remaining upstream dependency
 
-SynthID adaptive-proxy and n2 attacked H3 await the remaining attacked JSONLs. The n5
-controlled blocker is resolved. No cross-family robustness conclusion is drawn from these
-results alone, and no simulated attack substitutes for the missing real attacked inputs.
-Held-out alpha-matched integration remains a Member 1/6 handoff beyond this runner's
-nominal-threshold comparison.
+The n5 adaptive and n2 controlled blockers are resolved by the official rerun. The only
+remaining SynthID attack cell is n2 adaptive proxy. `adaptive_oracle` and
+`cross_llm_2round` remain unimplemented and are deferred to future work.
 
 ## Audit trail
 

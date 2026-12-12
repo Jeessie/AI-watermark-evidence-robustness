@@ -50,3 +50,41 @@ protocol = json.loads(Path("configs/h3_detector.json").read_text())
 evaluate_files(inputs, out / "tables", protocol, workers=4, dedup=protocol["dedup"])
 PY
 ```
+
+## Full reviewed tables
+
+The inline script above is kept for provenance. The same run is now reproducible through the
+normal pipeline, which uses the official DeepSeek paths by default:
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -B scripts/run_h3_pipeline.py \
+    --families synthid_n5 synthid_n2 \
+    --cohorts human_test nowm wm controlled adaptive \
+    --keys 0 --workers 8 --out artifacts/h3_official
+```
+
+Reviewed copies live in `full/`:
+
+| File | Contents |
+| --- | --- |
+| `full/stopping.csv` | 390 rows: family x condition x detector x alpha, with censoring |
+| `full/power_curve.csv` | raw-token detection rates at every tested budget |
+| `full/fpr_key0_bootstrap.csv` | key-0 human/nowm nominal FPR, single-key interval |
+| `full/run_manifest.json` | protocol, input hashes, exclusions, limits |
+
+The full run reproduces the published summary: n5 controlled 100% gives `avg` 195/200 and
+Betmix 192/200 by 600 raw tokens; n5 adaptive gives 184/200 and 168/200; n2 controlled 100%
+gives 200/200 for both. Key-0 nominal FPR is near zero; the 20-key panel in
+`results/h3/tables/fpr_key_bootstrap.csv` remains the correct source for a mean over keys.
+
+Signal retention and the deployment table consume the score caches from this run:
+
+```bash
+.venv/bin/python detection/signal_retention.py \
+    --clean artifacts/h3_official/scores/synthid_n5_k00_wm.jsonl \
+    --attacked artifacts/h3_official/scores/synthid_n5_k00_controlled.jsonl \
+               artifacts/h3_official/scores/synthid_n5_k00_adaptive.jsonl \
+    --out results/signal_retention.csv --summary results/signal_retention_summary.csv
+
+.venv/bin/python scripts/build_deployment_table.py
+```

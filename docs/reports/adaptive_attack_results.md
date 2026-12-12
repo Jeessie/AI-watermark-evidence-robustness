@@ -54,7 +54,7 @@ HF_HOME="$PWD/.cache/huggingface" "${ATTACK_PYTHON:-python3}" detection/attack_s
     --tokenizer Qwen/Qwen2.5-1.5B --out results/attacks/adaptive_proxy_kgw/attack_strength.csv
 ```
 
-Detector-aware search and cross-model paragraph rewriting are pending. The SynthID n5 controlled attack is complete under `results/h3/attacks/synthid_n5_controlled/`; SynthID adaptive proxy remains pending.
+Detector-aware search and cross-model paragraph rewriting are pending. The official DeepSeek rerun completes the SynthID n5 controlled and adaptive attacks and the n2 controlled attack under `results/h3/attacks/synthid_deepseek_official/`. In the n5 adaptive run, mean sentence coverage is 93.5% and mean `token_kept` is 47.5%; at nominal alpha = 1% `avg` detects 184/200 by 600 raw tokens (median 194.5) and Betmix 168/200 (median 274). Betmix does not reach 90% within 600 tokens on this condition. SynthID n2 adaptive remains missing.
 
 ## Paired comparison with a single round
 

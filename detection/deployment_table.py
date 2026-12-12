@@ -1,5 +1,5 @@
 """
-C8 (partial): practical deployment table — "how much text do I need before I can act?"
+C8: practical deployment table — "how much text do I need before I can act?"
 
 Owned by Member 6. The final table must be keyed by (watermark family, attack type,
 detector, alpha) and report L*_raw, the smallest **raw-token** budget at which the
@@ -11,28 +11,24 @@ Implemented here
     (`condition,detector,alpha,raw_token_budget,detected,total,...`)
   * `first_budget_at`: L* = first budget with rate >= target, or ">max" when the curve
     never reaches it — never silently interpolated
-  * writing `results/deployment_table.csv` with provenance columns
+  * writing a table with provenance and `threshold_policy` columns
 
-Inputs and remaining work
-  * `detection/run_h3.py` emits raw-token power curves for clean KGW, clean SynthID n5/n2,
-    and the existing KGW attacks. Reviewed split inputs are under
-    `results/h3/deployment/inputs/`.
-  * `detection/run_eval.py` still keys its old power/stopping tables by deduplicated
-    positions; porting the shared raw-token clock there remains Member 6 work.
-  * Existing H3 curves use nominal thresholds; calibrated curves and SynthID attacked rows
-    are still missing. Pass one family/attack per invocation and use a separate output
-    path per split, then concatenate the reviewed rows.
+Inputs
+  * `detection/run_h3.py` emits raw-token power curves for clean KGW/SynthID, KGW attacks,
+    and the official DeepSeek SynthID n5 controlled/adaptive and n2 controlled attacks.
+  * Reviewed split inputs are under `results/h3/deployment/inputs/`; the combined official
+    curves are under `results/h3/attacks/synthid_deepseek_official/full/`.
+  * `detection/run_eval.py` now also emits a raw-token clock. Null rows are skipped.
+  * Existing H3 curves use nominal thresholds; every row is labeled `nominal_unfitted`.
+    Calibrated deployment curves remain future work.
 
 Usage
+  python scripts/build_deployment_table.py
+  # or one split at a time:
   python detection/deployment_table.py \
       --power results/h3/deployment/inputs/kgw_g025_clean.csv \
       --watermark-family kgw --attack-type clean \
       --out results/deployment_table_kgw_clean.csv
-
-  python detection/deployment_table.py \
-      --power results/h3/deployment/inputs/synthid_m30_n5_clean.csv \
-      --watermark-family synthid --attack-type clean \
-      --out results/deployment_table_synthid_n5_clean.csv
 
   python detection/deployment_table.py --help
 """
@@ -44,13 +40,23 @@ from pathlib import Path
 import sys
 
 REQUIRED_COLUMNS = ("detector", "alpha", "raw_token_budget", "detected", "total")
-OUTPUT_COLUMNS = ("watermark_family", "attack_type", "condition", "detector", "alpha", "target",
-                  "L_star_raw", "rate_at_L_star", "max_budget_tested", "n_docs",
-                  "source_file", "note")
+OUTPUT_COLUMNS = ("watermark_family", "experiment_id", "attack_type", "condition", "detector",
+                  "alpha", "target", "threshold_policy", "L_star_raw", "rate_at_L_star",
+                  "max_budget_tested", "n_docs", "source_file", "note")
+TARGET_RATE = 0.9
+# The published H3 curves use nominal thresholds. This is a constant, not a flag: a single
+# legal value in a CLI is a promise the code cannot keep. Calibrated curves will need a
+# second value here, together with the evidence that justifies it.
+THRESHOLD_POLICY = "nominal_unfitted"
 
 
-def read_curve(path):
-    """Read one raw-token power CSV and validate the contract."""
+def read_curve(path, attack_type=None):
+    """Read one raw-token power CSV and validate the contract.
+
+    ``attack_type`` overrides the per-row value; a combined H3 curve carries its own, and a
+    split legacy file may predate the column. Either way every returned row carries an
+    ``attack_type``, and :func:`build_rows` refuses rows that do not.
+    """
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"power curve not found: {path}")
@@ -72,6 +78,9 @@ def read_curve(path):
                 raise ValueError(f"{path}:{line}: raw_token_budget must be positive")
             rows.append({
                 "condition": raw.get("condition") or "all",
+                "role": raw.get("role") or "",
+                "experiment_id": raw.get("experiment_id") or "",
+                "attack_type": attack_type or raw.get("attack_type") or "",
                 "detector": raw["detector"],
                 "alpha": alpha,
                 "budget": budget,
@@ -83,7 +92,7 @@ def read_curve(path):
     return rows
 
 
-def first_budget_at(rows, target=0.9):
+def first_budget_at(rows, target=TARGET_RATE):
     """Smallest budget whose observed detection rate reaches `target`.
 
     Ties and gaps are reported honestly: if no tested budget reaches the target, the
@@ -97,14 +106,25 @@ def first_budget_at(rows, target=0.9):
     return None
 
 
-def build_rows(curves, watermark_family, attack_type, target=0.9):
-    """One output row per (source, condition, detector, alpha)."""
+def build_rows(curves, watermark_family, target=TARGET_RATE, threshold_policy=THRESHOLD_POLICY):
+    """One output row per (source, condition, experiment, detector, alpha, attack).
+
+    The attack type is read from the rows, so a combined curve and a stamped split curve
+    take the same code path; there is no "use the argument instead" sentinel to get wrong.
+    """
     out = []
     for source, rows in curves:
         groups = {}
         for row in rows:
-            groups.setdefault((row["condition"], row["detector"], row["alpha"]), []).append(row)
-        for (condition, detector, alpha), group in sorted(groups.items()):
+            if row.get("role") == "null":
+                continue
+            attack = row.get("attack_type")
+            if not attack:
+                raise ValueError(f"{source}: attack_type is required on every row "
+                                 f"(pass it to read_curve for pre-column split files)")
+            groups.setdefault((row["condition"], row.get("experiment_id", ""),
+                               row["detector"], row["alpha"], attack), []).append(row)
+        for (condition, experiment, detector, alpha, attack), group in sorted(groups.items()):
             hit = first_budget_at(group, target)
             max_budget = max(row["budget"] for row in group)
             if hit is None:
@@ -115,11 +135,13 @@ def build_rows(curves, watermark_family, attack_type, target=0.9):
                 l_star, rate = str(hit["budget"]), round(hit["detected"] / hit["total"], 4)
             out.append({
                 "watermark_family": watermark_family,
-                "attack_type": attack_type,
+                "experiment_id": experiment,
+                "attack_type": attack,
                 "condition": condition,
                 "detector": detector,
                 "alpha": alpha,
                 "target": target,
+                "threshold_policy": threshold_policy,
                 "L_star_raw": l_star,
                 "rate_at_L_star": rate,
                 "max_budget_tested": max_budget,
@@ -145,8 +167,9 @@ def main():
     ap.add_argument("--power", nargs="+", default=None,
                     help="raw-token power CSVs (condition,detector,alpha,raw_token_budget,detected,total)")
     ap.add_argument("--watermark-family", default=None, help="kgw or synthid (metadata for the output)")
-    ap.add_argument("--attack-type", default=None, help="clean / nested_25 / nested_50 / nested_100 / adaptive_proxy / ...")
-    ap.add_argument("--target", type=float, default=0.9, help="detection rate defining L* (default 0.9)")
+    ap.add_argument("--attack-type", default=None,
+                    help="clean / nested_25 / ... / adaptive_proxy; omit to use the input column")
+    ap.add_argument("--target", type=float, default=TARGET_RATE, help="detection rate defining L*")
     ap.add_argument("--out", default="results/deployment_table.csv")
     args = ap.parse_args()
 
@@ -155,13 +178,13 @@ def main():
         print("Needed: CSVs with columns " + ",".join(REQUIRED_COLUMNS), file=sys.stderr)
         print("Run with --power <file> [<file> ...] using detection/run_h3.py outputs or another raw-token curve.", file=sys.stderr)
         return 2
-    if not args.watermark_family or not args.attack_type:
-        ap.error("--watermark-family and --attack-type are required with --power")
+    if not args.watermark_family:
+        ap.error("--watermark-family is required with --power")
 
-    curves = [(path, read_curve(path)) for path in args.power]
-    rows = build_rows(curves, args.watermark_family, args.attack_type, args.target)
+    curves = [(path, read_curve(path, args.attack_type)) for path in args.power]
+    rows = build_rows(curves, args.watermark_family, args.target)
     out_path = write_table(rows, args.out)
-    print(f"wrote {out_path} ({len(rows)} rows)")
+    print(f"wrote {out_path} ({len(rows)} rows); threshold_policy={THRESHOLD_POLICY}")
     print("caveat: H3 curves use nominal thresholds; calibrated rows still need run_eval raw-token output")
     return 0
 

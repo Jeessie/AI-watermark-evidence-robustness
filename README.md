@@ -20,13 +20,13 @@ Live status: [docs/plan/tracker.md](docs/plan/tracker.md). Frozen six-member pla
 | KGW generation, nested paraphrase attack, e-process evaluation | Done (midterm baseline) | `data/`, `detection/`, `results/kgw_midterm/` |
 | Cross-GPU/CPU-identical KGW green lists | Done | `scripts/verify_kgw.py` |
 | 2,000 human + 300 unwatermarked controls, 20 keys, clustered bootstrap, held-out α matching, dedup ablation | Done (KGW, clean) | `results/task1/`, [guide](docs/guides/kgw_calibration.md) |
-| Cloud paraphrasing: pinned snapshot, response cache, Best-of-3, numeric equivalence, bidirectional NLI | Done (KGW) | `attacks/`, [results](docs/reports/attack_results.md) |
+| Cloud paraphrasing: pinned snapshot, response cache, Best-of-3, numeric equivalence, bidirectional NLI | Done for KGW and the official SynthID rerun | `attacks/`, [results](docs/reports/attack_results.md) |
 | Adaptive proxy attack, 200 KGW documents, raw-token grid | Done (KGW) | `attacks/adaptive_attack.py`, [results](docs/reports/adaptive_attack_results.md) |
 | SynthID-Text generation, frozen keys and cross-hardware extraction | Done: n5/n2 each 200 x 600; CPU/P100/V100/A40 match | `data/wm_synthid_n*.jsonl`, `logs/synthid_verification.log` |
-| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Implemented; clean KGW/SynthID, KGW attacks, and SynthID n5 controlled attack evaluated; SynthID adaptive/n2 pending | [H3 handoff](docs/guides/h3_handoff.md) |
-| Detector-aware (`adaptive_oracle`) and cross-model attacks | Not started | — |
-| Raw-token curves for every detector, Signal Retention, deployment table | Partial: H3 raw-token curves and deployment inputs exist; Signal Retention and final table pending | `detection/run_h3.py`, `results/h3/` |
-| LaTeX report | Not started | — |
+| Unified bounded-score betting, decay weights, exact-binomial/peeking and H3 runner | Done: clean KGW/SynthID, KGW attacks, SynthID n5 controlled/adaptive and n2 controlled; n2 adaptive missing | [H3 handoff](docs/guides/h3_handoff.md), [official rerun](results/h3/attacks/synthid_deepseek_official/README.md) |
+| Detector-aware (`adaptive_oracle`) and cross-model attacks | Not started (deferred to Future Work) | — |
+| Raw-token curves for every detector, Signal Retention, deployment table | Done: raw tables state both raw budgets and dedup positions, paired `R`, and a nominal `L*` table | `detection/run_eval.py`, `detection/signal_retention.py`, `results/deployment_table.csv` |
+| LaTeX report | Skeleton in `report/`; prose not drafted | [report](../report/README.md) |
 
 Headline evidence so far (scope and caveats in the tracker):
 
@@ -51,12 +51,20 @@ Headline evidence so far (scope and caveats in the tracker):
   All three clean panels are detected 200/200 by 600 raw tokens. H3 is family-dependent:
   Betmix is earlier on KGW, while `avg` is earlier on clean SynthID. Prespecified decay
   weights improve SynthID Betmix but do not reverse that ordering.
-- SynthID n5 controlled attack (200 documents, three nested fractions, all valid): mean
-  sentence coverage 94.2%, mean `token_kept` 57.7%. At nominal α = 1%, `avg` detects
-  199/200 within 600 raw tokens (median 116) and Betmix detects 190/200 (median 188.5);
-  `L*_raw` is 400 for `avg` and 500 for Betmix. The family-dependent H3 ordering persists
-  after attack. The attack used a different cloud model from the KGW runs, so cross-family
-  attack-strength comparisons are not controlled. SynthID adaptive/n2 attacks remain open.
+- SynthID official DeepSeek rerun (one attacker for n5 controlled, n5 adaptive and n2
+  controlled): at nominal α = 1 %, n5 controlled 100 % gives `avg` 195/200 and Betmix
+  192/200 by 600 raw tokens (median 124 vs 189.5); n5 adaptive gives 184/200 and 168/200
+  (median 194.5 vs 274); n2 controlled 100 % gives 200/200 for both (median 45.5 vs 95).
+  `avg` remains earlier on every SynthID condition, so the family-dependent H3 ordering is
+  not a KGW-specific artifact. n2 adaptive is the only missing SynthID attack cell.
+- Signal retention `R`: KGW keeps 52.7 % of its clean score offset after controlled 100 %
+  and 43.0 % after adaptive proxy; SynthID n5 keeps 26.2 % and 20.4 %, while SynthID n2
+  keeps 44.2 % after controlled 100 %. These are descriptive paired ratios, not detection
+  guarantees. Source: `results/signal_retention_summary.csv`.
+- Deployment at nominal α = 1 %, target 90 % detection: KGW `L*_raw` moves from 50 (clean)
+  to 150 (controlled 100 %) to 300 (adaptive) for Betmix; SynthID n5 moves from 50 to 600,
+  and Betmix never reaches 90 % within 600 tokens after adaptive proxy. Source:
+  `results/deployment_table.csv` (every row labeled `nominal_unfitted`).
 
 ## Repository map
 
@@ -80,6 +88,8 @@ detection/               Detection and statistics (numpy only except extract_fla
   eprocess.py              betting / mixture / online-Grenander e-processes, z baselines
   run_eval.py              FPR, power, stopping times, attack tables, figures input
   run_calibration.py       20-key scan, clustered bootstrap, held-out α matching
+  run_score_calibration.py held-out α matching for any shared score family
+  signal_retention.py      paired R = (q_attack - mu0) / (q_clean - mu0)
   calibration.py           bootstrap + held-out threshold helpers
   attack_strength.py       token_kept / unigram_new / len_ratio for attack arms
   deployment_table.py      raw-token L* aggregation (partial)
@@ -93,6 +103,7 @@ attacks/                 Attack implementations
   paraphrase_quality.py    numeric equivalence, length checks, MiniLM + NLI gates
   adaptive_attack.py       adaptive proxy / detector-aware scaffolding
   check_attacks.py         attacked-JSONL contract, nesting, coverage, rejection rates
+  check_cost_model.py      thinking budget and frozen-model gates for the attack runs
   manual_review.py         side-by-side human audit, writes decision JSON
 
 scripts/                 Operational entry points
@@ -105,6 +116,7 @@ scripts/                 Operational entry points
   verify_task1_handoff.py  standard-library integrity check for the Task 1 bundle
   make_handoff_manifest.py regenerate/check the data+results integrity inventory
   run_h3_pipeline.py        cached score extraction and H3; records missing inputs
+  build_deployment_table.py aggregate every raw-token curve into results/deployment_table.csv
   verify_synthid.py        SynthID score fingerprint (verified CPU/P100/V100/A40)
 
 tests/                   unittest/pytest suite (provenance, caches, statistics, schema)
@@ -214,7 +226,7 @@ bash attacks/run_attack.sh check        # contract, nesting, coverage, rejection
 bash attacks/run_attack.sh review --original data/wm.jsonl \
     --attacked data/attack_final/openai/attacked_kgw_openai_wm.jsonl \
     --attack-frac 1.0 --count 10
-bash attacks/run_attack.sh synthid      # blocked until data/wm_synthid_n{5,2}.jsonl exist
+bash attacks/run_attack.sh synthid      # n5 and n2 SynthID inputs exist
 ```
 
 The committed controlled run is `data/attack_final/openai/attacked_kgw_openai_wm.jsonl`
@@ -232,18 +244,30 @@ Outputs metric tables through `detection/attack_strength.py`; current results:
 [docs/reports/adaptive_attack_results.md](docs/reports/adaptive_attack_results.md).
 `adaptive_oracle` and `cross_llm_2round` are not implemented yet.
 
-### Deployment table (Member 6, partial)
+### Deployment table
 
 ```bash
-python detection/deployment_table.py \
-    --power results/attacks/adaptive_proxy_kgw/raw_token_power.csv \
-    --watermark-family kgw --attack-type adaptive_proxy \
-    --out results/deployment_table.csv
+python scripts/build_deployment_table.py
+# writes results/deployment_table.csv from the published H3 power curves
 ```
 
 The tool aggregates raw-token power curves into `L*_raw`; it refuses to interpolate and
-marks curves that never reach the target as `>max`. Calibrated curves from `run_eval.py` are
-still pending.
+marks curves that never reach the target as `>max`. Every row carries
+`threshold_policy=nominal_unfitted` because the published H3 curves are not alpha-matched.
+
+### Signal retention
+
+```bash
+python detection/signal_retention.py \
+    --clean artifacts/h3_official/scores/synthid_n5_k00_wm.jsonl \
+    --attacked artifacts/h3_official/scores/synthid_n5_k00_controlled.jsonl \
+               artifacts/h3_official/scores/synthid_n5_k00_adaptive.jsonl \
+    --out results/signal_retention.csv \
+    --summary results/signal_retention_summary.csv
+```
+
+`R = (q_attack - mu0) / (q_clean - mu0)` is paired by document, family, experiment and key.
+It is descriptive: `R=1` means no score offset was lost, not that detection succeeds.
 
 ## SynthID-Text and unified H3 detection
 
@@ -265,10 +289,10 @@ deployment inputs are published under `results/h3/`; the runner's scratch space 
 missing-file list stay under git-ignored `artifacts/h3/`.
 See [the handoff](docs/guides/h3_handoff.md) for Windows commands, schema additions,
 validation and interpretation. The SynthID generation handoff's datasets/manifests and
-cross-hardware logs are merged at `b1ba032`; local CPU fingerprints match them. Clean
-SynthID H3 and the n5 controlled-attack H3 are now available. SynthID adaptive-proxy and
-n2 attacks still require Members 4/5. The sampling table's marginal mean does not by itself
-establish anytime validity on fixed-key text.
+cross-hardware logs are merged at `b1ba032`; local CPU fingerprints match them. The official
+DeepSeek rerun supplies n5 controlled, n5 adaptive and n2 controlled; only n2 adaptive
+remains. The sampling table's marginal mean does not by itself establish anytime validity
+on fixed-key text.
 
 ## CARC (USC Discovery)
 
@@ -312,7 +336,13 @@ short version:
 | --- | --- |
 | `python scripts/verify_kgw.py data/wm.jsonl data/human.jsonl` | `flags_md5` `wm=5d98d773dd`, `human=6375f943cb`; 200/200 watermarked at z > 4; 0/500 humans at z > 4 |
 | `python3 scripts/verify_task1_handoff.py` | Task 1 bundle hashes, 2,000/1,000+1,000 split, 300 model controls, 20 keys |
+| `python attacks/check_cost_model.py usage <cache> --require-zero-reasoning` | every cached rewrite reported `reasoning_tokens = 0` |
+| `python attacks/check_cost_model.py config <attacked JSONLs>` | one frozen model/snapshot and `reasoning_effort` across every condition |
 | `python -m pytest tests -q` | Contract, provenance, cache, calibration, SynthID and H3 tests pass |
+
+All tracked JSONL/CSV inputs are hashed as raw bytes, so a CRLF working copy fails the
+Task 1 manifest even when `git status` is clean (`core.autocrlf=true` defeats the
+`.gitattributes` rule). Re-checkout the affected files if the bundle check fails locally.
 
 KGW `data/wm.jsonl` was regenerated with CPU-drawn green lists on 2026-10-15; the fingerprint
 above was reproduced on Mac CPU (torch 2.14) and CARC P100/V100/A100 (torch 2.5.1).
@@ -340,4 +370,5 @@ above was reproduced on Mac CPU (torch 2.14) and CARC P100/V100/A100 (torch 2.5.
 Start here: [plan](docs/plan/final_report_plan.md) · [tracker](docs/plan/tracker.md) ·
 [data contract](docs/contracts/data_schema.md) · [Task 1 handoff](docs/guides/task1_handoff.md) ·
 [calibration guide](docs/guides/kgw_calibration.md) · [attack results](docs/reports/attack_results.md) ·
-[adaptive results](docs/reports/adaptive_attack_results.md) · [midterm detector report](docs/reports/kgw_midterm_detector.md).
+[adaptive results](docs/reports/adaptive_attack_results.md) · [midterm detector report](docs/reports/kgw_midterm_detector.md) ·
+[frozen numbers](docs/reports/frozen_numbers.md) · [report skeleton](report/README.md).

@@ -1,8 +1,11 @@
 """H3 comparison on shared score records, with a common raw-token reading budget.
 
-Separate from run_eval.py's legacy dedup-position tables. No thresholds are fitted here.
-Output includes nominal FPR, stopping quantiles conditional on detection, censoring,
-per-document stops and power curves suitable for deployment_table.py.
+This is the primary raw-token runner: every curve is indexed by raw continuation tokens and
+carries the deduplicated position count alongside it. ``run_eval.py`` also emits raw-clock
+legacy tables for the Task 1 figures; prefer this runner for anything reported as an H3
+number. No thresholds are fitted here. Output includes nominal FPR, stopping quantiles
+conditional on detection, censoring, per-document stops and power curves suitable for
+deployment_table.py.
 """
 from __future__ import annotations
 
@@ -16,6 +19,8 @@ from pathlib import Path
 import sys
 
 import numpy as np
+import scipy
+from scipy.special import ndtr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -36,10 +41,17 @@ def expand_raw(values, positions, horizon, initial):
     return out
 
 
+def _upper_tail(z):
+    """1 - Phi(z), the one-sided p-value of the fixed-z baseline.
+
+    The detector keeps the legacy name ``fixed_z`` in the published tables, but what it
+    stores is a p-value: the comparison is ``p <= alpha``, not ``z > threshold``.
+    """
+    return ndtr(-np.asarray(z, dtype=float))
+
+
 def record_curves(record, methods=METHODS, horizon=600, dedup=True, n_grid=201, decay=0.9):
     """Return wealth/p-value curves and scored-position counts on the RAW token clock."""
-    from scipy.special import ndtr
-
     family = record.get("watermark_family", "kgw")
     if family not in ("kgw", "synthid"):
         raise ValueError(f"unknown watermark family {family!r}")
@@ -72,7 +84,7 @@ def record_curves(record, methods=METHODS, horizon=600, dedup=True, n_grid=201, 
         if not np.isin(scores, [0, 1]).all():
             raise ValueError("KGW scores must be binary")
         p = ep.pvalues(selected, seed=seed)
-        baseline = ndtr(-ep.z_curve(selected))
+        baseline = _upper_tail(ep.z_curve(selected))
         baseline_name = "z"
 
     functions = {"nonadapt": ep.eprocess_nonadaptive, "wadapt": ep.eprocess_weight_adaptive,
@@ -227,7 +239,6 @@ def evaluate_files(paths, out, protocol, workers=1, dedup=True):
                           "mean_fpr": result["mean"], "ci_lo": float(result["mean_ci"][0]),
                           "ci_hi": float(result["mean_ci"][1]), "n_boot": 1000})
     write_csv(out / "fpr_key_bootstrap.csv", bootstrap)
-    import scipy
     manifest = {"protocol": protocol, "dedup": dedup, "inputs_sha256": inputs, "excluded_invalid": excluded,
                 "python": sys.version, "numpy": np.__version__,
                 "scipy": scipy.__version__,

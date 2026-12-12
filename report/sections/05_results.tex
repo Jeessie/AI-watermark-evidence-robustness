@@ -1,0 +1,28 @@
+\section{Results}
+
+\subsection{Calibration and false positives}
+\todo{Report the KGW 20-key mean FPR, the clustered interval, the worst key, one-shot versus
+peeking controls, and the deduplication ablation. Source:
+\texttt{results/task1/}. State clearly that the mean over fixed keys is not an any-key
+guarantee.}
+
+\subsection{Controlled rewriting}
+\todo{Report KGW coverage and raw-token stopping curves for 25/50/100\%, then the SynthID n5
+and n2 controlled runs. Source: \texttt{results/h3/tables/},
+\texttt{results/h3/attacks/synthid\_deepseek\_official/}.}
+
+\subsection{Adaptive and detector-aware rewriting}
+\todo{Report KGW adaptive proxy and SynthID n5 adaptive proxy. Distinguish a longer required
+budget from failure within the 600-token horizon. Source:
+\texttt{results/attacks/adaptive\_proxy\_kgw/},
+\texttt{results/h3/attacks/synthid\_deepseek\_official/}.}
+
+\subsection{Detector comparison}
+\todo{Report H3: Betmix versus the generic average e-process. State that the ordering is
+family-dependent and survives the controlled SynthID attack. Include paired tests and
+nominal FPR. Source: \texttt{results/h3/tables/}, \texttt{docs/reports/h3\_results.md}.}
+
+\subsection{Signal retention and deployment}
+\todo{Report $R$ by attack family and the raw-token $L^*$ table. Label every row
+\texttt{nominal\_unfitted}. Source: \texttt{results/signal\_retention\_summary.csv},
+\texttt{results/deployment\_table.csv}.}

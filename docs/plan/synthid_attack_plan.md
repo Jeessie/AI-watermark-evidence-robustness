@@ -4,6 +4,12 @@ Status: the SynthID **n5 controlled** run is complete. This note records its act
 and quality, then plans the remaining n2 controlled and n5 adaptive runs. The provider URL
 is withheld; the published attack rows use a redacted `api_base`.
 
+> **Update (2026-12-11):** the official DeepSeek rerun completed n5 controlled, n5 adaptive
+> and n2 controlled under one fixed attacker. Reviewed data are in
+> `data/attack_final/deepseek_official/` and full H3 tables in
+> `results/h3/attacks/synthid_deepseek_official/full/`. Only **n2 adaptive** remains. The
+> request-count and cost notes below are retained as the original planning record.
+
 ## The short answer
 
 The attack itself is **not a multi-day compute job**. With a working API key, the pinned
@@ -12,12 +18,12 @@ be attacked in roughly:
 
 | Scope | New API calls | Wall-clock estimate | Status |
 | --- | ---: | ---: | --- |
-| Controlled nested, n5 only | 10,917 | ~15–40 min | **Done**: 10,965 calls, 600/600 valid, ~$0.75 |
-| Controlled nested, n5 + n2 | 22,320 | ~30–80 min | n2 pending |
-| Controlled + adaptive proxy, n5 + n2 | ~43,000 unique calls | ~2–4 h | adaptive pending |
+| Controlled nested, n5 only | 10,917 | ~15–40 min | **Done**: 10,965 calls, 600/600 valid, ~$0.75 (archived flash run) |
+| Controlled nested, n5 + n2 | 22,320 | ~30–80 min | **Done** in the official rerun: 600/600 valid per config |
+| Controlled + adaptive proxy, n5 + n2 | ~43,000 unique calls | ~2–4 h | n5 controlled/adaptive and n2 controlled done; n2 adaptive pending |
 
-Add roughly 20–40 minutes for H3 score extraction and evaluation, plus 30–60 minutes of
-engineering to make `run_h3_pipeline.py` accept family-specific attacked paths.
+Add roughly 20–40 minutes for H3 score extraction and evaluation. The pipeline now accepts
+the official paths by default (`--synthid-attacks official`); no code change is needed.
 
 For the remaining runs, the constraints are:
 

@@ -44,7 +44,8 @@ PATTERNS = (
 )
 SCOPE = ("Task 1 clean KGW calibration: frozen inputs, 2,000-human / 300-prompt / "
          "300-model-control bundle, 20 fixed keys, and the published CSVs/figure/draft. "
-         "Cross-family and attack evaluation are pending.")
+         "Cross-family and attacked evaluations are published separately under "
+         "results/h3/ and results/signal_retention_summary.csv.")
 
 
 def collect_paths(root=ROOT):

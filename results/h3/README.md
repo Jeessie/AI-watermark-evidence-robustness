@@ -18,7 +18,8 @@ Reproduction and interfaces: [docs/guides/h3_handoff.md](../../docs/guides/h3_ha
 | `figures/h3_power.png` | Clean key-0 power comparison at nominal alpha .01 |
 | `deployment/inputs/*.csv` | Positive curves split by family/config/attack for `detection/deployment_table.py` |
 | `deployment/audit.json` | Row and deployment-count audit for each split input |
-| `attacks/synthid_n5_controlled/` | SynthID n5 controlled nested-attack H3 tables, quality and nominal deployment table |
+| `attacks/synthid_n5_controlled/` | Archived third-party `flash` n5 controlled H3 tables; superseded for main claims |
+| `attacks/synthid_deepseek_official/full/` | Official DeepSeek rerun: n5 controlled/adaptive and n2 controlled, full 390-row stopping and power tables, key-0 FPR, manifest |
 | `audit/run_manifest.json` | Inputs, code hashes, protocol, exclusions, execution segments |
 | `audit/score_audit.json` | 185 score files, document/key count and cache hashes |
 | `audit/output_audit.json` | Final CSV row counts and available-matrix flag |
@@ -50,14 +51,16 @@ regenerated table into `results/h3/tables/` is a deliberate review step, not aut
 ## Scope
 
 The reviewed matrix covers clean KGW, clean SynthID n5/n2, existing KGW nested and
-adaptive-proxy attacks, the SynthID n5 controlled nested attack, and all frozen null
-cohorts under 20 keys. It does **not** contain SynthID adaptive-proxy/n2 attacked sets or
-held-out alpha-matched integration. All H3 numbers use nominal thresholds; the measured
-FPR and cluster intervals are reported alongside them. A mean over fixed keys is not an
-ANY-of-20 guarantee, and the ideal-null simulation is not real-text calibration.
+adaptive-proxy attacks, and the official DeepSeek SynthID n5 controlled/adaptive and n2
+controlled attacks. It does **not** contain SynthID n2 adaptive-proxy or a 20-key
+alpha-matched SynthID comparison. All H3 numbers use nominal thresholds; key-0 held-out
+matching is published separately under `results/h3/calibration/`. The measured FPR and
+cluster intervals are reported alongside the power numbers. A mean over fixed keys is not
+an ANY-of-20 guarantee, and the ideal-null simulation is not real-text calibration.
 
-The SynthID attacked run used a different cloud model from the KGW attacks. Within-family
-detector comparisons are valid; cross-family attack-strength comparisons are not.
+The SynthID attacked runs use one fixed DeepSeek attacker, which differs from the KGW
+attacker. Within-family detector comparisons are valid; cross-family attack-strength
+comparisons are not controlled.
 
 ## Provenance note
 

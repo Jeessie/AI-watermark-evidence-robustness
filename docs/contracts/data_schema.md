@@ -139,7 +139,7 @@ Controlled paraphrase (`attacks/attack.py`) and adaptive proxy (`attacks/adaptiv
 | `len_ratio` | attacked/original token length |
 | `skipped_tail_tokens`, `skipped_tail_token_frac` | token share in the unfinished final fragment (controlled runs) |
 | `unigram_new`, `passes`, `rounds` | adaptive-only strength/round bookkeeping |
-| `candidate_outcomes` | per-candidate first rejection reason (controlled cloud runs) |
+| `candidate_outcomes` | per-candidate first rejection reason; controlled runs tally the document, the adaptive proxy sums its rounds |
 | `valid` | automatic + manual verdict; detection uses only `true` |
 | `config_hash`, `attack_config` | frozen run configuration; appending under a different hash is refused |
 
@@ -158,16 +158,28 @@ in the quality summary.
 | --- | --- |
 | `fpr.csv` | `file, dedup, detector, alpha, k, N, fpr, ci_lo, ci_hi` |
 | `power_curve.csv` | `file, detector, n, tpr` over the tested budgets |
+| `power_curve_raw.csv` | `file, dedup, detector, raw_token_budget, mean_scored_positions, tpr` |
 | `stopping.csv` / `stops.csv` | stopping-time quantiles and per-document stopping positions |
+| `stopping_raw.csv` | `file, dedup, detector, quantile, value, scored_positions`; `value` is the raw-token budget, or the no-stop rate for `p_no_stop` |
+| `stops_raw.csv` | `file, dedup, detector, doc_id, stop_raw, raw_len, scored_positions` |
 | `attack.csv` | `file, attack_frac, detector, n, tpr`, plus `L*` and `green_ratio` rows |
+| `attack_raw.csv` | `file, dedup, attack_frac, detector, raw_token_budget, mean_scored_positions, tpr`, plus `L*` and `green_ratio` rows |
 | `alpha_match.csv` | z threshold matched to the empirical e-process FPR, plus both TPRs |
+| `signal_retention.csv` | one row per attacked document: `q_clean`, `q_attack`, `R` |
+| `signal_retention_summary.csv` | per-condition `R` mean/median and document-bootstrap CI |
+| `deployment_table.csv` | `L*_raw` by family/experiment/attack/detector/alpha; carries `threshold_policy` |
 | task 1 CSVs | `fpr_20key_bootstrap.csv`, `alpha_match_oos.csv`, `dedup_ablation.csv`, `baseline_ci_comparison.csv` (see `docs/guides/kgw_calibration.md`) |
 | raw-token attack curves | `condition, detector, alpha, raw_token_budget, detected, total, rate, ci_lo, ci_hi` |
-| H3 outputs | `results/h3/tables/{stopping,power_curve,fpr_key_bootstrap}.csv`, `results/h3/figures/h3_power.png`, `results/h3/deployment/inputs/*.csv`, `results/h3/attacks/synthid_n5_controlled/`; scratch score caches and `stops.csv` live under git-ignored `artifacts/h3/` |
-| future `raw_tokens` columns | every curve row must state both `raw_tokens` and the deduplicated position count |
+| H3 outputs | `results/h3/tables/{stopping,power_curve,fpr_key_bootstrap}.csv`, `results/h3/figures/h3_power.png`, `results/h3/deployment/inputs/*.csv`, `results/h3/attacks/synthid_n5_controlled/`, `results/h3/attacks/synthid_deepseek_official/`; scratch score caches and `stops.csv` live under git-ignored `artifacts/h3/` |
+| held-out score calibration | `results/h3/calibration/*_alpha_match.csv`: threshold fitted per key on calibration, evaluated on test and attacked panels |
 
 Conventions:
 
+- Every raw-clock row states **both** the raw budget and the deduplicated position count
+  (`raw_token_budget` + `mean_scored_positions`, or `stop_raw` + `scored_positions`) and
+  carries a `dedup` tag, so one number is never readable on two clocks.
+- Held-out thresholds are fitted **per key**, on that key's calibration rows only. A
+  threshold fitted over pooled keys does not describe any single key's reported interval.
 - α grid: 0.10, 0.05, 0.01. Default reported α is 0.01 unless stated.
 - Default clean horizon: the first 600 **raw** continuation tokens, with deduplication applied
   inside that prefix. Fixed-z makes one decision at that horizon; peeking-z checks every

@@ -150,15 +150,16 @@ The SynthID generation handoff at `b1ba032` has been verified locally:
 3. Local CPU recomputation matches `logs/synthid_verification.log` on all four reported
    devices: n5 `f9741efc4c2089d82cb1dfb8841757f4`, n2 `d6b1b4ed1d847061fa88af1dcc234524`.
 
-The SynthID n5 controlled attacked set is complete and published under
-`results/h3/attacks/synthid_n5_controlled/`. The remaining attack workstreams (Members 4/5)
-must supply the n5 adaptive-proxy and n2 controlled sets with the same `doc_id`, tokenization,
-`valid` labels and attack provenance. `adaptive_oracle` and `cross_llm_2round` are still
-separate upstream attack deliverables. Existing SynthID controls are real human and
-unwatermarked text scored under the frozen keys; they are not generated positives.
+The official DeepSeek rerun is complete for n5 controlled, n5 adaptive and n2 controlled,
+and published under `results/h3/attacks/synthid_deepseek_official/` with full tables in
+`full/`. The only remaining SynthID attack cell is n2 adaptive proxy. `adaptive_oracle` and
+`cross_llm_2round` remain separate upstream attack deliverables. Existing SynthID controls
+are real human and unwatermarked text scored under the frozen keys; they are not generated
+positives.
 
-The full pipeline automatically includes the clean SynthID positives and now maps the
-SynthID `controlled` cohort to `data/attack_final/flash/attacked_<family>_flash_wm.jsonl`
-and `adaptive` to `data/attacked_adaptive_<family>.jsonl`. Attack score files can also be
-passed explicitly to `detection/run_h3.py --attacked`; extract using the matching SynthID
-config and `--tokenizer` only when token IDs are absent.
+The full pipeline uses the official DeepSeek paths by default: `controlled` maps to
+`data/attack_final/deepseek_official/attacked_<family>_deepseek_official_wm.jsonl` and
+`adaptive` to `data/attack_final/deepseek_official/attacked_adaptive_<family>.jsonl`. Pass
+`--synthid-attacks flash` to reproduce the archived third-party handoff. Attack score files
+can also be passed explicitly to `detection/run_h3.py --attacked`; extract using the
+matching SynthID config and `--tokenizer` only when token IDs are absent.

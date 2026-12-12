@@ -58,12 +58,17 @@ The handoff does not depend on them. Model files, virtual environments, MarkLLM,
   the legacy fields `id`, `flags`, and `first_occurrence`, plus provenance signatures.
 - `run_calibration.py` currently reads KGW records with those legacy fields. SynthID
   score records are evaluated by `detection/run_h3.py`; the reviewed H3 outputs are under
-  `results/h3/`. Held-out alpha matching for the new families remains a Member 1/6 handoff.
-  KGW integer hash keys are not automatically SynthID key configurations.
+  `results/h3/`. Generic held-out alpha matching for SynthID is implemented in
+  `detection/run_score_calibration.py` and published for key 0 under
+  `results/h3/calibration/`. KGW integer hash keys are not automatically SynthID key
+  configurations.
 - All reported Task 1 endpoint comparisons use the first 600 **raw** continuation
-  tokens, with deduplication inside that prefix. `detection/run_h3.py` now provides raw
-  stopping-time curves; `run_eval.py` still reports deduplicated positions. Signal
-  retention and the final deployment table remain Member 6 work.
+  tokens, with deduplication inside that prefix. `detection/run_h3.py` provides the shared
+  raw-token clock; `detection/run_eval.py` also emits `power_curve_raw.csv`,
+  `stopping_raw.csv`, `stops_raw.csv` and `attack_raw.csv`, each row carrying the raw budget
+  and the deduplicated position count plus a `dedup` tag. Signal Retention and the nominal
+  deployment table are in `results/signal_retention_summary.csv` and
+  `results/deployment_table.csv`.
 - Use a fresh cache/output path for a changed source or attack variant. Cache reuse
   checks tokens, detector configuration, document identity, source, and attack metadata.
 

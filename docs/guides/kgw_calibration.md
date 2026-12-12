@@ -3,8 +3,9 @@
 Task 1 tests how reliable the reported false-positive rates are across documents and
 secret keys. It supplies Experimental Setup and the assigned H1/H4 calibration results.
 The KGW pipeline is implemented here; SynthID score extraction and detector adaptation
-remain with Members 2/3. Raw-token stopping-time curves and Signal Retention remain with
-Member 6. No detector mathematics in `eprocess.py` is changed by this work.
+remain with Members 2/3. Raw-token curves in `run_eval.py`, Signal Retention and the
+nominal deployment table are implemented; see `results/signal_retention_summary.csv` and
+`results/deployment_table.csv`. No detector mathematics in `eprocess.py` is changed by this work.
 Teammates pulling the completed results should start with
 [task1_handoff.md](task1_handoff.md) and `python3 scripts/verify_task1_handoff.py`.
 

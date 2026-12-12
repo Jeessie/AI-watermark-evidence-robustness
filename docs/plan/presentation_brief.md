@@ -8,9 +8,10 @@ splits and detector design.
 
 We treat a watermark decision as **evidence under optional stopping**, not as a one-shot
 score. On KGW, the e-process controls false positives on real human text and keeps detecting
-after controlled and adaptive rewriting. On SynthID-Text, clean and controlled-attacked text
-remain detectable, but the same detector ranking does not hold across families; SynthID
-adaptive-proxy and n2 attacks are not yet measured.
+after controlled and adaptive rewriting. On SynthID-Text, clean and attacked text remain
+detectable under the official rerun, but the same detector ranking does not hold across
+families; `avg` is earlier than Betmix on every SynthID condition. n2 adaptive is the only
+missing attack cell.
 
 ## Scope: what this deck can and cannot claim
 
@@ -19,16 +20,15 @@ adaptive-proxy and n2 attacks are not yet measured.
 | KGW clean calibration on 2,000 humans + 300 model controls, 20 fixed keys | `results/task1/` |
 | KGW controlled paraphrase (25/50/100%) and adaptive proxy | `results/attacks/`, `data/attack_final/openai/`, `data/attacked_adaptive_kgw.jsonl` |
 | SynthID-Text n5/n2 clean generation and cross-hardware extraction | `data/wm_synthid_n*.jsonl`, `logs/synthid_verification.log` |
-| H3 comparison on clean KGW/SynthID, KGW attacks, and SynthID n5 controlled attack, nominal thresholds | `results/h3/` |
-| Raw-token stopping and nominal `L*` implications | `results/h3/tables/`, `results/h3/deployment/inputs/`, `results/h3/attacks/synthid_n5_controlled/` |
+| H3 comparison on clean KGW/SynthID, KGW attacks, and the official DeepSeek SynthID n5 controlled/adaptive and n2 controlled attacks, nominal thresholds | `results/h3/`, `results/h3/attacks/synthid_deepseek_official/full/` |
+| Raw-token stopping, Signal Retention, and nominal `L*` implications | `results/h3/tables/`, `results/signal_retention_summary.csv`, `results/deployment_table.csv` |
 | Out of scope | Why |
 | --- | --- |
-| SynthID adaptive-proxy and n2 attacked results | Not delivered yet |
-| Alpha-matched SynthID and attacked operating points | H3 runner uses nominal thresholds |
+| SynthID n2 adaptive-proxy | Not delivered |
+| Alpha-matched 20-key SynthID operating points | Only key-0 held-out matching is available; H3 remains nominal |
 | `adaptive_oracle`, `cross_llm_2round` | Not implemented |
 | Human controlled cloud full run and local rejection attribution | Only midterm local human arm is committed |
-| Signal Retention `R`, final calibrated deployment table | Not implemented |
-| LaTeX report | Not started |
+| Calibrated deployment table | `results/deployment_table.csv` is nominal only |
 
 ## Ten-slide outline
 
@@ -112,22 +112,31 @@ Do not say: "95.5% coverage means the watermark is removed." It does not.
 Message: clean SynthID evidence is strong and reproducible, but Betmix is **not** the
 earliest detector on this family.
 
-Add the controlled attack result:
+Add the official DeepSeek rerun:
 
-- 200 documents, three nested fractions, all 600 rows valid.
-- 100% target: mean sentence coverage 94.2%, mean `token_kept` 57.7%, mean document
-  similarity 0.944.
-- Nominal alpha = 1%, key 0: `avg` detects 199/200 by 600 tokens (median 116); Betmix
-  detects 190/200 (median 188.5); `L*_raw` is 400 for `avg` and 500 for Betmix.
-- The attack used a different cloud model from the KGW runs. Within-family detector
-  comparisons are valid; cross-family attack-strength comparisons are not controlled.
+- n5 controlled 100%: mean sentence coverage 93.5%, mean `token_kept` 56.5%.
+- n5 adaptive: coverage 93.5%, mean `token_kept` 47.5%.
+- n2 controlled 100%: coverage 92.9%, mean `token_kept` 54.3%.
+- Nominal alpha = 1%, key 0, 600-token horizon:
+
+| Condition | `avg` detected (median) | Betmix detected (median) | `L*_raw` avg / Betmix |
+| --- | ---: | ---: | --- |
+| n5 controlled 100% | 195/200 (124) | 192/200 (189.5) | 500 / 600 |
+| n5 adaptive | 184/200 (194.5) | 168/200 (274) | 600 / >600 |
+| n2 controlled 100% | 200/200 (45.5) | 200/200 (95) | 150 / 300 |
+
+The attacker is fixed across all three SynthID conditions. Within-family detector
+comparisons are valid; cross-family attack-strength comparisons with the KGW runs are not
+controlled.
 
 ### 7. H3 is family-dependent
 
 - KGW: Betmix earlier than `avg` (17 vs 32 median raw tokens).
 - SynthID n5: `avg` earlier (15 vs 33).
 - SynthID n2: `avg` earlier (11.5 vs 32).
-- SynthID n5 controlled 100%: `avg` earlier (116 vs 188.5 median, 199/200 vs 190/200).
+- SynthID n5 controlled 100%: `avg` earlier (124 vs 189.5 median, 195/200 vs 192/200).
+- SynthID n5 adaptive: `avg` earlier (194.5 vs 274 median, 184/200 vs 168/200).
+- SynthID n2 controlled 100%: `avg` earlier (45.5 vs 95 median, both 200/200).
 - Prespecified decay weights improve SynthID Betmix but do not reverse the ordering.
 
 Message: H3 is supported on the tested KGW conditions and not supported as a universal
@@ -145,19 +154,27 @@ At nominal alpha = 1%, target 90% detection, using the tested raw-token grid:
 | KGW clean | Betmix | 50 |
 | KGW controlled 100% | fixed-z | 100 |
 | KGW controlled 100% | Betmix | 150 |
-| KGW adaptive proxy | fixed-z | 150 |
+| KGW adaptive proxy | fixed-z | 200 |
 | KGW adaptive proxy | Betmix | 300 |
 | SynthID n5 clean | avg | 25 |
 | SynthID n5 clean | Betmix | 50 |
-| SynthID n5 controlled 100% | avg | 400 |
-| SynthID n5 controlled 100% | Betmix | 500 |
+| SynthID n5 controlled 100% | avg | 500 |
+| SynthID n5 controlled 100% | Betmix | 600 |
+| SynthID n5 adaptive | avg | 600 |
+| SynthID n5 adaptive | Betmix | >600 |
+| SynthID n2 controlled 100% | avg | 150 |
+| SynthID n2 controlled 100% | Betmix | 300 |
 
 These are **nominal** and not calibrated operating points. The SynthID attacked rows use a
 different cloud model from the KGW rows; compare detectors within a family, not attack
 strength across families. They are still useful for the
-talk's "so what": strong rewriting roughly triples to sextuples the text budget on this
-grid, and the e-process is not automatically the shortest detector at a fixed nominal
-threshold.
+talk's "so what": strong rewriting triples to sextuples the text budget on this grid, and
+the e-process is not automatically the shortest detector at a fixed nominal threshold.
+
+Signal Retention gives the same picture without a threshold: KGW keeps 52.7% of its clean
+score offset after controlled 100% and 43.0% after adaptive; SynthID n5 keeps 26.2% and
+20.4%; SynthID n2 keeps 44.2% after controlled 100%. Source:
+`results/signal_retention_summary.csv`.
 
 If a table is needed in the appendix, generate it from
 `results/h3/deployment/inputs/` with `detection/deployment_table.py`, label every row
@@ -167,16 +184,17 @@ If a table is needed in the appendix, generate it from
 
 Put these on one slide, not in speaker notes:
 
-- No SynthID adaptive-proxy/n2 attacked sets: no cross-family robustness claim.
-- The SynthID attacked run uses a different cloud model from the KGW attacks; do not compare
+- SynthID n2 adaptive proxy is missing; no claim covers that cell.
+- The SynthID attacked runs use a different cloud model from the KGW attacks; do not compare
   attack-strength or `L*` magnitudes across families.
 - H3 power uses key 0; FPR uses the 20-key panel. These answer different questions.
-- Nominal thresholds are not alpha-matched operating points.
+- Nominal thresholds are not alpha-matched operating points. SynthID held-out matching is
+  key-0 only.
 - The e-process guarantee is conditional on the per-step null-mean bound; real fixed-key
   text is not proven to satisfy it by the sampling table alone.
 - 20 fixed keys are not a random sample; the mean is not an ANY-of-20 guarantee.
 - Human controlled cloud run and the 60–100 record manual audit are incomplete.
-- Signal Retention and the final calibrated deployment table are not available.
+- Signal Retention is available but descriptive; the deployment table is nominal only.
 
 ### 10. Takeaways and next questions
 
@@ -214,15 +232,19 @@ Put these on one slide, not in speaker notes:
 | H3 figure | `results/h3/figures/h3_power.png` |
 | SynthID nominal FPR | `results/h3/tables/fpr_key_bootstrap.csv` |
 | SynthID generation and determinism | `data/wm_synthid_n*.jsonl`, `logs/synthid_verification.log` |
-| SynthID n5 controlled attack and H3 | `data/attack_final/flash/attacked_synthid_n5_flash_wm.jsonl`, `results/h3/attacks/synthid_n5_controlled/` |
+| SynthID n5 controlled attack and H3 (archived) | `data/attack_final/flash/attacked_synthid_n5_flash_wm.jsonl`, `results/h3/attacks/synthid_n5_controlled/` |
+| Official SynthID n5 controlled/adaptive and n2 controlled | `results/h3/attacks/synthid_deepseek_official/full/`, `data/attack_final/deepseek_official/` |
+| Signal Retention | `results/signal_retention_summary.csv`, `results/signal_retention.csv` |
+| Deployment table | `results/deployment_table.csv` (nominal only) |
+| SynthID key-0 alpha matching | `results/h3/calibration/` |
 | Deployment inputs | `results/h3/deployment/inputs/` |
 | Blockers | `results/h3/audit/blockers.json` |
 
 ## Likely questions and short answers
 
 **Why is only part of SynthID attacked?**
-The n5 controlled run is complete. Adaptive proxy and n2 are still missing. We deliberately
-do not substitute simulated scores or KGW attacks for those missing real inputs.
+The official rerun covers n5 controlled, n5 adaptive and n2 controlled. Only n2 adaptive is
+missing. We deliberately do not substitute simulated scores or KGW attacks for it.
 
 **Why does Betmix lose on SynthID?**
 Generic methods consume the full 30-layer binomial null; bounded-mean betting consumes only
@@ -239,9 +261,9 @@ It is a detection result at a nominal threshold within a 600-token horizon. It i
 guarantee, and the required budget rises from 50 to 300 raw tokens on the tested grid.
 
 **What is the single most valuable missing experiment?**
-SynthID n5 adaptive proxy, followed by n2 controlled. The n5 controlled result already shows
-that the family-dependent H3 ordering survives rewriting; adaptive proxy tests whether it
-survives the stronger attack.
+SynthID n2 adaptive proxy. The n5 adaptive result already shows that the family-dependent
+H3 ordering survives the strongest delivered attack; n2 adaptive would complete the
+short-context ablation.
 
 ## One-day checklist
 

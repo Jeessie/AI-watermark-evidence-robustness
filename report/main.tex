@@ -1,0 +1,60 @@
+\documentclass[10pt]{article}
+
+% ---- Layout: 8 pages main text, <=15 pages including appendix and references ----
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{natbib}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{appendix}
+
+\setstretch{1.0}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\captionsetup{font=small,labelfont=bf}
+\bibliographystyle{plainnat}
+
+% Draft-only marker. Remove before submission.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\numbersource}[1]{\iffalse #1 \fi}
+
+\title{When Does AI-Watermark Evidence Hold Up?\\
+\large How Much Text Is Needed to Prove a Watermark Survives Rewriting}
+\author{CSCI 544 Group 4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Write after the results section is frozen. State the objective without jargon, the
+three main findings, the scope (KGW and SynthID-Text, fixed keys, raw-token budgets), and
+the main limitation.}
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_method}
+\input{sections/04_setup}
+\input{sections/05_results}
+\input{sections/06_discussion}
+
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{appendix}
+
+\end{document}

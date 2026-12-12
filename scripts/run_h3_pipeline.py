@@ -21,6 +21,19 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+# The official DeepSeek rerun supersedes the earlier third-party `flash` handoff for the
+# SynthID attack cohorts. Keep the old paths reachable for reproducing archived numbers.
+SYNTHID_ATTACK_PATHS = {
+    "official": {
+        "controlled": "data/attack_final/deepseek_official/attacked_{family}_deepseek_official_wm.jsonl",
+        "adaptive": "data/attack_final/deepseek_official/attacked_adaptive_{family}.jsonl",
+    },
+    "flash": {
+        "controlled": "data/attack_final/flash/attacked_{family}_flash_wm.jsonl",
+        "adaptive": "data/attacked_adaptive_{family}.jsonl",
+    },
+}
+
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -107,7 +120,9 @@ def extract_job(job):
     return str(out), len(records), "extracted"
 
 
-def build_jobs(out, keys, families, cohorts, limit=None):
+def build_jobs(out, keys, families, cohorts, limit=None, *, synthid_attacks="official"):
+    if synthid_attacks not in SYNTHID_ATTACK_PATHS:
+        raise ValueError(f"unknown synthid attack source: {synthid_attacks!r}")
     common = {"human_calibration": ("null", "data/task1/human_calibration.jsonl"),
               "human_test": ("null", "data/task1/human_test.jsonl"),
               "nowm": ("null", "data/task1/nowm.jsonl")}
@@ -121,11 +136,11 @@ def build_jobs(out, keys, families, cohorts, limit=None):
                            controlled=("attacked", "data/attack_final/openai/attacked_kgw_openai_wm.jsonl"),
                            adaptive=("attacked", "data/attacked_adaptive_kgw.jsonl"))
         else:
+            attack_paths = SYNTHID_ATTACK_PATHS[synthid_attacks]
             sources = dict(common,
                            wm=("wm", f"data/wm_{family}.jsonl"),
-                           controlled=("attacked",
-                                       f"data/attack_final/flash/attacked_{family}_flash_wm.jsonl"),
-                           adaptive=("attacked", f"data/attacked_adaptive_{family}.jsonl"))
+                           controlled=("attacked", attack_paths["controlled"].format(family=family)),
+                           adaptive=("attacked", attack_paths["adaptive"].format(family=family)))
         for cohort in cohorts:
             if cohort not in sources:
                 blockers.append({"family": family, "cohort": cohort, "missing": "unknown cohort",
@@ -157,6 +172,8 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="pilot only; full runs leave this unset")
     ap.add_argument("--stage", choices=("scores", "eval", "all"), default="all")
+    ap.add_argument("--synthid-attacks", choices=tuple(SYNTHID_ATTACK_PATHS), default="official",
+                    help="SynthID attacked inputs: official DeepSeek rerun (default) or archived flash handoff")
     ap.add_argument("--out", default="artifacts/h3")
     args = ap.parse_args()
     out = Path(args.out).resolve()
@@ -166,7 +183,8 @@ def main():
     keys = list(range(20)) if args.keys == ["all"] else [int(k) for k in args.keys]
     if not keys or any(key not in range(20) for key in keys):
         ap.error("keys must be frozen IDs 0..19")
-    jobs, paths, blockers = build_jobs(out, keys, args.families, args.cohorts, args.limit)
+    jobs, paths, blockers = build_jobs(out, keys, args.families, args.cohorts, args.limit,
+                                       synthid_attacks=args.synthid_attacks)
     (out / "blockers.json").write_text(json.dumps(blockers, indent=2), encoding="utf-8")
     print(f"{len(jobs)} score files; missing handoffs: {len(blockers)}", flush=True)
     if args.stage in ("scores", "all"):
