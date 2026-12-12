@@ -28,7 +28,7 @@ named handoff.
 | Cloud paraphrasing pipeline (pinned snapshot, cache, best-of-N, numeric equivalence, bidirectional NLI) | Done | `attacks/attack.py`, `attacks/cloud_paraphrase.py`, `attacks/paraphrase_quality.py`, `data/attack_final/openai/` |
 | Controlled KGW paraphrase run, 200 documents at three nested strengths | Done for KGW; human full run pending | [attack_results.md](../reports/attack_results.md) |
 | Adaptive proxy attack on 200 KGW documents, raw-token grid | Done for KGW | [adaptive_attack_results.md](../reports/adaptive_attack_results.md) |
-| Unified H3: bounded-score Bet/Betmix, decay weights, exact-binomial/peeking, raw-token curves, 20-key clustered FPR | Done for clean KGW/SynthID, KGW attacks, SynthID n5 controlled/adaptive and n2 controlled; n2 adaptive is the only missing cell | [h3_results.md](../reports/h3_results.md), `results/h3/`, `results/h3/attacks/synthid_deepseek_official/full/` |
+| Unified H3: bounded-score Bet/Betmix, decay weights, exact-binomial/peeking, raw-token curves, 20-key clustered FPR | Done for all clean and attacked KGW, SynthID n5, and SynthID n2 conditions (including n2 adaptive) | [h3_results.md](../reports/h3_results.md), `results/h3/`, `results/h3/attacks/synthid_deepseek_official/full/` |
 | Signal Retention `R` for every available attack/condition | Done (descriptive; document-bootstrap CI) | `detection/signal_retention.py`, `results/signal_retention.csv`, `results/signal_retention_summary.csv` |
 | Raw-token clock in the legacy evaluation runner | Done (additive `power_curve_raw.csv`, `stopping_raw.csv`, `stops_raw.csv`) | `detection/run_eval.py` |
 | Unified deployment table | Done at nominal thresholds; labeled `nominal_unfitted` | `scripts/build_deployment_table.py`, `results/deployment_table.csv` |
@@ -76,7 +76,7 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 | `configs/keys_20.json` frozen keys 0–19 | Done | `configs/keys_20.json` | — |
 | 20-key FPR scan + document-clustered bootstrap CI | Done (KGW clean; SynthID clean nominal in H3) | `results/task1/fpr_20key_bootstrap.csv`, `fpr_20key.png`, `results/h3/tables/fpr_key_bootstrap.csv` | SynthID key-0 held-out matching is now in `results/h3/calibration/`; a 20-key SynthID analogue remains optional |
 | Held-out 1,000/1,000 threshold matching | Done (KGW 20-key; SynthID key-0 generic runner) | `results/task1/alpha_match_oos.csv`, `detection/run_score_calibration.py`, `results/h3/calibration/` | Report SynthID as a single-key result, not a 20-key result |
-| Dedup on/off ablation | Done (KGW clean) | `results/task1/dedup_ablation.csv` | SynthID n-gram dedup counterpart |
+| Dedup on/off ablation | Done (KGW 20-key clean; SynthID n2/n5 key-0 2,000 humans) | `results/task1/dedup_ablation.csv`, `results/h3/calibration/synthid_dedup_ablation.csv` | — |
 | Joint Phase 2 calibration (SynthID + attacks + all detectors) | Done for KGW and SynthID key 0; nominal H3 plus held-out key-0 matches | `results/h3/tables/`, `results/h3/attacks/synthid_deepseek_official/full/`, `results/h3/calibration/` | Align H1/H4 wording and label nominal vs alpha-matched |
 | Integrate Experimental Setup + H1/H4 prose into the LaTeX report | Partial | `report/sections/04_setup.tex`, `results/task1/report_draft.md` | Fill the section from the recovered midterm hypotheses |
 
@@ -113,9 +113,9 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 | Bidirectional NLI gate + rejection attribution | Done | `candidate_outcomes` in `results/attacks/controlled_kgw/quality_summary.json` | — |
 | ≥ 90 % coverage at the 100 % target | Done for KGW (95.5 %), SynthID n5 (93.5 %) and n2 (92.9 %) | [attack_results.md](../reports/attack_results.md), `results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv` | Human controls only |
 | Full cloud run on the 200 human controls | Not started | No committed human output; `data/attack_final/openai/` has only the KGW 600-record run | Run `bash attacks/run_attack.sh final` with fixed paths |
-| Local 1.5B-retry1 vs. cloud-API rejection comparison | Not started | Midterm JSONL lacks per-candidate outcomes | Re-run the local backend to obtain attributable counts |
+| Local 1.5B-retry1 vs. cloud-API rejection comparison | Done | `results/attacks/local_vs_cloud_attribution.csv` (68.2% vs 95.5% mean coverage; `low_sim` 39.6% vs 3.2%, `num_drift` 9.0% vs 2.8%) | — |
 | Manual audit of 60–100 records | Partial: 5-document midterm spot check; 13 review decisions (12 reject, 1 approve) | `configs/attack_manual_review.json`, `manual_review` fields in `data/attacked_wm.jsonl`, [attack_results.md](../reports/attack_results.md) | Run the 60–100 sample by source and strength; record sample counts and outcomes |
-| SynthID attacked sets | Done: n5 controlled, n5 adaptive, n2 controlled (official DeepSeek rerun) | `data/attack_final/deepseek_official/`, `results/h3/attacks/synthid_deepseek_official/` | n2 adaptive only |
+| SynthID attacked sets | Done: n5 controlled, n5 adaptive, n2 controlled, and n2 adaptive | `data/attack_final/deepseek_official/`, `results/h3/attacks/synthid_deepseek_official/` | — |
 | Update `attack_results.md` / handoff after each run | Partial | Docs merged from the `attacks` branch and corrected | Add human/SynthID results when complete |
 
 ### Member 5: adaptive / detector-aware adversary (M2b, strong attack)
@@ -127,7 +127,7 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 | Raw-token detection grid | Partial (reproducible nominal curves) | `results/h3/deployment/inputs/kgw_g025_*.csv`, generated by `detection/run_h3.py`; the older `results/attacks/*/raw_token_power.csv` remains ad hoc | Recompute with calibrated thresholds; merge with Member 6's raw-token curves |
 | A1 detector-aware iterative search (white-box upper bound) | Not started | — | Implement `attack_type = adaptive_oracle` |
 | A2 cross-model two-round paragraph rewrite | Not started | — | Implement `attack_type = cross_llm_2round` |
-| SynthID stress tests | Done: n5 controlled/adaptive and n2 controlled published | `results/h3/attacks/synthid_deepseek_official/full/` | n2 adaptive only |
+| SynthID stress tests | Done: n5 controlled/adaptive and n2 controlled/adaptive published | `results/h3/attacks/synthid_deepseek_official/full/` | — |
 | Distinguish "L* rises" from "fails within 600 tokens" | Done (nominal; n5 adaptive Betmix is `>600`) | H3 stopping/no-stop tables, `results/deployment_table.csv` | Add alpha-matched curves if time permits |
 
 ### Member 6: raw-token alignment, Signal Retention, deployment table, writing
@@ -151,7 +151,7 @@ Headline numbers that may be quoted now (all conditional on the frozen design):
 - [x] Every attacked row used for detection has `valid = true`; invalid counts are reported.
 - [x] Signal Retention is paired by document/family/experiment/key and labeled descriptive.
 - [x] Every deployment row carries `threshold_policy=nominal_unfitted`.
-- [ ] `scripts/verify_kgw.py` fingerprints and `scripts/verify_task1_handoff.py` both pass on the
+- [x] `scripts/verify_kgw.py` fingerprints and `scripts/verify_task1_handoff.py` both pass on the
       final checkout.
 - [ ] The 68.6 % → ≥ 90 % paraphrasing fix is reported with rejection attribution and the
       manual audit sample size.

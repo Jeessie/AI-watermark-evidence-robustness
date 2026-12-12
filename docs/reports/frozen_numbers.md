@@ -22,6 +22,19 @@ any-key or ANY-of-20 guarantee.
 Held-out key 0: calibration target 0.60%, test Betmix FPR 0.20%, watermarked TPR 100% at
 600 tokens. Source: `results/task1/alpha_match_oos.csv`.
 
+### SynthID n-gram deduplication ablation (key 0, 2,000 humans, alpha = 1%)
+
+Source: `results/h3/calibration/synthid_dedup_ablation.csv` (pooled `human_calibration` + `human_test`, key 0, nominal α = 1%).
+
+| Config | Dedup | Mean scored positions | Betmix FPR | `avg` FPR | Fixed binomial FPR | Peeking binomial FPR |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SynthID n2 | ON | 301.1 | 0.05% (1/2,000) | 0.05% (1/2,000) | 0.60% (12/2,000) | 10.25% (205/2,000) |
+| SynthID n2 | OFF | 599.0 | 0.55% (11/2,000) | 0.45% (9/2,000) | 1.75% (35/2,000) | 13.15% (263/2,000) |
+| SynthID n5 | ON | 581.7 | 0.05% (1/2,000) | 0.10% (2/2,000) | 0.40% (8/2,000) | 10.25% (205/2,000) |
+| SynthID n5 | OFF | 596.0 | 0.10% (2/2,000) | 0.15% (3/2,000) | 0.45% (9/2,000) | 10.65% (213/2,000) |
+
+Short-context `n2` repeats nearly half of all positions on 600-token human text, so disabling deduplication inflates false positives sharply (e.g., `fixed_binomial` 0.60% → 1.75%, `betmix` 0.05% → 0.55%). Long-context `n5` repeats only ~2.4% of positions, so deduplication has minimal effect on its FPR.
+
 ## 2. Attack quality
 
 | Condition | Documents | Valid | Mean 100% coverage | Mean `token_kept` | Mean similarity |
@@ -31,10 +44,28 @@ Held-out key 0: calibration target 0.60%, test Betmix FPR 0.20%, watermarked TPR
 | SynthID n5 controlled | 200 | 600/600 | 93.5% | 0.565 | 0.942 |
 | SynthID n5 adaptive | 200 | 200/200 | 93.5% | 0.475 | 0.933 |
 | SynthID n2 controlled | 200 | 600/600 | 92.9% | 0.543 | 0.949 |
+| SynthID n2 adaptive | 200 | 200/200 | 93.3% | 0.472 | 0.942 |
 
 Sources: `results/attacks/controlled_kgw/quality_summary.json`,
 `results/attacks/adaptive_proxy_kgw/quality_summary.json`,
 `results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv`.
+
+### Local 1.5B-retry1 vs. Cloud Best-of-3 rejection attribution (KGW, 100% target, 4,492 eligible sentences)
+
+Source: `results/attacks/local_vs_cloud_attribution.csv`.
+
+| Outcome | Local 1.5B-retry1 (6,509 attempts) | Cloud Best-of-3 (13,476 candidates) |
+| --- | ---: | ---: |
+| `accepted` | 2,984 (45.84%) | 11,801 (87.57%) |
+| `low_sim` | 2,579 (39.62%) | 434 (3.22%) |
+| `nli_fail` | — (no NLI gate) | 192 (1.42%) |
+| `num_drift` | 585 (8.99%) | 379 (2.81%) |
+| `word_ratio` | 241 (3.70%) | 70 (0.52%) |
+| `identical` | 7 (0.11%) | 544 (4.04%) |
+| `incomplete` | 73 (1.12%) | 53 (0.39%) |
+| `newline` | 40 (0.61%) | 3 (0.02%) |
+
+Mean document coverage rises from 68.2% (2,984/4,492 rewritten) on local `Qwen2.5-1.5B-Instruct` to 95.5% (4,265/4,492 rewritten) on Cloud Best-of-3, while adding a bidirectional NLI gate that intercepts 192 semantic reversals missed by cosine similarity alone.
 
 ## 3. H3 detector comparison (nominal alpha = 1%, key 0, raw tokens)
 
@@ -56,6 +87,8 @@ Sources: `results/attacks/controlled_kgw/quality_summary.json`,
 | SynthID n2 clean | avg | 200/200 | 11.5 | 21 | 25 |
 | SynthID n2 controlled 100% | Betmix | 200/200 | 95 | 226.2 | 300 |
 | SynthID n2 controlled 100% | avg | 200/200 | 45.5 | 144.3 | 150 |
+| SynthID n2 adaptive | Betmix | 200/200 | 124 | 263.4 | 300 |
+| SynthID n2 adaptive | avg | 200/200 | 61 | 186 | 200 |
 
 Sources: `docs/reports/h3_results.md`, `results/h3/attacks/synthid_deepseek_official/full/stopping.csv`,
 `results/deployment_table.csv`. `L*` is the first tested budget reaching 90% detection on
@@ -80,6 +113,8 @@ the 20-key Task 1 design.
 | n5 | Betmix (adaptive) | — | — | — | 84.0% |
 | n2 | avg | 0.1% | 0.2% | 100% | 100% |
 | n2 | Betmix | 0.1% | 0.2% | 100% | 100% |
+| n2 | avg (adaptive) | — | — | — | 100% |
+| n2 | Betmix (adaptive) | — | — | — | 100% |
 
 ## 4. Signal retention
 
@@ -99,6 +134,7 @@ the 20-key Task 1 design.
 | SynthID n2 | nested 25% | 0.841 | 0.834–0.849 |
 | SynthID n2 | nested 50% | 0.711 | 0.695–0.715 |
 | SynthID n2 | nested 100% | 0.442 | 0.427–0.457 |
+| SynthID n2 | adaptive proxy | 0.388 | 0.374–0.403 |
 
 `R` is descriptive. It does not by itself imply a detection rate or a false-positive
 guarantee.
@@ -126,6 +162,8 @@ At alpha = 1%, target 90% detection:
 | SynthID n2 | clean | Betmix | 50 |
 | SynthID n2 | controlled 100% | avg | 150 |
 | SynthID n2 | controlled 100% | Betmix | 300 |
+| SynthID n2 | adaptive | avg | 200 |
+| SynthID n2 | adaptive | Betmix | 300 |
 
 ## 6. Claims that require a qualifier
 
@@ -136,6 +174,6 @@ At alpha = 1%, target 90% detection:
   model. Within-family detector comparisons are valid; cross-family attack-strength
   comparisons are not controlled.
 - The ideal-null simulation validates the implementation, not real-text calibration.
-- SynthID n2 adaptive proxy and `adaptive_oracle` / `cross_llm_2round` are missing.
+- `adaptive_oracle` and `cross_llm_2round` are deferred to Future Work.
 - The human controlled cloud run and the 60–100 record manual audit are incomplete; the
   midterm local human attack arm remains the human false-positive control.

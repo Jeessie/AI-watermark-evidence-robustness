@@ -1,0 +1,9 @@
+outcome,local_15b_count,local_15b_share,cloud_bestof3_count,cloud_bestof3_share
+accepted,2984,0.458442,11801,0.875705
+low_sim,2579,0.396221,434,0.032205
+nli_fail,0,0.0,192,0.014248
+num_drift,585,0.089876,379,0.028124
+word_ratio,241,0.037026,70,0.005194
+identical,7,0.001075,544,0.040368
+newline,40,0.006145,3,0.000223
+incomplete,73,0.011215,53,0.003933

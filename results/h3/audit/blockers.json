@@ -1,14 +1,10 @@
 [
   {
     "owner": "attack workstreams (Members 4/5)",
-    "missing": "Real SynthID n2 nested_25/50/100 attacked JSONL with valid/quality/provenance; the n5 controlled set is delivered"
-  },
-  {
-    "owner": "attack workstreams (Members 4/5)",
-    "missing": "Real SynthID n5/n2 adaptive_proxy JSONL; adaptive_oracle/cross_llm_2round when implemented"
+    "missing": "All KGW and SynthID (n5/n2 controlled and adaptive_proxy) attacked sets are delivered; adaptive_oracle, cross_llm_2round, and optional human cloud rerun remain future work"
   },
   {
     "owner": "calibration and report workstreams (Members 1/6)",
-    "follow_up": "Held-out alpha-matched integration; the H3 runner reports nominal thresholds"
+    "follow_up": "20-key held-out alpha-matched integration for SynthID (key-0 held-out matching and key-0 dedup on/off ablation are delivered in results/h3/calibration/); H3 and deployment_table.csv remain nominal_unfitted"
   }
 ]

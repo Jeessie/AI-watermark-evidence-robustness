@@ -3,6 +3,7 @@ kgw,kgw_g025,0,adaptive_proxy,1.0,200,0.624905,0.411609,0.430172,0.424312,0.2366
 kgw,kgw_g025,0,nested_100,1.0,200,0.624905,0.447863,0.526763,0.525643,0.228343,0.833369,descriptive paired score ratio; not a detection guarantee,0.515601,0.538255
 kgw,kgw_g025,0,nested_25,0.25,200,0.624905,0.576524,0.870728,0.872041,0.717903,0.954724,descriptive paired score ratio; not a detection guarantee,0.865325,0.876569
 kgw,kgw_g025,0,nested_50,0.5,200,0.624905,0.534322,0.757681,0.758467,0.535196,0.904328,descriptive paired score ratio; not a detection guarantee,0.750422,0.765424
+synthid,synthid_m30_n2,0,adaptive_proxy,,200,0.644983,0.55656,0.388046,0.379698,0.143668,0.814718,descriptive paired score ratio; not a detection guarantee,0.373983,0.402685
 synthid,synthid_m30_n2,0,nested_100,,200,0.644983,0.564408,0.441688,0.435082,0.185681,0.867311,descriptive paired score ratio; not a detection guarantee,0.426885,0.456346
 synthid,synthid_m30_n2,0,nested_25,,200,0.644983,0.622117,0.841462,0.843359,0.671668,0.988416,descriptive paired score ratio; not a detection guarantee,0.833913,0.848527
 synthid,synthid_m30_n2,0,nested_50,,200,0.644983,0.602393,0.705033,0.71117,0.49936,0.958076,descriptive paired score ratio; not a detection guarantee,0.694343,0.715384
