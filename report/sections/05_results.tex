@@ -1,28 +1,224 @@
 \section{Results}
+\label{sec:results}
 
 \subsection{Calibration and false positives}
-\todo{Report the KGW 20-key mean FPR, the clustered interval, the worst key, one-shot versus
-peeking controls, and the deduplication ablation. Source:
-\texttt{results/task1/}. State clearly that the mean over fixed keys is not an any-key
-guarantee.}
+
+% source: results/task1/fpr_20key_bootstrap.csv
+\textbf{Repeated testing increased false positives.} When applied once after 600 tokens, the
+KGW $z$-test flagged an average of 2.98\% of human passages across the 20 keys. With the same
+threshold applied after every token, it flagged 20.64\%. A passage could cross the threshold
+briefly and finish below it. Counting any such crossing gave the test many opportunities to
+produce a false alarm. Even the single test exceeded the target. Repeated checks amplified that
+error.
+
+Betmix, which accounts for repeated checks and counts each KGW token pair once, stayed below
+the target on average across the 20 fixed KGW keys. Its mean false positive rate was 0.63\% on
+human text (95\% confidence interval 0.56\%--0.71\%) and 0.58\% on unwatermarked model output
+(0.40\%--0.78\%). The highest rates for individual keys were 1.40\% and 1.33\%, respectively.
+The average met the 1\% target in both control sets, although some individual keys exceeded it.
+This analysis does not estimate the error rate of a search that accepts a match on any key.
+
+% source: results/task1/alpha_match_oos.csv
+% The adjusted z-test result comes from test_z_fpr in the key 0 Betmix row with dedup=True. The
+% frozen summary reports only the Betmix side of this comparison.
+\textbf{Held-out calibration.} In a separate key~0 experiment, we used Betmix's observed false
+positive rate of 0.60\% on the calibration set as the target for choosing a fixed $z$-test
+threshold. We kept the Betmix threshold unchanged. On the independent human test set, Betmix
+flagged 0.20\% of passages and the adjusted $z$-test flagged 0.40\%. Both detected all original
+watermarked KGW passages by 600 tokens. The difference between the calibration and test rates
+illustrates the uncertainty in estimating rare errors from a limited sample. We report this
+calibration check separately. All subsequent detection results use the original nominal 1\%
+thresholds.
+
+% source: results/h3/calibration/synthid_dedup_ablation.csv
+\textbf{Repeated contexts.} We tested the effect of repeated contexts on all 2,000 human
+passages using SynthID key~0. For n2, counting each context once reduced the average number of
+scored positions from 599.0 to 301.1 per human passage. Betmix false positives fell from 0.55\%
+to 0.05\%, or from 11 passages to one out of 2,000. With n5, the same rule reduced the average
+from 596.0 to 581.7 positions, and the false positive rate fell from 0.10\% to 0.05\%. The
+effect was larger for n2. A single preceding token often recurs within a passage, whereas an
+entire four-token context repeats less often. The rule therefore removes much more repeated
+evidence in n2.
 
 \subsection{Controlled rewriting}
-\todo{Report KGW coverage and raw-token stopping curves for 25/50/100\%, then the SynthID n5
-and n2 controlled runs. Source: \texttt{results/h3/tables/},
-\texttt{results/h3/attacks/synthid\_deepseek\_official/}.}
 
-\subsection{Adaptive and detector-aware rewriting}
-\todo{Report KGW adaptive proxy and SynthID n5 adaptive proxy. Distinguish a longer required
-budget from failure within the 600-token horizon. Source:
-\texttt{results/attacks/adaptive\_proxy\_kgw/},
-\texttt{results/h3/attacks/synthid\_deepseek\_official/}.}
+% source: results/attacks/local_vs_cloud_attribution.csv
+% source: results/attacks/controlled_kgw/quality_summary.json
+% source: results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv
+% Source check: docs/reports/frozen_numbers.md reports 68.2% for the local retry comparison.
+% The attribution CSV contains attempt counts only. The earlier data/attacked_wm.jsonl averages
+% 68.6% across all 200 full-target records. Do not substitute one run for the other.
+\textbf{Extent of rewriting.} At the 100\% target, the cloud system rewrote 4,265 of 4,492
+eligible KGW sentences. Averaging the fraction rewritten within each passage gave 95.5\%. This
+average gives each passage equal weight, regardless of its sentence count.
+
+The rejection analysis compared individual attempts by the local model with individual cloud
+candidates. Low similarity accounted for 39.62\% of local attempts and 3.22\% of cloud
+candidates. The additional check for changes in meaning rejected another 1.42\% of cloud
+candidates. Since the cloud system could choose among several alternatives, rejecting a
+candidate did not necessarily leave the sentence unchanged.
+
+For SynthID, the system rewrote 93.5\% of eligible sentences for n5 and 92.9\% for n2. Mean
+similarity to the original passage was 0.942 and 0.949, respectively. These automated measures
+suggest that the rewrites preserved the general content. They cannot establish that every
+factual claim survived.
+
+% source: results/h3/tables/power_curve.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/power_curve.csv
+% source: results/deployment_table.csv
+% The counts below are read directly from the KGW power curve at key_id=0, detector=betmix,
+% alpha=0.01, dedup=True. They supplement the frozen summary.
+\textbf{Detection at different passage lengths.} At 50 tokens, Betmix identified 196 of the 200
+original KGW passages. The count fell to 176, 148, and 86 as the rewrite target rose to 25\%,
+50\%, and 100\%. With 150 tokens available, it identified 182 of the 200 passages even at the
+highest target. A study restricted to 50 tokens would therefore have missed much of the
+evidence that remained after rewriting.
+
+On the original passages, Betmix reached 90\% detection by 50 tokens in all three settings. At
+the 100\% rewrite target, the first qualifying length rose to 150 tokens for KGW, 300 for n2,
+and 600 for n5. The intermediate conditions in Table~\ref{tab:reading-length} show that the
+increase was particularly steep for n5 when rewriting expanded from half to all eligible
+sentences.
+
+% source: results/h3/tables/power_curve.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/power_curve.csv
+% source: results/deployment_table.csv
+% Derived check: each cell is the smallest raw_token_budget with rate >= 0.90. All rows have
+% threshold_policy=nominal_unfitted. All 30 cells agree with the deployment CSV and the
+% underlying curves. The 25% and 50% columns supplement the frozen snapshot.
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{First tested length reaching 90\% detection ($L^*$), in raw tokens. All rows use
+  key~0 and a nominal 1\% threshold. Percentages indicate the share of eligible sentences
+  targeted. A dash means the detector remained below 90\% through 600 tokens.}
+  \label{tab:reading-length}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+    \toprule
+    Watermark & Detector & Original & 25\% & 50\% & 100\% & Adaptive \\
+    \midrule
+    KGW & Betmix & 50 & 75 & 75 & 150 & 300 \\
+    KGW & \texttt{avg} & 75 & 100 & 150 & 300 & 400 \\
+    \addlinespace[3pt]
+    SynthID n5 & Betmix & 50 & 100 & 150 & 600 & --- \\
+    SynthID n5 & \texttt{avg} & 25 & 75 & 150 & 500 & 600 \\
+    \addlinespace[3pt]
+    SynthID n2 & Betmix & 50 & 75 & 150 & 300 & 300 \\
+    SynthID n2 & \texttt{avg} & 25 & 50 & 75 & 150 & 200 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{Adaptive rewriting}
+
+% source: results/attacks/controlled_kgw/quality_summary.json
+% source: results/attacks/adaptive_proxy_kgw/quality_summary.json
+% source: results/h3/tables/stopping.csv
+% source: results/deployment_table.csv
+For KGW, the full controlled and adaptive procedures each rewrote an average of 95.5\% of
+eligible sentences. Under adaptive rewriting, the share of original tokens retained fell from
+67.7\% to 58.6\%, while mean similarity after adaptive rewriting was 0.960. Betmix detected 198
+of 200 passages by 600 tokens in both conditions. Yet the first length reaching 90\% detection
+doubled from 150 to 300 tokens. Reporting only the final count would conceal this delay.
+
+% source: results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+% source: results/deployment_table.csv
+For SynthID n5, sentence coverage also stayed constant at 93.5\%, while token retention fell
+from 56.5\% to 47.5\%. Here the extra rewriting affected the final count as well. Betmix
+detection fell from 192 to 168 of 200 passages. Both detectors still identified all 200
+adaptive n2 rewrites. Across the conditions in Table~\ref{tab:reading-length}, only Betmix on
+adaptive n5 failed to reach 90\% detection within 600 tokens. This experiment leaves open
+whether longer passages would close the gap.
 
 \subsection{Detector comparison}
-\todo{Report H3: Betmix versus the generic average e-process. State that the ordering is
-family-dependent and survives the controlled SynthID attack. Include paired tests and
-nominal FPR. Source: \texttt{results/h3/tables/}, \texttt{docs/reports/h3\_results.md}.}
 
-\subsection{Signal retention and deployment}
-\todo{Report $R$ by attack family and the raw-token $L^*$ table. Label every row
-\texttt{nominal\_unfitted}. Source: \texttt{results/signal\_retention\_summary.csv},
-\texttt{results/deployment\_table.csv}.}
+% source: results/h3/tables/stopping.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Detection frequency and timing at the nominal 1\% threshold. Counts give the number
+  of passages detected by 600 tokens out of 200 per condition. Medians give the first detection
+  length in raw tokens among detected passages. All rows use key~0. Controlled rewriting
+  targets 100\% of eligible sentences.}
+  \label{tab:detection-time}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Detected by 600 tokens} & \multicolumn{2}{c}{Median tokens to detection} \\
+    \cmidrule(lr){3-4}\cmidrule(l){5-6}
+    Watermark & Rewrite & Betmix & \texttt{avg} & Betmix & \texttt{avg} \\
+    \midrule
+    KGW & None & 200 & 200 & 17 & 32 \\
+    KGW & Controlled & 198 & 198 & 61.5 & 93 \\
+    KGW & Adaptive & 198 & 195 & 89.5 & 154 \\
+    \addlinespace[3pt]
+    SynthID n5 & None & 200 & 200 & 33 & 15 \\
+    SynthID n5 & Controlled & 192 & 195 & 189.5 & 124 \\
+    SynthID n5 & Adaptive & 168 & 184 & 274 & 194.5 \\
+    \addlinespace[3pt]
+    SynthID n2 & None & 200 & 200 & 32 & 11.5 \\
+    SynthID n2 & Controlled & 200 & 200 & 95 & 45.5 \\
+    SynthID n2 & Adaptive & 200 & 200 & 124 & 61 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+% source: results/h3/tables/stopping.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+% source: results/h3/calibration/synthid_dedup_ablation.csv
+Table~\ref{tab:detection-time} shows that the prediction of earlier detection by Betmix held
+only for KGW. Betmix had a lower median detection length than \texttt{avg} on original and
+rewritten KGW passages. The order reversed in both SynthID settings. The comparison is
+particularly clear for adaptive n2, where both detectors identified every passage. The median
+was 61 tokens for \texttt{avg} and 124 for Betmix. Since neither detector missed a passage, the
+difference cannot be explained by excluding harder examples from one median.
+
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+% source: data/attack_final/deepseek_official/attacked_adaptive_synthid_n5.jsonl
+% source: data/attack_final/deepseek_official/attacked_synthid_n5_deepseek_official_wm.jsonl
+% Additional analysis outside the frozen snapshot. See detection/extract_synthid_scores.py,
+% detection/run_h3.py and configs/h3_detector.json. Replayed extract_records and record_curves
+% on official n5 key 0 with deduplication. Applied first_stops at alpha=0.01 and a two-sided
+% exact binomial test to discordant pairs. Totals and medians match full/stopping.csv.
+In an exploratory analysis of n5, we used a two-sided exact McNemar test to compare detection
+by 600 tokens on the same passages. Under full controlled rewriting, \texttt{avg} alone
+detected three passages and Betmix alone detected none ($p = 0.25$). This provides limited
+evidence of a difference in final detection rates. Under adaptive rewriting, \texttt{avg} alone
+detected 16 passages and Betmix alone detected none ($p < 0.001$). The advantage under adaptive
+rewriting therefore extended beyond detection speed.
+
+% source: results/h3/calibration/synthid_dedup_ablation.csv
+With key~0 and repeated contexts excluded, the n5 false positive rates on the full human
+control set were 0.10\% for \texttt{avg} and 0.05\% for Betmix. For n2, both rates were 0.05\%.
+The detectors shared the same nominal threshold, but their observed error rates could differ.
+The comparison therefore describes performance at the chosen settings. It does not establish
+which detector would perform better at exactly equal false positive rates.
+
+\subsection{Signal retention and practical reading lengths}
+
+% source: results/signal_retention_summary.csv
+% source: results/signal_retention.csv
+% source: detection/signal_retention.py
+% source: detection/calibration.py
+Signal retention measures the fraction of the original score above the unwatermarked baseline
+that remains after rewriting. We calculated this fraction for each original passage and its
+rewrite, then averaged across passages. For KGW, mean retention declined from 87.1\% at the
+25\% target to 75.8\% at 50\% and 52.7\% at 100\%. Adaptive rewriting reduced it further to
+43.0\% (95\% confidence interval 41.9\%--44.2\%).
+
+% source: results/signal_retention_summary.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+% source: results/deployment_table.csv
+After adaptive rewriting, n2 retained 38.8\% of its original signal and n5 retained 20.4\%. The
+longer context in n5 may make its signal more sensitive to edits. Even so, \texttt{avg}
+detected 184 of 200 adaptive n5 rewrites by 600 tokens. Signal retention describes the average
+strength of the remaining pattern across the full rewrite. Detection depends on whether the
+evidence accumulated within the reading limit crosses the threshold.
+
+% source: results/deployment_table.csv
+For a reader limited to 300 tokens, Betmix reached the 90\% target on adaptive KGW and n2
+passages. For adaptive n5, neither of the two detectors reached the target at 300 tokens. At
+600 tokens, \texttt{avg} reached it and Betmix remained below it. These lengths are the first
+successful points on our test grid. They estimate performance across the study sample and
+cannot guarantee detection in an individual passage.

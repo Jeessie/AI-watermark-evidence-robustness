@@ -1,22 +1,168 @@
 \section{Experimental Design}
+\label{sec:experimental-design}
 
-\subsection{Data and splits}
-\todo{2,000 human continuations, 300 generation prompts, 300 unwatermarked model outputs,
-200 watermarked documents per family/configuration, frozen 1,000/1,000 human split. Source:
-\texttt{data/task1/manifest.json}, \texttt{docs/guides/task1\_handoff.md}.}
+Our central question was whether rewriting delays watermark detection or prevents it within the
+available text. We compared each passage with rewrites of increasing strength and measured how
+often the detector succeeded as it read more text. In parallel, we measured how often it
+incorrectly flagged human writing and model output generated without a watermark.
 
-\subsection{Frozen keys and hardware}
-\todo{20 fixed KGW keys and 20 fixed SynthID key sets; cross-machine fingerprints. Source:
-\texttt{configs/keys\_20.json}, \texttt{configs/SynthID\_keys\_20.json},
-\texttt{logs/synthid\_verification.log}.}
+\subsection{Data and experimental controls}
 
-\subsection{Attacks}
-\todo{Controlled nested 25/50/100\%, adaptive proxy, and the official DeepSeek rerun for
-SynthID. Report sentence coverage, token retention, similarity, and candidate rejection
-attribution. Source: \texttt{results/attacks/},
-\texttt{results/h3/attacks/synthid\_deepseek\_official/}.}
+% source: data/task1/manifest.json
+% source: data/task1/nowm_manifest.json
+% source: data/task1/prompts.jsonl
+% source: data/task1/nowm.jsonl
+% source: data/wm.jsonl
+% source: data/wm_synthid_n2.jsonl
+% source: data/wm_synthid_n5.jsonl
+% source: data/wm_synthid_n2_manifest.json
+% source: data/wm_synthid_n5_manifest.json
+% source: results/h3/tables/stopping.csv
+We drew 300 prompts of 50 tokens each from C4, a collection of web documents. Qwen2.5-1.5B
+generated one unwatermarked continuation per prompt. For each of three watermark settings, we
+generated one continuation from each of the same 200 prompts. This kept the topics comparable
+across settings. Each original continuation contained 600 tokens. We excluded the prompt from
+the reported reading length.
 
-\subsection{Hypotheses}
-\todo{Insert the exact H1--H4 statements from the midterm report before this section is
-merged. Do not paraphrase from memory. For each, state the experiment, metric, and decision
-rule.}
+% source: configs/KGW_g025.json
+% source: configs/SynthID_m30_n2.json
+% source: configs/SynthID_m30_n5.json
+% source: detection/extract_flags.py
+% source: detection/extract_synthid_scores.py
+The first setting used KGW, which favors a secret subset of possible next tokens during
+generation. The other two used SynthID-Text with different context lengths. SynthID n2 scores a
+token using the preceding token, while n5 uses the preceding four tokens. A single edit can
+therefore change the context for several subsequent tokens in n5. Comparing the two settings
+allowed us to examine whether this difference affected detection after rewriting.
+
+% source: data/task1/manifest.json
+% source: data/task1/human.jsonl
+% source: data/task1/human_calibration.jsonl
+% source: data/task1/human_test.jsonl
+% source: prepare_data.py
+% source: results/task1/audit.json
+% source: results/task1/alpha_match_oos.csv
+We selected 2,000 human-written continuations of the same length from a separate set of C4
+documents. The two control sets serve different purposes. Human passages measure the risk of
+incorrectly flagging human writing. Unwatermarked model outputs test whether the detector
+responds to features of generated text even when the model did not embed a watermark.
+
+We fixed the human split before calibration. The 1,000 calibration passages included all
+previously examined human examples. We reserved the remaining 1,000 for testing. We used the
+full human set to describe performance at thresholds chosen in advance. Whenever we estimated a
+threshold from the data, we evaluated it on the reserved set.
+
+\subsection{Keys and reproducibility}
+
+% source: configs/keys_20.json
+% source: configs/SynthID_keys_20.json
+% source: logs/synthid_verification.log
+% source: kgw_cpu.py
+% source: synthid_cpu.py
+% source: scripts/verify_kgw.py
+% source: results/task1/fpr_20key_bootstrap.csv
+A watermark key determines which token patterns contribute evidence. We fixed 20 KGW keys and
+20 SynthID key sets before evaluation. We used all 20 KGW keys to measure variation in false
+positives. For the main detection comparisons, we used the first key in each setting (key~0)
+for both generation and detection. This design measures performance when the detector knows
+which key to check.
+
+To ensure that generation and detection used the same patterns, we generated the KGW token
+lists and the SynthID sampling table on the CPU. For SynthID, we compared checksums of the
+token scores across machines. For both SynthID settings, the CPU and all three GPU models
+produced identical token scores on the original watermarked passages.
+
+\subsection{Rewriting protocols}
+
+% source: attacks/attack.py
+% source: attacks/paraphrase_quality.py
+% source: results/attacks/local_vs_cloud_attribution.csv
+% source: results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv
+\textbf{Controlled rewriting.} We assigned the complete sentences in each passage a random
+order. We used the first 25\%, 50\%, or 100\% of this list to select sentences for rewriting,
+preserving their original order in the passage. We left any incomplete final sentence
+unchanged. Each higher level retained the same replacements from the lower level and added more
+sentences. This design isolates the effect of expanding the rewrite within a passage.
+
+We requested three alternatives for each eligible sentence and reused the candidates across
+rewrite levels. We rejected incomplete or identical candidates, large changes in length, and
+changes to numerical values. We also required high semantic similarity and used a language
+model to check whether each sentence implied the other. This second check helps identify cases
+where a rewrite preserves the topic but changes a claim. Among the candidates that passed, we
+selected the one with the largest change in tokens. If none passed, we kept the original
+sentence.
+
+% source: attacks/adaptive_attack.py
+% source: results/attacks/adaptive_proxy_kgw/quality_summary.json
+% source: results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv
+% source: docs/reports/attack_results.md
+\textbf{Adaptive rewriting.} We first attempted to rewrite every eligible sentence. In a second
+round, we asked the model to revise successful replacements again. We accepted a revision only
+if it increased the token edit ratio relative to the original and passed the same quality
+checks. The rewriter used token changes as a proxy for disrupting the watermark. It never
+queried the detector or received the secret key.
+
+% source: data/attack_final/openai/attacked_kgw_openai_wm.jsonl
+% source: data/attacked_adaptive_kgw.jsonl
+% source: data/attack_final/deepseek_official/attacked_synthid_n5_deepseek_official_wm.jsonl
+% source: data/attack_final/deepseek_official/attacked_synthid_n2_deepseek_official_wm.jsonl
+% source: data/attack_final/deepseek_official/attacked_adaptive_synthid_n5.jsonl
+% source: data/attack_final/deepseek_official/attacked_adaptive_synthid_n2.jsonl
+% Run selection: eb67859 (2026-12-12) supplies adaptive n2. f3fd2d6 (2026-12-10) supplies
+% controlled n2, controlled n5 and adaptive n5. The earlier controlled n5 run in
+% data/attack_final/flash/ is excluded. Model names follow attack_config.model and
+% results/h3/attacks/synthid_deepseek_official/README.md.
+We used GPT-5.4-mini to rewrite KGW passages and DeepSeek V4.1 Flash to rewrite SynthID
+passages. Both detectors evaluated the same rewrites within each condition. Differences between
+KGW and SynthID may also reflect the choice of rewriting model.
+
+\subsection{Hypotheses and evaluation criteria}
+
+% Editorial note: H1–H4 identify the analyses assigned in docs/plan/final_report_plan.md.
+% Verify the original hypothesis wording against the midterm report before submission.
+% source: results/task1/fpr_20key_bootstrap.csv
+% source: results/task1/alpha_match_oos.csv
+% source: detection/run_calibration.py
+% source: detection/run_eval.py
+% source: detection/calibration.py
+\textbf{False positives (H1).} We set the detection threshold in advance for a nominal false
+positive rate of 1\%. We then measured whether Betmix met this target on unwatermarked
+passages. The distinction matters because real text may violate the assumptions used to set the
+threshold. We compared two ways to apply the KGW $z$-test to the same token scores. The first
+made one decision at the end of the passage. The second checked after each token and flagged
+the passage if the score ever crossed the threshold. Both $z$-tests counted repeated token
+pairs. We estimated 95\% confidence intervals by resampling whole documents. Keeping all key
+outcomes for each document together accounts for the reuse of the same text across keys.
+
+% source: configs/h3_detector.json
+% source: detection/run_h3.py
+% source: results/deployment_table.csv
+\textbf{Robustness to rewriting (H2).} We recorded the first token at which evidence crossed
+the detection threshold. Reading length includes every continuation token, even when the
+detector skips a position. We evaluated detection at 25, 50, 75, 100, 150, 200, 300, 400, 500,
+and 600 tokens. If a rewrite ended early, its evidence remained unchanged for the remaining
+lengths. We defined $L^*$ as the first tested length at which the detector identified at least
+90\% of the 200 watermarked passages. We compared this length before and after rewriting. We
+reported any failure to reach the target by 600 tokens separately.
+
+% source: detection/eprocess.py
+% source: detection/run_h3.py
+% source: results/h3/tables/stopping.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+\textbf{Detector comparison (H3).} We tested whether Betmix detected watermarks earlier than
+the averaging detector (\texttt{avg}). Betmix accumulates evidence directly from watermark
+scores. The averaging detector first measures how unusual each score would be in unwatermarked
+text. It then averages two running estimates of the evidence. We compared median detection
+lengths among detected passages and reported the total detected by 600 tokens. A detector that
+misses difficult passages can appear faster if we consider its median alone.
+
+% source: detection/extract_flags.py
+% source: detection/extract_synthid_scores.py
+% source: results/task1/dedup_ablation.csv
+% source: results/h3/calibration/synthid_dedup_ablation.csv
+\textbf{Repeated patterns and key sensitivity (H4).} We examined the range of false positive
+rates across KGW keys. We also scored the same human passages with and without a rule that
+counts repeated patterns only once. Both sequential detectors used this rule by default. For
+KGW, the rule applies to adjacent token pairs. For SynthID, it applies to the context preceding
+each token. This comparison tests whether recurring language can inflate the evidence for a
+watermark.
