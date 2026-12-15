@@ -1,107 +1,279 @@
-@inproceedings{kirchenbauer2023watermark,
-  author    = {Kirchenbauer, John and Geiping, Jonas and Wen, Yuxin and Katz, Jonathan and
-               Miers, Ian and Goldstein, Tom},
-  title     = {A Watermark for Large Language Models},
-  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
-  series    = {PMLR},
-  volume    = {202},
-  year      = {2023}
+% Bibliography for the CSCI 544 final report.
+% Entries follow the Google Doc's own "References (cited in Current Practice & Related Work)"
+% list. Keys are cited from sections/01_intro.tex, 02_related.tex and 03_method.tex.
+
+@article{armitage1969repeated,
+  author  = {Armitage, P. and McPherson, C. K. and Rowe, B. C.},
+  title   = {Repeated significance tests on accumulating data},
+  journal = {Journal of the Royal Statistical Society. Series A (General)},
+  volume  = {132},
+  number  = {2},
+  pages   = {235--244},
+  year    = {1969}
+}
+
+@misc{carmona2026sentence,
+  author        = {Carmona, Jon and Irureta, Jon and Imaz, Jon and Lojo, Aizea and
+                   Mart{\'i}nez-Romo, Juan and Araujo, Lourdes},
+  title         = {Know the design, pick the attack: Sentence-keyed watermarks for {LLMs}},
+  year          = {2026},
+  eprint        = {2611.34505},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{cheng2025rewriting,
+  author    = {Cheng, Yixin and Guo, Hongcheng and Li, Yangming and Sigal, Leonid},
+  title     = {Revealing weaknesses in text watermarking through self-information rewrite
+               attacks},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {9982--10009},
+  year      = {2025},
+  publisher = {PMLR}
 }
 
 @article{dathathri2024synthid,
-  author  = {Dathathri, Sumanth and See, Abigail and Ghosh, Sumedh and others},
+  author  = {Dathathri, Sumanth and See, Abigail and Ghaisas, Sumedh and Huang, Po-Sen and
+             McAdam, Rob and Welbl, Johannes and Bachani, Vandana and Kaskasoli, Alex and
+             Stanforth, Robert and Matejovicova, Tatiana and others},
   title   = {Scalable watermarking for identifying large language model outputs},
   journal = {Nature},
   volume  = {634},
+  number  = {8035},
   pages   = {818--823},
-  year    = {2024},
-  doi     = {10.1038/s41586-024-08025-4}
+  year    = {2024}
 }
 
-@misc{su2026eprocess,
-  author = {Su, Jialin and Wang, Yue and Zhao, Yi},
-  title  = {Online {LLM} Watermark Detection via E-Processes},
-  year   = {2026},
-  eprint = {2602.14286},
+@inproceedings{diaa2025paraphrase,
+  author    = {Diaa, Abdulrahman and Aremu, Toluwani and Lukas, Nils},
+  title     = {Optimizing adaptive attacks against watermarks for language models},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {13546--13569},
+  year      = {2025},
+  publisher = {PMLR}
+}
+
+@inproceedings{fernandez2023three,
+  author    = {Fernandez, Pierre and Chaffin, Antoine and Tit, Karim and Chappelier, Vivien and
+               Furon, Teddy},
+  title     = {Three bricks to consolidate watermarks for large language models},
+  booktitle = {2023 IEEE International Workshop on Information Forensics and Security (WIFS)},
+  pages     = {1--6},
+  year      = {2023}
+}
+
+@misc{guo2026solo,
+  author        = {Guo, Zhongliang and Lin, Yan and Qian, Yifei and Zhao, Shuai and Xiao, Luwei
+                   and Liu, Daizong and Lau, Chun Pong},
+  title         = {{SOLO}: Towards sample-faithful and detectable {LLM} watermarking under
+                   repeated sampling via content-anchored single-owner contexts},
+  year          = {2026},
+  eprint        = {2611.34190},
+  archivePrefix = {arXiv}
+}
+
+@misc{han2025synthid,
+  author        = {Han, Xia and Li, Qi and Ni, Jianbing and Zulkernine, Mohammad},
+  title         = {Robustness assessment and enhancement of text watermarking for {Google}'s
+                   {SynthID}},
+  year          = {2025},
+  eprint        = {2508.20228},
   archivePrefix = {arXiv},
-  note   = {Verify author list, title and venue before submission}
+  note          = {Accepted by TrustCom 2025}
 }
 
 @misc{huang2026anchored,
-  author = {Huang, Anonymous and others},
-  title  = {Towards Anytime-Valid Statistical Watermarking},
-  year   = {2026},
-  eprint = {2602.17608},
-  archivePrefix = {arXiv},
-  note   = {Verify author list and metadata before submission}
+  author        = {Huang, Baihe and Xu, Eric and Ramchandran, Kannan and Jiao, Jiantao and
+                   Jordan, Michael I.},
+  title         = {Towards anytime-valid statistical watermarking},
+  year          = {2026},
+  eprint        = {2602.17608},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{huang2026rlcracker,
+  author    = {Huang, Hanbo and Zhang, Yiran and Zheng, Hao and Gong, Xuan and Li, Yihan and
+               Liu, Lin and Liu, Zhuotao and Liang, Shiyu},
+  title     = {{RLCracker}: Evaluating the worst-case vulnerability of {LLM} watermarks with
+               adaptive {RL} attacks},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  pages     = {48441--48483},
+  year      = {2026},
+  publisher = {PMLR}
+}
+
+@article{johari2022always,
+  author  = {Johari, Ramesh and Koomen, Pete and Pekelis, Leonid and Walsh, David},
+  title   = {Always valid inference: Continuous monitoring of {A/B} tests},
+  journal = {Operations Research},
+  volume  = {70},
+  number  = {3},
+  pages   = {1806--1821},
+  year    = {2022}
+}
+
+@inproceedings{jovanovic2024watermark,
+  author    = {Jovanovi{\'c}, Nikola and Staab, Robin and Vechev, Martin},
+  title     = {Watermark stealing in large language models},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {22570--22593},
+  year      = {2024},
+  publisher = {PMLR}
+}
+
+@inproceedings{kirchenbauer2023watermark,
+  author    = {Kirchenbauer, John and Geiping, Jonas and Wen, Yuxin and Katz, Jonathan and
+               Miers, Ian and Goldstein, Tom},
+  title     = {A watermark for large language models},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {17061--17084},
+  year      = {2023},
+  publisher = {PMLR}
+}
+
+@inproceedings{kirchenbauer2024reliability,
+  author    = {Kirchenbauer, John and Geiping, Jonas and Wen, Yuxin and Shu, Manli and
+               Saifullah, Khalid and Kong, Kezhi and Fernando, Kasun and Saha, Aniruddha and
+               Goldblum, Micah and Goldstein, Tom},
+  title     = {On the reliability of watermarks for large language models},
+  booktitle = {The Twelfth International Conference on Learning Representations},
+  year      = {2024}
+}
+
+@inproceedings{krishna2023paraphrasing,
+  author    = {Krishna, Kalpesh and Song, Yixiao and Karpinska, Marzena and Wieting, John and
+               Iyyer, Mohit},
+  title     = {Paraphrasing evades detectors of {AI}-generated text, but retrieval is an
+               effective defense},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {27469--27500},
+  year      = {2023}
+}
+
+@article{li2025statistical,
+  author  = {Li, Xiang and Ruan, Feng and Wang, Huiyuan and Long, Qi and Su, Weijie J.},
+  title   = {A statistical framework of watermarks for large language models: Pivot, detection
+             efficiency and optimal rules},
+  journal = {The Annals of Statistics},
+  volume  = {53},
+  number  = {1},
+  pages   = {322--351},
+  year    = {2025}
+}
+
+@inproceedings{liang2025waterpark,
+  author    = {Liang, Jiacheng and Wang, Zian and Hong, Spencer and Ji, Shouling and
+               Wang, Ting},
+  title     = {Watermark under fire: A robustness evaluation of {LLM} watermarking},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2025},
+  pages     = {21050--21074},
+  address   = {Suzhou, China},
+  publisher = {Association for Computational Linguistics},
+  year      = {2025}
 }
 
 @misc{luo2026rao,
-  author = {Luo, Anonymous and others},
-  title  = {Efficient Online {LLM} Watermark Detection via Rao--Blackwellized E-Processes},
-  year   = {2026},
-  eprint = {2607.21958},
-  archivePrefix = {arXiv},
-  note   = {Verify author list and metadata before submission}
+  author        = {Luo, Lu and Mo, Dandan and Xu, Chengdong and Li, Ting and Xie, Jinhan and
+                   Li, Huiqiong and Tang, Niansheng},
+  title         = {Efficient online {LLM} watermark detection via {Rao-Blackwellized}
+                   e-processes},
+  year          = {2026},
+  eprint        = {2607.21958},
+  archivePrefix = {arXiv}
 }
 
-@misc{solo2026,
-  author = {{Anonymous}},
-  title  = {{SOLO}: Towards Sample-Faithful and Detectable {LLM} Watermarking},
-  year   = {2026},
-  eprint = {2611.34190},
-  archivePrefix = {arXiv},
-  note   = {Verify author list and metadata before submission}
+@misc{omidi2026theory,
+  author        = {Omidi, Romina and Dong, Yun and Wang, Binghui},
+  title         = {On {Google}'s {SynthID-Text} {LLM} watermarking system: Theoretical analysis
+                   and empirical validation},
+  year          = {2026},
+  eprint        = {2603.03410},
+  archivePrefix = {arXiv}
 }
 
-@misc{synguard2025,
-  author = {{Anonymous}},
-  title  = {Robustness Assessment and Enhancement of Text Watermarking for Google's {SynthID}},
-  year   = {2025},
-  eprint = {2508.20228},
-  archivePrefix = {arXiv},
-  note   = {TrustCom 2025; verify author list and pages before submission}
+@inproceedings{pan2024markllm,
+  author    = {Pan, Leyi and Liu, Aiwei and He, Zhiwei and Gao, Zitian and Zhao, Xuandong and
+               Lu, Yijian and Zhou, Binglin and Liu, Shuliang and Hu, Xuming and Wen, Lijie and
+               King, Irwin and Yu, Philip S.},
+  title     = {{MarkLLM}: An open-source toolkit for {LLM} watermarking},
+  booktitle = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language
+               Processing: System Demonstrations},
+  pages     = {61--71},
+  address   = {Miami, Florida, USA},
+  publisher = {Association for Computational Linguistics},
+  year      = {2024}
 }
 
-@misc{synthidtheory2025,
-  author = {{Anonymous}},
-  title  = {On Google's {LLM} Watermarking System: Theoretical Analysis},
-  year   = {2025},
-  howpublished = {OpenReview},
-  note   = {OpenReview id 4AfWqR3quK; verify metadata before submission}
+@misc{piet2023markmywords,
+  author        = {Piet, Julien and Sitawarin, Chawin and Fang, Vivian and Mu, Norman and
+                   Wagner, David},
+  title         = {Mark my words: Analyzing and evaluating language model watermarks},
+  year          = {2023},
+  eprint        = {2312.00273},
+  archivePrefix = {arXiv}
 }
 
-@inproceedings{tsapa2026,
-  author    = {{Anonymous}},
-  title     = {The Mark Fades: Adaptive Evolutionary Paraphrase-based Attack against
-               {LLM} Watermarks},
+@article{ramdas2023game,
+  author  = {Ramdas, Aaditya and Gr{\"u}nwald, Peter and Vovk, Vladimir and Shafer, Glenn},
+  title   = {Game-theoretic statistics and safe anytime-valid inference},
+  journal = {Statistical Science},
+  volume  = {38},
+  number  = {4},
+  pages   = {576--601},
+  year    = {2023}
+}
+
+@misc{su2026eprocess,
+  author        = {Su, Weijie and Wang, Ruodu and Zhao, Zinan},
+  title         = {Online {LLM} watermark detection via e-processes},
+  year          = {2026},
+  eprint        = {2602.14286},
+  archivePrefix = {arXiv}
+}
+
+@misc{tamim2026paraphrase,
+  author        = {Tamim, Saifur Rahman and Khan, Amir Labib},
+  title         = {{AI} watermark evidence fails forensic readiness: An empirical evaluation},
+  year          = {2026},
+  eprint        = {2607.16010},
+  archivePrefix = {arXiv}
+}
+
+@book{ville1939etude,
+  author    = {Ville, Jean},
+  title     = {{\'E}tude critique de la notion de collectif},
+  publisher = {Gauthier-Villars},
+  address   = {Paris},
+  year      = {1939}
+}
+
+@article{waudbysmith2024estimating,
+  author  = {Waudby-Smith, Ian and Ramdas, Aaditya},
+  title   = {Estimating means of bounded random variables by betting},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  volume  = {86},
+  number  = {1},
+  pages   = {1--27},
+  year    = {2024}
+}
+
+@inproceedings{zhao2026evolutionary,
+  author    = {Zhao, Yusheng and Zhao, Jian and Zhang, Tianle and Wei, Feng and Li, Xuelong},
+  title     = {The mark fades: Adaptive evolutionary paraphrase-based attack against {LLM}
+               watermarks},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
-  year      = {2026},
-  note      = {Verify author list and pages before submission}
-}
-
-@misc{rlcracker2025,
-  author = {{Anonymous}},
-  title  = {{RLCracker}: Exposing the Vulnerability of {LLM} Watermarks with Adaptive Attacks},
-  year   = {2025},
-  howpublished = {OpenReview},
-  note   = {OpenReview id iuebm4vXuI; verify metadata before submission}
-}
-
-@misc{sentencekeyed2026,
-  author = {{Anonymous}},
-  title  = {Know the Design, Pick the Attack: Sentence-Keyed Watermarks},
-  year   = {2026},
-  eprint = {2611.34505},
-  archivePrefix = {arXiv},
-  note   = {Verify author list and metadata before submission}
-}
-
-@misc{semanticbehavioral2026,
-  author = {{Anonymous}},
-  title  = {Semantic Behavioral Watermarking},
-  year   = {2026},
-  eprint = {2610.08668},
-  archivePrefix = {arXiv},
-  note   = {Verify author list and metadata before submission}
+  pages     = {9428--9445},
+  address   = {San Diego, California, United States},
+  publisher = {Association for Computational Linguistics},
+  year      = {2026}
 }

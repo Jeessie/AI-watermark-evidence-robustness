@@ -1,15 +1,94 @@
-\section{Current Practice and Its Limits}
+\section{Related Work}
+\label{sec:related}
 
-\todo{Describe the fixed-length z-test and the exact-binomial test. Explain why both are
-valid only at a predeclared length.}
+\subsection{Current watermark detection and its limits}
+A generation-time watermark lets the model provider, who holds a secret key, bias sampling in
+a way that a detector with the same key can later test for. KGW
+\citep{kirchenbauer2023watermark} hashes the previous token to select a green list containing
+a fraction $\gamma$ of the vocabulary, adds a bias $\delta$ to green-token logits, and flags a
+text when a one-sided $z$-test on its number of green tokens exceeds a threshold.
+SynthID-Text \citep{dathathri2024synthid} instead runs a tournament among candidate tokens
+using $m$ pseudo-random binary $g$-functions keyed on the preceding $n-1$ tokens, and scores a
+text by the average of its $g$-values (the mean score) or by a Bayesian score
+\citep{dathathri2024synthid,omidi2026theory}. It is described as production-ready and was
+tested in a live experiment on nearly 20 million Gemini responses. Distortion-free schemes
+based on Gumbel-max sampling are analysed through a pivotal statistic with a known null
+distribution, which yields optimal detection rules for a given text length
+\citep{li2025statistical}. Toolkits such as MarkLLM \citep{pan2024markllm} implement these
+generators and detectors behind one interface. In all of these, detection is a hypothesis
+test that is computed once, on a text of a given length, against the null hypothesis that the
+text was written without the key.
 
-\todo{Explain optional stopping and why checking a statistic after every token inflates the
-false-positive rate. Cite the measured KGW control numbers:
-\texttt{results/task1/report\_draft.md}.}
+However, such a fixed-length test controls its false-positive rate only under two conditions
+that real use often
+breaks. First, scores must be independent under the null. \citet{fernandez2023three} show that
+the $z$-test underestimates false-positive rates at low levels, partly because repeated
+(context, token) pairs are scored more than once; they propose exact tests and scoring each
+pair only once. The same issue extends beyond a single response: deployed distortion-free
+watermarks deduplicate keyed contexts only within a response, so answer templates make
+several responses to the same prompt share contexts \citep{guo2026solo}. Second, the text
+length must be fixed in advance. A verifier who reads text as it arrives, or who retries at
+several lengths, performs repeated significance tests on accumulating data, which inflates the
+false-positive rate \citep{armitage1969repeated}; online A/B testing faced the same problem
+and moved to always-valid inference \citep{johari2022always}. Both effects are visible in our
+own KGW controls: on 2,000 human-written texts and 20 keys at a nominal 1\% level, a $z$-test
+on raw (non-deduplicated) scores flags 2.98\% of texts when applied once at 600 tokens and
+20.64\% when checked after every token (see Section~\ref{sec:results}).
 
-\todo{Review prior work: KGW, SynthID-Text, e-process watermark detection, SynthID
-robustness, adaptive paraphrasing attacks, and the repetition-context critique. Keep this
-section to roughly 0.7 pages.}
+\subsection{Anytime-valid detection}
+E-processes provide evidence that may be monitored continuously \citep{ramdas2023game}: by
+Ville's inequality \citep{ville1939etude}, a nonnegative supermartingale that starts at 1 ever
+reaches $1/\alpha$ with probability at most $\alpha$, so a detector may stop as soon as the
+evidence is large enough. Betting constructions build such processes for bounded observations
+by choosing each wager from past data only \citep{waudbysmith2024estimating}.
+\citet{su2026eprocess} bring this framework to watermark detection, constructing adaptive
+e-processes from independent pivotal statistics; their analysis centres on Gumbel-max
+watermarks, and their robustness experiments replace tokens at random rather than
+paraphrasing. \citet{luo2026rao} make Gumbel-max e-processes cheaper to update token by token,
+and \citet{huang2026anchored} design a new watermark around an optimal e-value, reducing the
+average token budget by 13--15\% relative to state-of-the-art baselines. These methods either
+require a new watermark or target continuous Gumbel-max pivots. None of them evaluates the
+binary KGW signal or the bounded SynthID-Text score, measures false-positive rates on real
+human text, or tests meaning-preserving rewriting.
 
-\todo{End with the gap: no study reports calibrated, anytime-valid evidence on real human
-text across two watermark families and graded rewriting with a raw-token deployment rule.}
+\subsection{Robustness evaluation and research gap}
+Paraphrasing is the most practical attack because it keeps the meaning while changing the
+tokens. A trained paraphraser lowers DetectGPT's detection rate from 70.3\% to 4.6\% at a 1\%
+false-positive rate \citep{krishna2023paraphrasing}. Benchmarks compare many watermarks under
+many attacks: WaterPark covers 10 watermarks and 12 attacks \citep{liang2025waterpark}, and
+MarkMyWords also reports the number of tokens a watermark needs for detection
+\citep{piet2023markmywords}. Text length changes the conclusion.
+\citet{kirchenbauer2024reliability} report that after GPT-3.5 or DIPPER paraphrasing, ROC-AUC
+exceeds 0.85 at 200 tokens and 0.9 at 600 tokens, and that human-paraphrased text is detected
+after about 800 tokens on average at a $10^{-5}$ false-positive rate. In contrast,
+\citet{tamim2026paraphrase} find that one paraphrase removes 98--100\% of initially detected
+watermarks, but on texts of about 50 tokens with a fixed $z>4$ threshold. SynthID-Text has
+received specific scrutiny: paraphrasing, copy-paste edits and back-translation substantially
+reduce its detectability \citep{han2025synthid}, and its mean score is provably vulnerable to
+an increased number of tournament layers, whereas the Bayesian score is more robust
+\citep{omidi2026theory}. Attacks are also becoming adaptive. Querying a watermarked model's
+API lets an attacker approximately reverse-engineer the watermark and then scrub or spoof it
+with over 80\% average success for under \$50 \citep{jovanovic2024watermark}; paraphrasers
+tuned against a watermark evade all surveyed schemes \citep{diaa2025paraphrase}; rewriting
+high self-information tokens reaches nearly 100\% attack success on seven methods
+\citep{cheng2025rewriting}; a reinforcement-learned 3B paraphraser removes 98.5\% of Unigram
+watermarks from 1,500-token texts, compared with 6.75\% for GPT-4o \citep{huang2026rlcracker};
+and an evolutionary search exceeds 90\% attack success while keeping high semantic fidelity
+\citep{zhao2026evolutionary}. An attacker who reads a published design can also choose between
+erasing and forging, and \citet{carmona2026sentence} report that every existing watermark they
+compare fails against such an attacker, motivating sentence-level keys.
+
+Despite this progress, current robustness studies report a single verdict, an attack success
+rate or a detection
+rate at one length and one threshold, and rarely control how much of the same document is
+rewritten. A watermark that ``fails'' at 50 tokens may still be detectable at 300, and a
+threshold that is not calibrated on human text can overstate either outcome. These studies
+therefore cannot tell whether an attack removes the signal or only increases the amount of
+text a detector needs. We found no study that combines anytime-valid detection for KGW and
+SynthID-Text, false-positive calibration on real human text across many keys, and graded
+rewriting of the same documents, reported as the number of raw tokens needed for reliable
+detection. We reuse KGW, SynthID-Text, MarkLLM and the deduplication rule of
+\citet{fernandez2023three}, and adapt the betting e-process to both scores
+(Section~\ref{sec:approach}). Our adaptive attacker maximizes token edits under semantic
+checks without detector access, so it is weaker than the detector-aware attacks above; we
+leave those to future work.

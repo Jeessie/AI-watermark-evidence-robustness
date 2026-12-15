@@ -33,3 +33,16 @@ feishu.md
 # published under results/h3/; regenerate the scratch space under artifacts/h3/.
 /artifacts/
 /.venvs/
+
+# LaTeX build products: only the report sources (.tex/.bib) and the rendered
+# figure PDFs/PNGs under report/figures/ are tracked.
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.toc
+report/main.pdf

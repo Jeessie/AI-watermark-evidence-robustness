@@ -1,7 +1,9 @@
 # Final report source
 
-This directory is the shared LaTeX project for the CSCI 544 final report. It is a skeleton:
-section files contain the agreed structure and evidence pointers, not drafted prose.
+This directory is the shared LaTeX project for the CSCI 544 final report. It contains a full
+draft: the prose of the Google Doc "CS544 Group4 Final Report" (Related Work and Approach) is
+merged with the team's drafted Experimental Design and Results, plus the abstract, introduction,
+discussion and appendix written for this draft.
 
 ## Build
 
@@ -11,22 +13,31 @@ Overleaf is the primary target. Locally, with a TeX installation:
 latexmk -pdf main.tex
 ```
 
-The main text uses 10 pt, single spacing. Keep the main body at 8 pages and the total,
-including appendix and references, at 15 pages or fewer.
+(or `pdflatex main && bibtex main && pdflatex main && pdflatex main`).
+
+Layout: 10 pt, single spacing, two-column letterpaper with 0.75 in margins (ACL-like). The
+main text is 8 pages; references start on page 9 and the appendix runs to page 14, inside the
+15-page limit for appendix and references.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `main.tex` | preamble, section order, page-limit guard |
-| `sections/01_intro.tex` | jargon-free objective, who cares, contribution |
-| `sections/02_related.tex` | current practice and its limits |
-| `sections/03_method.tex` | KGW/SynthID scoring, e-processes, Signal Retention |
-| `sections/04_setup.tex` | data, keys, splits, attacks, hypotheses |
-| `sections/05_results.tex` | calibration, robustness, detector comparison |
-| `sections/06_discussion.tex` | takeaways, limitations, future work |
-| `appendix.tex` | full tables, provenance, reproduction commands |
-| `references.bib` | verified bibliography entries |
+| `main.tex` | preamble, title, abstract, section order, one-column appendix switch |
+| `sections/01_intro.tex` | jargon-free objective, who cares, contributions, midterm delta |
+| `sections/02_related.tex` | current practice and its limits (from the Google Doc) |
+| `sections/03_method.tex` | KGW/SynthID scoring, e-processes, Signal Retention, reading budget |
+| `sections/04_setup.tex` | data, keys, splits, attacks, hypotheses H1--H4 |
+| `sections/05_results.tex` | calibration, robustness, detector comparison, hypothesis verdicts |
+| `sections/06_discussion.tex` | takeaways, limitations, future work, new questions, feedback response |
+| `appendix.tex` | full tables, provenance, reproduction commands, supplementary figures |
+| `references.bib` | bibliography entries (27 cited works) |
+| `figures/` | `fig1`--`fig4`, rendered by `scripts/make_final_figures.py` |
+
+Figures are numbered in order of first use: Figure 1 (calibration) and Figure 2 (detection-rate
+curves) are in the main text; Figure 3 (deduplication ablation) and Figure 4 (signal retention
+and deployment) are in the appendix. Table 1 (reading length `L*`) is in the main text; Tables
+2--9 are the appendix tables.
 
 ## Rules for numbers
 
@@ -45,6 +56,11 @@ nominal table. Do not quote a fixed-key mean as an any-key guarantee.
 
 ## Status
 
-- Skeleton only; no experimental claims have been drafted here.
-- `references.bib` entries marked `note = {Verify metadata before submission}` require a
-  final check against the publisher or arXiv page.
+- Full draft; main text is 8 pages, total 14 pages.
+- The Google Doc's Introduction had only a heading and no prose, so Section 1, the abstract,
+  Sections 6.1--6.5, and the appendix were drafted for this conversion.
+- `references.bib` entries with a `% verify` comment above them were cited in the Google Doc
+  draft without full metadata; check the author list and venue against the publisher or arXiv
+  page before submission.
+- `part3_approach*.docx` are the team's working copies of the Approach section; they are not
+  used by the build.

@@ -1,22 +1,323 @@
 \section{Appendix}
 
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+
+This appendix records the full tables, supplementary figures, and experimental configuration details behind the results in the main text.
+
 \subsection{Per-key calibration}
-\todo{Move the full 20-key table here. Source: \texttt{results/task1/fpr\_20key\_bootstrap.csv}.}
 
-\subsection{Full detector grid}
-\todo{Move the complete stopping and power tables here. Source:
-\texttt{results/h3/tables/stopping.csv}, \texttt{power\_curve.csv}.}
+% source: results/task1/fpr_20key_bootstrap.csv
+\begin{table}[H]
+  \centering
+  \caption{False-positive rate (\%) for each of the 20 fixed KGW keys at a nominal
+  $\alpha=1\%$ with deduplication on. The human panel has 2,000 texts; the unwatermarked model
+  panel has 300. Detectors: Betmix and Bet are e-processes at 600 raw tokens with bigram deduplication; the fixed $z$-test (applied once at 600 tokens) and peeking $z$-test (applied after every token) use raw, non-deduplicated scores. The key
+  columns share the same documents, so their spread reflects key choice rather than sampling
+  noise alone.}
+  \label{tab:perkey}
+  \begin{tabular}{@{}rccccc@{}}
+    \toprule
+    Key & \multicolumn{4}{c}{2{,}000 human texts} & 300 model texts \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-6}
+     & Betmix & Bet & Fixed-$z$ & Peeking-$z$ & Betmix \\
+    \midrule
+    0 & 0.40 & 0.15 & 0.85 & 14.55 & 0.33 \\
+    1 & 0.30 & 0.10 & 1.30 & 16.20 & 0.67 \\
+    2 & 0.90 & 0.45 & 2.15 & 19.85 & 1.00 \\
+    3 & 0.65 & 0.25 & 5.95 & 27.30 & 0.33 \\
+    4 & 0.65 & 0.45 & 4.75 & 25.00 & 1.00 \\
+    5 & 0.75 & 0.50 & 3.65 & 21.50 & 1.00 \\
+    6 & 0.70 & 0.35 & 2.65 & 21.25 & 0.33 \\
+    7 & 0.65 & 0.45 & 3.55 & 21.50 & 0.33 \\
+    8 & 0.10 & 0.15 & 1.65 & 17.85 & 1.00 \\
+    9 & 0.35 & 0.15 & 2.15 & 20.05 & 0.00 \\
+    10 & 0.25 & 0.20 & 1.10 & 15.80 & 0.33 \\
+    11 & 0.45 & 0.25 & 0.80 & 15.35 & 0.67 \\
+    12 & 0.95 & 0.50 & 2.25 & 20.10 & 1.00 \\
+    13 & 1.00 & 0.50 & 2.05 & 19.75 & 1.00 \\
+    14 & 0.95 & 0.50 & 4.80 & 24.65 & 0.33 \\
+    15 & 0.45 & 0.15 & 1.20 & 17.35 & 0.33 \\
+    16 & 0.50 & 0.45 & 3.40 & 20.60 & 0.33 \\
+    17 & 1.40 & 1.05 & 10.05 & 35.10 & 1.33 \\
+    18 & 0.65 & 0.40 & 3.95 & 22.00 & 0.33 \\
+    19 & 0.60 & 0.40 & 1.25 & 16.95 & 0.00 \\
+    \midrule
+    Mean & 0.63 & 0.37 & 2.98 & 20.64 & 0.58 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\subsection{Attack quality and manual audit}
-\todo{Report candidate rejection attribution, per-document coverage, and the manual audit
-sample. Source: \texttt{results/attacks/controlled\_kgw/quality\_summary.json},
-\texttt{results/h3/attacks/synthid\_deepseek\_official/rewrite\_quality.csv},
-\texttt{configs/attack\_manual\_review.json}.}
+\subsection{Held-out calibration and ideal-null simulation}
 
-\subsection{Provenance and reproduction}
-\todo{List model snapshots, API settings, tokenizer versions, key-set hashes, score hashes,
-and the exact commands. Source: \texttt{docs/guides/},
-\texttt{results/h3/audit/}.}
+% source: results/h3/calibration/synthid_n5_key0_alpha_match.csv
+% source: results/h3/calibration/synthid_n2_key0_alpha_match.csv
+\begin{table}[H]
+  \centering
+  \caption{Held-out alpha matching for SynthID key~0. Thresholds were fitted on the
+  1,000-document human calibration split and frozen on the 1,000-document test split. These are
+  single-key results, not the 20-key design.}
+  \label{tab:alphamatch}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Config & Detector & Test FPR & Baseline FPR & Clean TPR & Controlled 100\% TPR \\
+    \midrule
+    n5 & \texttt{avg} & 0.0\% & 0.4\% & 100\% & 97.5\% \\
+    n5 & Betmix & 0.1\% & 0.1\% & 100\% & 96.0\% \\
+    n2 & \texttt{avg} & 0.1\% & 0.2\% & 100\% & 100\% \\
+    n2 & Betmix & 0.1\% & 0.2\% & 100\% & 100\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% source: simulation/synthid_null.csv
+\begin{table}[H]
+  \centering
+  \caption{Ideal-null simulation for SynthID-Text: 2,000 simulated documents of 600 tokens with
+  30 independent binary layers per position, seed 544, nominal $\alpha=1\%$. This checks the
+  implementation under independent scores; it is not evidence about natural text.}
+  \label{tab:nullsim}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Detector & False positives \\
+    \midrule
+    Betmix (equal layers) & 7/2{,}000 (0.35\%) \\
+    Betmix (decay layers) & 7/2{,}000 (0.35\%) \\
+    \texttt{avg} & 3/2{,}000 (0.15\%) \\
+    \texttt{wmix} & 13/2{,}000 (0.65\%) \\
+    Fixed binomial, one look & 18/2{,}000 (0.90\%) \\
+    Peeking binomial, uncorrected & 248/2{,}000 (12.40\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Attack quality and candidate rejection}
+
+% source: results/attacks/controlled_kgw/quality_summary.json
+% source: results/attacks/adaptive_proxy_kgw/quality_summary.json
+% source: results/h3/attacks/synthid_deepseek_official/rewrite_quality.csv
+\begin{table}[H]
+  \centering
+  \caption{Rewrite quality at the 100\% target (200 documents per condition). Coverage is the
+  mean fraction of eligible sentences rewritten within a passage; token kept is the mean
+  fraction of original tokens retained; similarity is the mean similarity to the original
+  passage.}
+  \label{tab:attackquality}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Watermark & Attack & Coverage & Token kept & Similarity \\
+    \midrule
+    KGW & Controlled & 95.5\% & 0.677 & 0.967 \\
+    KGW & Adaptive proxy & 95.5\% & 0.586 & 0.960 \\
+    \addlinespace[3pt]
+    SynthID n5 & Controlled & 93.5\% & 0.565 & 0.942 \\
+    SynthID n5 & Adaptive & 93.5\% & 0.475 & 0.933 \\
+    \addlinespace[3pt]
+    SynthID n2 & Controlled & 92.9\% & 0.543 & 0.949 \\
+    SynthID n2 & Adaptive & 93.3\% & 0.472 & 0.942 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% source: results/attacks/local_vs_cloud_attribution.csv
+\begin{table}[H]
+  \centering
+  \caption{Candidate rejection attribution for the KGW 100\% target (4,492 eligible
+  sentences). The local rewriter requests one retry with a 1.5B model; the cloud rewriter
+  requests three candidates and adds a bidirectional entailment gate.}
+  \label{tab:attribution}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Outcome & Local 1.5B-retry1 (6,509 attempts) & Cloud best-of-3 (13,476 candidates) \\
+    \midrule
+    accepted & 2,984 (45.84\%) & 11,801 (87.57\%) \\
+    \texttt{low\_sim} & 2,579 (39.62\%) & 434 (3.22\%) \\
+    \texttt{nli\_fail} & --- (no NLI gate) & 192 (1.42\%) \\
+    \texttt{num\_drift} & 585 (8.99\%) & 379 (2.81\%) \\
+    \texttt{word\_ratio} & 241 (3.70\%) & 70 (0.52\%) \\
+    \texttt{identical} & 7 (0.11\%) & 544 (4.04\%) \\
+    \texttt{incomplete} & 73 (1.12\%) & 53 (0.39\%) \\
+    \texttt{newline} & 40 (0.61\%) & 3 (0.02\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The manual audit of rewrite quality (60--100 records) is incomplete; the automated gate
+measures recorded above are the evidence reported in the main text.
+
+The rejection analysis compared individual attempts by the local model with individual cloud
+candidates. Low similarity accounted for 39.62\% of local attempts and 3.22\% of cloud
+candidates. The additional check for changes in meaning rejected another 1.42\% of cloud
+candidates. Since the cloud system could choose among several alternatives, rejecting a
+candidate did not necessarily leave the sentence unchanged.
+
+\subsection{Signal retention by condition}
+
+% source: results/signal_retention_summary.csv
+\begin{table}[H]
+  \centering
+  \caption{Mean paired signal retention $R$ with 95\% document-bootstrap intervals. $R$ is
+  descriptive and does not by itself imply a detection rate. The KGW passages were rewritten by
+  GPT-5.4-mini and the SynthID passages by DeepSeek V4.1 Flash.}
+  \label{tab:retention}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Watermark & Attack & Mean $R$ & 95\% CI \\
+    \midrule
+    KGW & nested 25\% & 0.871 & 0.865--0.877 \\
+    KGW & nested 50\% & 0.758 & 0.750--0.765 \\
+    KGW & nested 100\% & 0.527 & 0.516--0.538 \\
+    KGW & adaptive proxy & 0.430 & 0.419--0.442 \\
+    \addlinespace[3pt]
+    SynthID n5 & nested 25\% & 0.769 & 0.759--0.779 \\
+    SynthID n5 & nested 50\% & 0.588 & 0.576--0.601 \\
+    SynthID n5 & nested 100\% & 0.263 & 0.245--0.282 \\
+    SynthID n5 & adaptive proxy & 0.204 & 0.186--0.223 \\
+    \addlinespace[3pt]
+    SynthID n2 & nested 25\% & 0.841 & 0.834--0.849 \\
+    SynthID n2 & nested 50\% & 0.705 & 0.694--0.715 \\
+    SynthID n2 & nested 100\% & 0.442 & 0.427--0.456 \\
+    SynthID n2 & adaptive proxy & 0.388 & 0.374--0.403 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Detection frequency and timing}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Detection frequency and timing at the nominal 1\% threshold. Counts give the number
+  of passages detected by 600 tokens out of 200 per condition. Medians give the first detection
+  length in raw tokens among detected passages. All rows use key~0. Controlled rewriting
+  targets 100\% of eligible sentences.}
+  \label{tab:detection-time}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Detected by 600 tokens} & \multicolumn{2}{c}{Median tokens to detection} \\
+    \cmidrule(lr){3-4}\cmidrule(l){5-6}
+    Watermark & Rewrite & Betmix & \texttt{avg} & Betmix & \texttt{avg} \\
+    \midrule
+    KGW & None & 200 & 200 & 17 & 32 \\
+    KGW & Controlled & 198 & 198 & 61.5 & 93 \\
+    KGW & Adaptive & 198 & 195 & 89.5 & 154 \\
+    \addlinespace[3pt]
+    SynthID n5 & None & 200 & 200 & 33 & 15 \\
+    SynthID n5 & Controlled & 192 & 195 & 189.5 & 124 \\
+    SynthID n5 & Adaptive & 168 & 184 & 274 & 194.5 \\
+    \addlinespace[3pt]
+    SynthID n2 & None & 200 & 200 & 32 & 11.5 \\
+    SynthID n2 & Controlled & 200 & 200 & 95 & 45.5 \\
+    SynthID n2 & Adaptive & 200 & 200 & 124 & 61 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{Full deployment grid}
+
+% source: results/deployment_table.csv
+\begin{table}[H]
+  \centering
+  \caption{Raw-token budget $L^{*}_{\text{raw}}$ reaching 90\% detection at a nominal
+  $\alpha=1\%$ for every detector and condition (key~0, 200 documents per cell). A
+  $>600$ entry means the detector did not reach 90\% within the 600-token horizon. The fixed
+  and peeking rows are baselines whose measured false-positive rates are far above the nominal
+  level (Figure~\ref{fig:calibration}); their smaller budgets are not comparable operating
+  points. All rows are nominal and unfitted.}
+  \label{tab:deployment}
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{E-process} & \multicolumn{2}{c}{Baseline} & \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-7}
+    Config & Attack & Betmix & Bet & \texttt{avg} & Fixed & Peeking & Nonadapt \\
+    \midrule
+    KGW & clean & 50 & 75 & 75 & 25 & 25 & 150 \\
+    KGW & 25\% & 75 & 100 & 100 & 50 & 50 & 150 \\
+    KGW & 50\% & 75 & 150 & 150 & 50 & 50 & 200 \\
+    KGW & 100\% & 150 & 200 & 300 & 100 & 75 & 300 \\
+    KGW & adaptive & 300 & 300 & 400 & 200 & 150 & 400 \\
+    \addlinespace[3pt]
+    SynthID n5 & clean & 50 & 50 & 25 & 25 & 25 & 50 \\
+    SynthID n5 & 25\% & 100 & 75 & 75 & 50 & 50 & 100 \\
+    SynthID n5 & 50\% & 150 & 150 & 150 & 150 & 75 & 150 \\
+    SynthID n5 & 100\% & 600 & 600 & 500 & 500 & 300 & 400 \\
+    SynthID n5 & adaptive & $>600$ & $>600$ & 600 & 600 & 500 & 600 \\
+    \addlinespace[3pt]
+    SynthID n2 & clean & 50 & 50 & 25 & 25 & 25 & 50 \\
+    SynthID n2 & 25\% & 75 & 75 & 50 & 50 & 25 & 75 \\
+    SynthID n2 & 50\% & 150 & 100 & 75 & 50 & 50 & 100 \\
+    SynthID n2 & 100\% & 300 & 200 & 150 & 100 & 100 & 200 \\
+    SynthID n2 & adaptive & 300 & 300 & 200 & 150 & 150 & 300 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 
 \subsection{Additional figures}
-\todo{Place supplementary power curves, per-key FPR spread, and Signal Retention plots here.}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig1_calibration_peeking.pdf}
+  \caption{False-positive rates at a nominal $\alpha=1\%$ with deduplication on. (A)~KGW on
+  2,000 human texts, averaged over 20 fixed keys: the Bet and Betmix e-processes, the one-shot
+  fixed $z$-test, and the uncorrected peeking $z$-test. (B)~SynthID-Text on the 1,000 human
+  test texts, averaged over 20 fixed keys: Betmix, decay-weighted Betmix, the generic
+  \texttt{avg} e-process, the fixed exact-binomial test, and the uncorrected peeking binomial
+  test. Bars are means over keys; the dashed line is the nominal target.}
+  \label{fig:calibration}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig2_dedup_ablation.pdf}
+  \caption{Turning off deduplication raises false positives. (A)~KGW, means over 20 fixed keys
+  on the 2,000 human and 300 unwatermarked model texts. (B)~SynthID-Text key~0 on 2,000 human
+  texts, comparing the short context n2 with the long context n5.}
+  \label{fig:dedup}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig4_signal_retention_deployment.pdf}
+  \caption{(A)~Descriptive signal retention $R$ (mean and 95\% document-bootstrap interval)
+  for the three watermark configurations under controlled and adaptive rewriting. The KGW
+  passages were rewritten by a different cloud model than the SynthID passages, so
+  cross-family levels of $R$ are descriptive only. (B)~Nominal raw-token budget
+  $L^{*}_{\text{raw}}$ for 90\% detection at $\alpha=1\%$ for Betmix and \texttt{avg}.}
+  \label{fig:retention}
+\end{figure}
+
+\subsection{Experimental configuration details}
+
+\paragraph{Models and data.}
+All watermarked and unwatermarked model passages were generated with
+\texttt{Qwen/Qwen2.5-1.5B} (revision \texttt{8faed761d45a263340a0528343f099c05c9a4323}),
+600 continuation tokens, temperature 0.7, repetition penalty 1.1, seed 123. Prompts are 300
+C4 prompts of 50 tokens; 200 prompts are shared across the three watermark settings. Human
+controls are 2,000 C4 continuations of the same length, split into a frozen 1,000/1,000
+calibration and test set; the unwatermarked model control has 300 passages.
+
+\paragraph{Watermark configurations.}
+KGW: $\gamma=0.25$, $\delta=2.0$, 20 fixed integer keys. SynthID-Text: 30 tournament layers,
+20 fixed key sets, $n$-gram length 5 and 2, sampling table seed 123, size 65,536. Both KGW
+green lists and the SynthID sampling table are computed on CPU so that CPU, P100, V100 and
+A40 runs produce identical scores (verified via checksum comparison across all devices).
+
+\paragraph{Detector protocol.}
+Raw horizon 600 tokens, $\alpha \in \{0.1, 0.05, 0.01\}$, budgets
+$25, 50, 75, 100, 150, 200, 300, 400, 500, 600$; methods \texttt{nonadapt}, \texttt{wadapt},
+\texttt{wmix}, \texttt{avg}, \texttt{bet}, \texttt{betmix}; 201-point betting grid on
+$[0, 1/\mu_0)$ with $\lambda = 0$ dropped ($J = 200$ positive betting fractions); SynthID
+layer decay 0.9; per-document $p$-value seed derived from \texttt{crc32} of the canonical
+document id; deduplication on; no threshold fitted on the test split.
+
+\paragraph{Attack settings.}
+Controlled and adaptive KGW rewrites use GPT-5.4-mini (\texttt{gpt-5.4-mini-2026-03-17});
+SynthID rewrites use \texttt{deepseek-flash} (DeepSeek V4.1 Flash 1017), both with
+\texttt{reasoning\_effort = none}. Each eligible sentence receives three candidates, filtered
+for completeness, length change, numeric equivalence, similarity and bidirectional
+entailment; the accepted candidate is the one with the largest token edit ratio. The adaptive
+round repeats the request on the accepted sentences and keeps a revision only if it raises the
+token edit ratio and passes the same gates.
+\endgroup

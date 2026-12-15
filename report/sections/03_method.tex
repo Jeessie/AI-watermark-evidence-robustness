@@ -1,24 +1,95 @@
-\section{Approach}
+\section{Methodology and Novelty}
+\label{sec:approach}
 
-\subsection{KGW scoring}
-\todo{Define the green-list indicator, $\gamma=0.25$, and first-occurrence bigram
-deduplication. Cite the deterministic CPU green-list fix and its fingerprint.}
+\subsection{Overview and novelty}
 
-\subsection{SynthID-Text scoring}
-\todo{Define the 30 tournament layers, the equal-weight bounded score with null mean 0.5,
-the n-gram mask, and the prespecified geometric decay weights.}
+There are three things in our pipeline. First, one detector reads both KGW and SynthID-Text:
+both families are passed to the same bounded-mean betting e-process instead of the separate
+$z$-test and binomial test that they usually use. Second, all detectors share one raw-token
+budget including warmup and repeated tokens, so the reported reading length measures the
+total tokens read, not just the scored positions. Third, we rewrite the same documents step by
+step and check quality sentence by sentence, so any change in detection comes from the
+rewritten tokens, not from broken meaning. We expected the unified detector to work because
+betting only needs a bounded score and its null mean.
+
+\subsection{Unified watermark scoring}
+To evaluate KGW and SynthID-Text within a single sequential detection pipeline, we map each
+segment of generated text to a shared record. It consists of a bounded score sequence
+$s_t \in [0,1]$, a boolean mask \texttt{dedup\_mask}, a family-specific null mean $\mu_0$, the
+raw continuation length \texttt{raw\_len}, and a warmup offset \texttt{raw\_offset}. This
+common representation allows the same e-process detector to be applied to both watermarking
+techniques in an identical manner.
+
+For the KGW method \citep{kirchenbauer2023watermark}, we assign a binary ``greenlist''
+indicator variable $s_t = \mathbf{1}\{w_t \in G(w_{t-1}; k)\} \in \{0,1\}$ to each subsequently
+generated token $w_t$. Here, $G(w_{t-1}; k)$ is a pseudorandom ``greenlist'' determined by the
+preceding token $w_{t-1}$ and a secret key $k$, with a greenlist fraction of $\gamma = 0.25$.
+Under the null hypothesis that the text is not watermarked, the theoretical mean is
+$\mu_0 = \gamma = 0.25$. Following the approach of \citet{fernandez2023three}, we apply
+``first-occurrence deduplication'' to bigrams: the corresponding \texttt{dedup\_mask} is set
+to \texttt{true} only when a bigram $(w_{t-1}, w_t)$ appears for the first time in the
+sequence. This prevents repeated bigrams from being scored multiple times, which may lead to
+them being incorrectly treated as independent random sampling events. And we ensure we use
+CPU to compute the greenlist, so that it is perfectly consistent across both CPU and GPU.
+
+For SynthID-Text \citep{dathathri2024synthid}, each position $t$ in the generated sequence
+includes $m = 30$ binary ``tournament'' values, which depend on the preceding $n-1$ tokens. We
+summarize each position using an unweighted mean $g_t = \frac{1}{m}\sum_{\ell=1}^{m}
+g_{t,\ell} \in [0,1]$; under the null hypothesis, the expected mean of this value is
+$\mu_0 = 0.5$. To remain consistent with the upstream generator, which initializes the entire
+context to zeros and does not apply watermarking to the first $n-1$ generated tokens, the
+warmup offset \texttt{raw\_offset} is set to $n-1$. If the context of $n-1$ tokens has already
+appeared earlier in the sequence, the \texttt{dedup\_mask} is set to \texttt{false}. Because
+the signal may decay at deeper levels, we also calculate a geometrically decayed weighted
+score $\tilde{g}_t = \sum_{\ell=1}^{m} w_\ell\, g_{t,\ell}$ with normalized weights
+$w_\ell \propto 0.9^{\ell-1}$ ($\sum_{\ell=1}^{m} w_\ell = 1$). The exact-binomial and
+$p$-value-based methods are applicable only to unweighted integer counts and should not be
+used with these decayed weighted scores.
 
 \subsection{Anytime-valid e-processes}
-\todo{Define the betting mixture, the generic average e-process, and the Ville bound. State
-the conditional null-mean assumption; do not imply that the sampling table alone proves it
-on fixed-key natural text.}
+An e-process is a non-negative supermartingale under $H_0$ with $M_0 = 1$. By Ville's
+inequality \citep{ville1939etude}, $\Pr_{H_0}(\exists\, t \ge 1 \colon M_t \ge 1/\alpha) \le
+\alpha$, so a detector that rejects $H_0$ as soon as $M_t \ge 1/\alpha$ controls the Type I
+error at level $\alpha$. It eliminates false positive inflation from continuous token by token
+monitoring. To avoid discarding the magnitude information, we adapt the bounded-mean betting
+mixture (Betmix; \citealp{waudbysmith2024estimating}) to $s_t$:
+\begin{equation}
+  M_t = \frac{1}{J}\sum_{j=1}^{J}\prod_{i=1}^{t}\left[1 + \lambda_j\,(s_i - \mu_0)\right],
+\end{equation}
+where $J = 200$ and $\lambda_j \in (0, 1/\mu_0)$ are the betting fractions.
 
-\subsection{Signal Retention}
-\todo{Define $R=(q_{\text{attack}}-\mu_0)/(q_{\text{clean}}-\mu_0)$ and explain why it is a
-descriptive quantity, not a detection guarantee. Source:
-\texttt{detection/signal\_retention.py}.}
+In addition, we
+evaluate a variant known as ``predictable follow-the-leader betting'' (Bet), as well as
+general $e$-processes derived from $p$-values (including ``wadapt'', which employs the
+logarithmic calibration function $g(p) = -\log p$, and ``avg'', which averages ``wadapt'' with
+an online Grenander calibrator; \citealp{su2026eprocess}). These approaches transform KGW
+marks or unweighted SynthID layer counts into randomized $p$-values for each document, using a
+per-document random seed. In the context of natural language processing, if the cryptographic
+key (and the CPU sampling table) is fixed, the marginal properties of the sampling table alone
+are insufficient to establish the conditional null-mean bound
+$\mathbb{E}_{H_0}[s_t \mid \mathcal{F}_{t-1}] \le \mu_0$. Therefore, we need to use multiple
+keys to perform empirical calibration, leveraging held-out human text data.
 
-\subsection{Reading budget}
-\todo{Define the raw continuation-token clock, warmup positions, deduplicated positions, and
-why stopping times must not mix the two. Source: \texttt{detection/run\_h3.py},
-\texttt{detection/run\_eval.py} raw tables.}
+\subsection{Evaluation protocols}
+To disentangle length effects from signal erasure, we devised a new framework: we evaluate
+each detector under two rewriting mechanisms: one involving controlled, nested paraphrasing
+(targeting 25\%, 50\%, and 100\% of the eligible sentences in each passage, subject to
+semantic and numerical equivalence constraints) and another employing a black-box ``adaptive
+proxy'' attack, which maximizes token edits while adhering to the same semantic constraints,
+without requiring access to the detector or any secret keys.
+
+\subsection{Implementation details}
+We generated all passages with Qwen2.5-1.5B (600 continuation tokens, temperature 0.7). KGW
+runs through MarkLLM (green-list fraction 0.25, logit bias 2.0), computing green lists on CPU
+from one fixed integer key per index so every device gets the same green tokens. SynthID-Text
+uses the upstream transformers logits processor with its sampling table also generated on CPU.
+We also use rewrites from a cloud LLM: GPT-5.4-mini (\texttt{gpt-5.4-mini-2026-03-17}) for
+KGW and DeepSeek V4.1 Flash (reasoning disabled) for SynthID. We did this because the local
+Qwen2.5 rewriter is too weak and reached only 68\% coverage.
+
+Our detector reads one score record per document and updates 200 portfolios at each scored
+position, while the generic $p$-value e-processes share the same record and seed each document
+from a CRC32 hash of its ID. For confidence intervals, we resample whole documents (5,000
+resamples for KGW and 1,000 for SynthID, seed 123) while keeping all 20 key outcomes for each
+document together; individual keys use Wilson intervals, and paired comparisons use a
+two-sided exact McNemar test.

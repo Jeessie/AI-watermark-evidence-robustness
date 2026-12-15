@@ -1,7 +1,7 @@
-\documentclass[10pt]{article}
+\documentclass[10pt,twocolumn]{article}
 
 % ---- Layout: 8 pages main text, <=15 pages including appendix and references ----
-\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.28in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -18,18 +18,17 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{appendix}
+\usepackage{float}
 
 \setstretch{1.0}
 \setlength{\parskip}{0pt}
 \setlength{\parindent}{1em}
 \titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.1ex plus .2ex}{0.6ex}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
-\captionsetup{font=small,labelfont=bf}
+\titlespacing*{\subsection}{0pt}{0.9ex plus .2ex}{0.4ex}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
 \bibliographystyle{plainnat}
-
-% Draft-only marker. Remove before submission.
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\newcommand{\numbersource}[1]{\iffalse #1 \fi}
 
 \title{When Does AI-Watermark Evidence Hold Up?\\
 \large How Much Text Is Needed to Prove a Watermark Survives Rewriting}
@@ -40,9 +39,7 @@
 \maketitle
 
 \begin{abstract}
-\todo{Write after the results section is frozen. State the objective without jargon, the
-three main findings, the scope (KGW and SynthID-Text, fixed keys, raw-token budgets), and
-the main limitation.}
+% TODO: the Google Doc has the Abstract heading but no text.
 \end{abstract}
 
 \input{sections/01_intro}
@@ -52,9 +49,12 @@ the main limitation.}
 \input{sections/05_results}
 \input{sections/06_discussion}
 
+\label{lastmain}
+\clearpage
 \bibliography{references}
 
 \clearpage
+\onecolumn
 \appendix
 \input{appendix}
 

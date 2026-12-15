@@ -39,7 +39,7 @@ Short-context `n2` repeats nearly half of all positions on 600-token human text,
 
 | Condition | Documents | Valid | Mean 100% coverage | Mean `token_kept` | Mean similarity |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| KGW controlled | 200 | 600/600 | 95.5% | 0.677 | — |
+| KGW controlled | 200 | 600/600 | 95.5% | 0.677 | 0.967 |
 | KGW adaptive proxy | 200 | 200/200 | 95.5% | 0.586 | 0.960 |
 | SynthID n5 controlled | 200 | 600/600 | 93.5% | 0.565 | 0.942 |
 | SynthID n5 adaptive | 200 | 200/200 | 93.5% | 0.475 | 0.933 |
@@ -123,17 +123,17 @@ the 20-key Task 1 design.
 
 | Family/config | Attack | Mean R | 95% document-bootstrap CI |
 | --- | --- | ---: | --- |
-| KGW | nested 25% | 0.871 | 0.865–0.876 |
+| KGW | nested 25% | 0.871 | 0.865–0.877 |
 | KGW | nested 50% | 0.758 | 0.750–0.765 |
 | KGW | nested 100% | 0.527 | 0.516–0.538 |
 | KGW | adaptive proxy | 0.430 | 0.419–0.442 |
 | SynthID n5 | nested 25% | 0.769 | 0.759–0.779 |
-| SynthID n5 | nested 50% | 0.577 | 0.575–0.601 |
-| SynthID n5 | nested 100% | 0.262 | 0.244–0.281 |
-| SynthID n5 | adaptive proxy | 0.204 | 0.187–0.224 |
+| SynthID n5 | nested 50% | 0.588 | 0.576–0.601 |
+| SynthID n5 | nested 100% | 0.263 | 0.245–0.282 |
+| SynthID n5 | adaptive proxy | 0.204 | 0.186–0.223 |
 | SynthID n2 | nested 25% | 0.841 | 0.834–0.849 |
-| SynthID n2 | nested 50% | 0.711 | 0.695–0.715 |
-| SynthID n2 | nested 100% | 0.442 | 0.427–0.457 |
+| SynthID n2 | nested 50% | 0.705 | 0.694–0.715 |
+| SynthID n2 | nested 100% | 0.442 | 0.427–0.456 |
 | SynthID n2 | adaptive proxy | 0.388 | 0.374–0.403 |
 
 `R` is descriptive. It does not by itself imply a detection rate or a false-positive

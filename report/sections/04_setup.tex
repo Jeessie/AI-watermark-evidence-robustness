@@ -1,4 +1,4 @@
-\section{Experimental Design}
+\section{Experiments and Evaluation}
 \label{sec:experimental-design}
 
 Our central question was whether rewriting delays watermark detection or prevents it within the
@@ -67,10 +67,8 @@ positives. For the main detection comparisons, we used the first key in each set
 for both generation and detection. This design measures performance when the detector knows
 which key to check.
 
-To ensure that generation and detection used the same patterns, we generated the KGW token
-lists and the SynthID sampling table on the CPU. For SynthID, we compared checksums of the
-token scores across machines. For both SynthID settings, the CPU and all three GPU models
-produced identical token scores on the original watermarked passages.
+Generation and detection therefore share the same patterns; we verified on the original
+passages that the CPU and all three GPU models produce identical SynthID token scores.
 
 \subsection{Rewriting protocols}
 
@@ -112,11 +110,10 @@ queried the detector or received the secret key.
 % controlled n2, controlled n5 and adaptive n5. The earlier controlled n5 run in
 % data/attack_final/flash/ is excluded. Model names follow attack_config.model and
 % results/h3/attacks/synthid_deepseek_official/README.md.
-We used GPT-5.4-mini to rewrite KGW passages and DeepSeek V4.1 Flash to rewrite SynthID
-passages. Both detectors evaluated the same rewrites within each condition. Differences between
-KGW and SynthID may also reflect the choice of rewriting model.
+Both detectors evaluated the same rewrites within each condition. Differences between KGW and
+SynthID may also reflect the choice of rewriting model.
 
-\subsection{Hypotheses and evaluation criteria}
+\subsection{Hypotheses, baselines, and evaluation criteria}
 
 % Editorial note: H1–H4 identify the analyses assigned in docs/plan/final_report_plan.md.
 % Verify the original hypothesis wording against the midterm report before submission.
@@ -161,8 +158,7 @@ misses difficult passages can appear faster if we consider its median alone.
 % source: results/task1/dedup_ablation.csv
 % source: results/h3/calibration/synthid_dedup_ablation.csv
 \textbf{Repeated patterns and key sensitivity (H4).} We examined the range of false positive
-rates across KGW keys. We also scored the same human passages with and without a rule that
-counts repeated patterns only once. Both sequential detectors used this rule by default. For
-KGW, the rule applies to adjacent token pairs. For SynthID, it applies to the context preceding
-each token. This comparison tests whether recurring language can inflate the evidence for a
-watermark.
+rates across KGW keys, and we scored the same human passages with and without a rule that
+counts repeated patterns only once, which both sequential detectors use by default. For KGW
+the rule applies to adjacent token pairs, and for SynthID to the context preceding each token.
+The comparison tests whether recurring language can inflate the evidence for a watermark.
