@@ -10,6 +10,16 @@ necessarily completely destroy the watermark. Moreover, there are clear differen
 performance of different detection methods under different watermarking mechanisms. Partial
 detection capability can be restored with an increase in reading length.
 
+% source: results/h3/tables/stopping.csv
+% source: results/deployment_table.csv
+For example, in our KGW experiment, Betmix detected 198 out of 200 watermarked passages
+within 600 tokens under both full controlled rewriting and adaptive rewriting. However, the
+reading length needed to reach a detection rate of 90\% increased from 150 tokens to 300
+tokens. This means that if we only focus on the final detection rate, we may underestimate
+the influence of text rewriting on watermark detection. In real life, we may not always
+have enough text for detection, such as students' short answers, classroom discussions or a
+few sentences modified by AI.
+
 % source: data/task1/nowm_manifest.json, data/wm_synthid_n2_manifest.json,
 % data/wm_synthid_n5_manifest.json, generate.py
 But the development of large language models has far outpaced our experimental cycle.
@@ -19,10 +29,28 @@ experimental conclusions may not fully reflect the current situation in practica
 applications. Moreover, the generalizability of the research findings is also limited by
 a single generative model, limited data sources, and a limited range of rewriting methods.
 
+% source: results/task1/fpr_20key_bootstrap.csv
+Even if our experimental results are applicable to newer models, the actual use of AI in
+real life is much more complicated than in our experiments. For example, a student may
+independently write an entire paper and only use AI to modify a few sentences. In this
+case, although the paper is long enough, the part containing the watermark may be very
+limited. Moreover, our experiment shows that although the average false positive rate of
+Betmix on human-written texts across 20 KGW keys was 0.63\%, the highest false positive
+rate among individual keys still reached 1.40\%. Therefore, we should be careful when using
+watermark detection results, especially when dealing with academic integrity issues.
+
+\newpage % Balance the last two columns, keeping future work and the closing paragraph together.
 We hope that in the future we can introduce updated and larger-scale models, expand our
 datasets to cover multiple languages, writing styles and domains, and test multiple rounds
 of rewriting as well as texts co-created by humans and AI to improve the reliability and
 generalizability of our research results.
+
+We also hope to further study how the performance of watermark detection changes when the
+proportion of AI-generated content in an article gradually decreases. For example, we can
+keep the AI-generated paragraph unchanged and gradually increase the amount of content
+independently written by humans. In this case, can an increase in reading length still
+improve the detection capability? This may help us better understand the limitations of
+watermark detection in actual writing situations.
 
 Ultimately, we hope this research can help educators to better understand how students are
 using AI and not mistakenly judge reasonable use of AI as academic misconduct. We hope to
