@@ -1,12 +1,27 @@
-\section{Takeaways, Future Work, and Response to Feedback}
+\section[Discussion, Limitations, and Future Work]{Discussion, Limitations,\\and Future Work}
 \label{sec:conclusion}
 
-% TODO: the Google Doc has "Discussion & Limitations" and "Takeaways & future work"
-% headings but no text yet. Draft them here:
-%   \subsection{Main takeaways}
-%   \subsection{Limitations}
-%   \subsection{Future work}
-%   \subsection{New questions}
-\subsection{Main takeaways}
-\subsection{Limitations, future work, and new questions}
-\subsection{Response to midterm and presentation feedback}
+% source: results/signal_retention_summary.csv
+% source: results/deployment_table.csv
+% source: results/h3/tables/stopping.csv
+% source: results/h3/attacks/synthid_deepseek_official/full/stopping.csv
+Our experiments show that rewriting can weaken a watermark without erasing it. In response
+to midterm feedback, we measured reading length in raw tokens, including those skipped
+during scoring. Reading more text often improved detection. Betmix detected KGW earlier,
+while \texttt{avg} detected SynthID earlier.
+
+% source: data/task1/nowm_manifest.json, data/wm_synthid_n2_manifest.json,
+% data/wm_synthid_n5_manifest.json, generate.py
+Language models evolve rapidly. We generated all watermarked passages with Qwen2.5-1.5B,
+so our findings may not generalize to newer, larger models such as
+\href{https://qwen.ai/blog?id=qwen3.8}{Qwen3.8-Max}. We also relied on a single data
+source (C4) and a limited set of rewriting methods.
+
+In future work, we would test newer, larger models on datasets spanning more languages,
+writing styles, and domains. We would also study additional rounds of rewriting and texts
+co-written by humans and AI.
+
+Ultimately, we hope this research helps educators understand how students use AI without
+mistaking legitimate assistance for academic misconduct. We hope to discourage overreliance
+on AI and help students strengthen their independent thinking, writing, and research
+skills as AI advances.
