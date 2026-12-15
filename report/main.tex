@@ -1,45 +1,37 @@
-\documentclass[10pt,twocolumn]{article}
+\documentclass[10pt]{article}
 
-% ---- Layout: 8 pages main text, <=15 pages including appendix and references ----
-\usepackage[letterpaper,margin=0.75in,columnsep=0.28in]{geometry}
+% Official ACL template with 10pt single-spaced override per course specification
+% (<=8 pages main text, <=15 pages appendix and references)
+\usepackage[preprint]{acl}
+
+% Standard ACL package includes
+\usepackage{times}
+\usepackage{latexsym}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
 \usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+
+% Additional packages used by tables, equations, and layout
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{caption}
-\usepackage{graphicx}
 \usepackage{siunitx}
-\usepackage{xcolor}
-\usepackage{hyperref}
-\usepackage{url}
-\usepackage{natbib}
 \usepackage{setspace}
-\usepackage{titlesec}
 \usepackage{enumitem}
-\usepackage{appendix}
 \usepackage{float}
 
 \setstretch{1.0}
-\setlength{\parskip}{0pt}
-\setlength{\parindent}{1em}
-\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.1ex plus .2ex}{0.6ex}
-\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
-\titlespacing*{\subsection}{0pt}{0.9ex plus .2ex}{0.4ex}
-\captionsetup{font=small,labelfont=bf,skip=3pt}
-\bibliographystyle{plainnat}
 
 \title{When Does AI-Watermark Evidence Hold Up?\\
 \large How Much Text Is Needed to Prove a Watermark Survives Rewriting}
 \author{CSCI 544 Group 4}
-\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% TODO: the Google Doc has the Abstract heading but no text.
+Can watermarks be detected after rewriting AI-generated text, and how much text is needed? We evaluate two watermarking methods, KGW and SynthID-Text, under different rewriting conditions. Results show that uncorrected repeated testing increases false positives, while Betmix keeps them below the target rate of 1\% in tested KGW settings. Rewriting makes detection more difficult and requires longer texts. Detection performance also varies across watermarking methods. These findings highlight the importance of considering detection rates, required text length, and false-positive rates together.
 \end{abstract}
 
 \input{sections/01_intro}

@@ -1,4 +1,8 @@
 \section{Introduction: Objectives and Motivation}
 \label{sec:intro}
 
-% TODO: the Google Doc has the Introduction heading but no text.
+As AI-generated text becomes common, distinguishing it from human-written text becomes important. AI watermarking addresses this issue by embedding hidden patterns into text during generation. However, rewriting can make detection less reliable. Incorrect detection may lead to false accusations of AI authorship, while undetected watermarks may cause incorrect conclusions about a text's origin. Our project investigates whether watermarks remain detectable after rewriting and how much text is needed for reliable detection. We examine how text length, rewriting strength, and acceptable false-positive rates affect detection reliability.
+
+Previous research shows that rewriting can reduce watermark detectability \citep{kirchenbauer2024reliability,tamim2026paraphrase}. However, testing at predetermined text lengths does not explain how evidence accumulates, while repeated testing without statistical correction can increase false positives. Our main contribution is combining rewriting with sequential watermark detection, which evaluates evidence as more text becomes available. We evaluate two watermarking methods, KGW and SynthID-Text, and compare detection performance.
+
+Ultimately, our findings aim to help people understand when watermark evidence can be trusted, how much text is needed, and when detection results should be interpreted carefully.
